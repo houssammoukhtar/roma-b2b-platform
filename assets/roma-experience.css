@@ -1,0 +1,257 @@
+:root {
+  --roma-ink: #142b21;
+  --roma-forest: #173c2b;
+  --roma-action: #24613f;
+  --roma-leaf: #dce8a4;
+  --roma-canvas: #f5f4ed;
+  --roma-surface: #fffef9;
+  --roma-line: #dce3d8;
+  --roma-muted: #536657;
+  --roma-radius: 18px;
+  --roma-shadow: 0 16px 40px rgb(28 53 37 / 8%);
+}
+
+body[data-page="home"], .roma-catalog-page .site-shell, body.application-page {
+  background: var(--roma-canvas);
+  color: var(--roma-ink);
+}
+
+body[data-page="home"] .site-header, .roma-catalog-page .site-header, .application-page .site-header {
+  background: var(--roma-surface);
+  border-block-end: 1px solid var(--roma-line);
+}
+
+body[data-page="home"] .mini-top, .roma-catalog-page .site-shell .topbar, .application-page .mini-top {
+  background: var(--roma-ink) !important;
+}
+
+body[data-page="home"] .btn-main, body.application-page .btn-main,
+.roma-catalog-page .site-shell .filters button, .roma-catalog-page .site-shell .account-link {
+  background: var(--roma-action) !important;
+  border-color: var(--roma-action) !important;
+  color: #fff !important;
+}
+
+.roma-hero {
+  background: var(--roma-forest);
+  color: #f7f8ed;
+  overflow: hidden;
+}
+
+.roma-hero-grid {
+  min-height: min(650px, 72vh);
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5.5vw, 6rem);
+  align-items: center;
+  padding-block: clamp(3.4rem, 6.8vw, 6.25rem);
+}
+
+.roma-hero-copy { min-width: 0; }
+.roma-hero-label {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: #e2ecbf;
+}
+.roma-hero-label > span:first-child { width: 1.65rem; height: 1px; background: var(--roma-leaf); }
+.roma-hero h1 {
+  margin: 1.25rem 0 1rem;
+  font-size: clamp(3.15rem, 6vw, 6.25rem);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+[dir="rtl"] .roma-hero h1 { letter-spacing: 0; }
+.roma-hero h1 em { color: var(--roma-leaf); font-style: normal; }
+.roma-hero-copy p { max-width: 31rem; color: #e2eade; font-size: 1.03rem; line-height: 1.85; }
+.roma-hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-block-start: 1.7rem; }
+.roma-hero-actions .btn { min-height: 3rem; padding: .6rem 1rem; border-radius: .6rem; font-weight: 800; gap: .65rem; }
+.roma-button-accent, .roma-button-accent:hover { background: var(--roma-leaf); color: var(--roma-ink); }
+.roma-button-ghost, .roma-button-ghost:hover { border: 1px solid #80a187; color: #f7f8ed; background: transparent; }
+.roma-hero-actions .btn .icon { width: 1rem; height: 1rem; }
+
+.roma-hero-products {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  min-width: 0;
+  aspect-ratio: 1.12;
+}
+.roma-showcase {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  gap: .35rem;
+  padding: clamp(.55rem, 1.55vw, 1.35rem);
+  border-radius: clamp(.85rem, 2vw, 1.7rem);
+  color: var(--roma-ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+.roma-showcase-sante { grid-row: span 2; background: #eddfc0; }
+.roma-showcase-konn { background: #e0e6d9; }
+.roma-showcase-holy { background: #f0d6c1; }
+.roma-showcase img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .22s ease; }
+.roma-showcase:hover img { transform: scale(1.035); }
+.roma-showcase span { font-size: clamp(.65rem, .95vw, .85rem); font-weight: 800; letter-spacing: .07em; }
+
+.roma-start-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--roma-line);
+  border-radius: var(--roma-radius);
+  background: var(--roma-surface);
+  box-shadow: var(--roma-shadow);
+  margin-block: clamp(1rem, 3vw, 2rem) 0;
+}
+.roma-start-links a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  min-width: 0;
+  gap: .72rem;
+  padding: 1rem clamp(.7rem, 2.4vw, 1.6rem);
+  color: var(--roma-forest);
+  font-weight: 800;
+  text-decoration: none;
+}
+.roma-start-links a + a { border-inline-start: 1px solid var(--roma-line); }
+.roma-start-links a:hover { background: #edf0e3; }
+.roma-start-links .icon { width: 1.25rem; height: 1.25rem; }
+.roma-start-links a .icon:first-child { color: var(--roma-action); }
+[dir="rtl"] .roma-start-links a .icon:last-child,
+[dir="rtl"] .roma-hero-actions .btn .icon { transform: scaleX(-1); }
+
+body[data-page="home"] .brands-section, body[data-page="home"] .how-section { background: var(--roma-canvas); }
+body[data-page="home"] .products-section, body[data-page="home"] .faq-section { background: var(--roma-surface); }
+body[data-page="home"] .brand-logo-card, body[data-page="home"] .product-card, body[data-page="home"] .how-grid {
+  border-radius: var(--roma-radius);
+  border-color: var(--roma-line);
+  box-shadow: none;
+}
+body[data-page="home"] .brand-logo-card img { filter: none; }
+body[data-page="home"] .section-head h2 span, body[data-page="home"] .how-intro h2 span { color: var(--roma-action); }
+
+.roma-catalog-page .site-shell .section-cap {
+  background: var(--roma-forest);
+  border-radius: var(--roma-radius);
+  color: #fffef4;
+  padding: clamp(1.5rem, 4vw, 3.15rem);
+}
+.roma-catalog-page .site-shell .section-cap .cap-index { color: var(--roma-leaf); }
+.roma-catalog-page .site-shell .roma-catalog-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 246px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+.roma-catalog-page .roma-catalog-results { min-width: 0; }
+.roma-catalog-page .site-shell .filters {
+  min-width: 0;
+  padding: 1.15rem;
+  border: 1px solid var(--roma-line);
+  border-radius: var(--roma-radius);
+  background: var(--roma-surface);
+  box-shadow: none;
+}
+.roma-filter-title, .roma-catalog-toolbar h2 { font-size: 1.24rem; margin: 0 0 .75rem; color: var(--roma-ink); }
+.roma-catalog-page .site-shell .filters form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.roma-catalog-page .site-shell .filters :is(input, select, button) { min-width: 0; width: 100%; }
+.roma-filter-reset { color: var(--roma-action); font-size: .88rem; padding: .35rem 0; }
+.roma-catalog-page #roma-brand-filter { padding-inline: 0; margin-inline: 0; border-inline: 0; border-radius: 0; box-shadow: none; }
+.roma-catalog-page #roma-brand-filter .rbf-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.roma-catalog-page #roma-brand-filter .rbf-card { min-width: 0; padding: .35rem; }
+.roma-catalog-page #roma-brand-filter .rbf-image { width: 100%; }
+.roma-catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+  min-height: 3.2rem;
+  margin-block-end: .9rem;
+}
+.roma-catalog-toolbar h2 { margin: 0; }
+.roma-catalog-toolbar .results-count { margin: .25rem 0 0; }
+.roma-view-switch { display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--roma-line); border-radius: .55rem; background: var(--roma-surface); }
+.roma-view-switch button { padding: .32rem .65rem; border: 0; border-radius: .38rem; background: transparent; color: var(--roma-muted); min-height: 2.25rem; cursor: pointer; }
+.roma-view-switch button[aria-pressed="true"] { background: var(--roma-forest); color: white; }
+.roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.roma-catalog-page .site-shell .p-card { border-radius: var(--roma-radius); border-color: var(--roma-line); box-shadow: none; }
+.roma-catalog-page .site-shell .p-media { background: #f2f3ec; height: clamp(155px, 18vw, 245px); min-height: 0; }
+.roma-catalog-page .site-shell .p-media img { height: 100%; max-height: none; mix-blend-mode: multiply; }
+.roma-catalog-page .site-shell .p-copy h3 { min-height: 2.8em; }
+.roma-catalog-page .site-shell .roma-catalog-results .roma-product-list { grid-template-columns: minmax(0, 1fr); }
+.roma-catalog-page .site-shell .roma-product-list .p-card { display: grid; grid-template-columns: minmax(0, 29%) minmax(0, 1fr); }
+.roma-catalog-page .site-shell .roma-product-list .p-media { height: 100%; min-height: 125px; }
+.roma-catalog-page .site-shell .roma-product-list .p-copy { align-self: center; }
+
+.application-page .apply-background { background: var(--roma-canvas); }
+.application-page .apply-card { background: var(--roma-surface); border: 1px solid var(--roma-line); border-radius: var(--roma-radius); }
+.application-page .flow-aside { background: var(--roma-forest); color: #f7f8ed; }
+.application-page .flow-aside h2, .application-page .flow-aside .aside-title { color: #fffef4; }
+.application-page .flow-aside em, .application-page .flow-aside .kicker { color: var(--roma-leaf); }
+.application-page .flow-progress span.active, .application-page .flow-progress span.done { background: var(--roma-action); }
+.application-page .roma-dashboard-shell {
+  max-width: 1280px !important;
+  display: grid;
+  grid-template-columns: minmax(178px, 224px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.9rem, 2vw, 1.7rem);
+}
+.application-page .roma-dashboard-shell > .apply-card { min-width: 0; padding: clamp(1.1rem, 2.9vw, 2.4rem); }
+.roma-dashboard-aside {
+  position: sticky;
+  top: 92px;
+  background: var(--roma-forest);
+  border-radius: var(--roma-radius);
+  overflow: hidden;
+  padding: 1.15rem .8rem;
+  color: #f7f8ed;
+}
+.roma-dashboard-brand { display: grid; gap: .28rem; padding: .65rem .55rem 1.15rem; }
+.roma-dashboard-brand b { font-size: 1.03rem; letter-spacing: .11em; direction: ltr; }
+[dir="rtl"] .roma-dashboard-brand b { text-align: right; }
+.roma-dashboard-brand span { color: var(--roma-leaf); font-size: .83rem; }
+.roma-dashboard-nav { display: grid; gap: .34rem; }
+.roma-dashboard-nav a { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .5rem .65rem; border-radius: .55rem; color: #f1f5eb; text-decoration: none; font-weight: 700; font-size: .88rem; }
+.roma-dashboard-nav a span { flex: 0 0 1.1rem; font-size: 1.1rem; color: var(--roma-leaf); }
+.roma-dashboard-nav a:hover, .roma-dashboard-nav a[aria-current="page"] { background: #315744; color: #fff; }
+.application-page .roma-dashboard-shell .flow-table th { background: #ecf0e7; color: var(--roma-ink); }
+.application-page .roma-dashboard-shell .flow-panel,
+.application-page .roma-dashboard-shell .flow-status-box { border-color: var(--roma-line); border-radius: .8rem; }
+.application-page .roma-dashboard-shell .flow-panel { background: #fff; }
+
+@media (max-width: 1000px) {
+  .roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roma-catalog-page .site-shell .roma-catalog-results .roma-product-list { grid-template-columns: minmax(0, 1fr); }
+  .roma-hero-grid { min-height: auto; gap: 1.8rem; }
+}
+@media (max-width: 720px) {
+  .roma-hero-grid { grid-template-columns: 1fr; padding-block: 2.55rem 1.45rem; gap: 1.5rem; }
+  .roma-hero h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
+  .roma-hero-products { min-height: 225px; max-height: 400px; }
+  .roma-start-links { grid-template-columns: 1fr; }
+  .roma-start-links a + a { border-inline-start: 0; border-block-start: 1px solid var(--roma-line); }
+  .roma-catalog-page .site-shell .roma-catalog-layout, .application-page .roma-dashboard-shell { grid-template-columns: minmax(0, 1fr); }
+  .roma-catalog-page .site-shell .filters form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roma-catalog-page .site-shell .filters form input { grid-column: 1 / -1; }
+  .roma-catalog-page #roma-brand-filter .rbf-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roma-dashboard-aside { position: static; padding: .7rem; }
+  .roma-dashboard-brand { padding: .3rem .45rem .55rem; }
+  .roma-dashboard-nav { display: flex; flex-wrap: wrap; }
+}
+@media (max-width: 390px) {
+  .roma-catalog-page .site-shell .p-media { height: 130px; }
+  .roma-catalog-page .site-shell .p-copy { padding: .65rem; }
+  .roma-catalog-page .site-shell .p-copy h3 { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roma-showcase img { transition: none; }
+}

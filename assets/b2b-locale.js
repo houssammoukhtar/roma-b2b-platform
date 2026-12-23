@@ -81,3 +81,8 @@ asideEyebrow:"BIENVENIDO A ROMA BUSINESS",asideTitle:"Un buen suministro <em>emp
 phCompany:"Nombre según registro comercial",phCR:"Número de registro",phVAT:"Opcional",phCity:"Ej.: Riad",phAddress:"Barrio, calle, edificio y detalles",phName:"Nombre y apellidos",phPassword:"Crea una contraseña segura",phConfirm:"Repite la contraseña"
 }
 };
+
+Object.assign(window.ROMA_B2B_I18N.en,{trackAccount:'Track an application'});
+Object.assign(window.ROMA_B2B_I18N.fr,{trackAccount:'Suivre une demande'});
+Object.assign(window.ROMA_B2B_I18N.de,{trackAccount:'Antrag verfolgen'});
+Object.assign(window.ROMA_B2B_I18N.es,{trackAccount:'Seguir una solicitud'});

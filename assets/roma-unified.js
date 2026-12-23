@@ -55,3 +55,15 @@ document.addEventListener('click',e=>{
 
 /* ROMA_KONN_GLASS_LOADER_V1: feature KONN 330ml glass cartons in homepage & catalog. */
 (()=>{const path=location.pathname;if(!(/\/catalog\/?$/i.test(path)||path==='/'||/\/business\/index\.html$/i.test(path)))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=20261105-g1';document.head.appendChild(script);})();
+
+// The live PHP catalog reuses the same design assets as the business pages.
+(() => {
+ if (!/\/catalog\/?$/i.test(location.pathname) || !document.querySelector('.site-shell .filters')) return;
+ const style = document.createElement('link');
+ style.rel = 'stylesheet';
+ style.href = '/business/assets/roma-experience.css?v=20261223-design';
+ document.head.appendChild(style);
+ const script = document.createElement('script');
+ script.src = '/business/assets/roma-experience.js?v=20261223-design';
+ document.head.appendChild(script);
+})();
