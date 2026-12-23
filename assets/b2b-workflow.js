@@ -15,6 +15,34 @@ const hasRight=key=>staffAccess.rights.includes(key);
 const statusError=$('#statusError')||$('#reviewError');
 const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
 const labels={
+ staffTitle:['لوحة مراجعة حسابات روما B2B','Roma B2B account review','روما بی ٹو بی اکاؤنٹس کا جائزہ'],
+ staffPermissions:['صلاحيات الموظف','Employee permissions','ملازم کے اختیارات'],
+ staffSetup:['حمّل حساب الموظف ببريده، ثم اضبط صلاحيات التنفيذ والأقسام الظاهرة له.','Load the employee by email and set their permissions and visible sections.','ای میل سے ملازم کا اکاؤنٹ کھول کر اختیارات اور دکھائی دینے والے حصے منتخب کریں۔'],
+ staffLoad:['تحميل صلاحيات الموظف','Load employee permissions','ملازم کے اختیارات کھولیں'],
+ staffActions:['صلاحيات التنفيذ','Action permissions','کارروائی کے اختیارات'],
+ staffSections:['الأقسام الظاهرة للموظف','Visible sections','نظر آنے والے حصے'],
+ staffEmail:['البريد الإلكتروني لموظف روما','Roma employee email','روما ملازم کی ای میل'],
+ staffRole:['الدور الوظيفي','Job role','ملازمت کا کردار'],
+ reviewerRole:['مراجع','Reviewer','جائزہ کار'],
+ accountantRole:['محاسب','Accountant','اکاؤنٹنٹ'],
+ removeRole:['إلغاء التفويض','Revoke access','رسائی منسوخ کریں'],
+ savePermissions:['حفظ الصلاحيات','Save permissions','اختیارات محفوظ کریں'],
+ savedPermissions:['تم حفظ صلاحيات الموظف.','Employee permissions saved.','ملازم کے اختیارات محفوظ ہو گئے۔'],
+ loadFirst:['حمّل حساب الموظف قبل حفظ الصلاحيات.','Load the employee before saving permissions.','محفوظ کرنے سے پہلے ملازم کا اکاؤنٹ کھولیں۔'],
+ incoming:['الطلبات','Applications','درخواستیں'],
+ noMatches:['لا توجد طلبات مطابقة.','No matching applications.','کوئی مماثل درخواست نہیں۔'],
+ openRequest:['فتح','Open','کھولیں'],
+ queued:['إشعارات في قائمة الانتظار','Notifications queued','قطار میں اطلاعات'],
+ queueRight:['عرض قائمة الطلبات','View the application queue','درخواستوں کی فہرست دیکھیں'],
+ reviewRight:['مراجعة الطلبات القديمة','Review legacy applications','پرانے درخواستوں کا جائزہ'],
+ assignedRight:['الوصول إلى الملفات المُحالة إليه','Access assigned applications','تفویض شدہ درخواستوں تک رسائی'],
+ assignRight:['إحالة الملفات للموظفين','Assign applications to staff','درخواستیں عملے کو تفویض کریں'],
+ accountingRight:['حفظ كود العميل المحاسبي','Save the accounting customer code','اکاؤنٹنگ کسٹمر کوڈ محفوظ کریں'],
+ messagesRight:['مراسلة العميل من صفحة الطلب','Message the customer from the application','درخواست سے صارف کو پیغام دیں'],
+ notesRight:['قراءة وإضافة الملاحظات الداخلية','Read and add internal notes','اندرونی نوٹس دیکھیں اور شامل کریں'],
+ reviewGroup:['الطلبات والمراجعة','Applications and review','درخواستیں اور جائزہ'],
+ followUpGroup:['إحالة الملفات والمتابعة','Assignment and follow-up','تفویض اور فالو اپ'],
+ accountingGroup:['الحسابات','Accounting','اکاؤنٹنگ'],
  draft_documents:['مسودة / استكمال المستندات','Draft / complete documents','مسودہ / دستاویزات مکمل کریں'],
  submitted:['بانتظار المراجعة','Submitted for review','جائزے کے لیے بھیج دی گئی'],
  under_review:['قيد مراجعة الإدارة','Under review','زیرِ جائزہ'],
@@ -300,13 +328,13 @@ function renderRows(){
  const states={follow_up:['active'],accounting:['active','accounting_pending']};
  const shown=records.filter(x=>(!states[staffGroup]||states[staffGroup].includes(x.status))&&(!status||x.status===status)&&(!query||(x.company+' '+x.email+' '+x.id).toLowerCase().includes(query)));
  const target=$('#reviewRows');target.replaceChildren();
- if(!shown.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='لا توجد طلبات مطابقة.';tr.append(td);target.append(tr);return;}
+ if(!shown.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=label('noMatches');tr.append(td);target.append(tr);return;}
  for(const app of shown){
   const tr=document.createElement('tr');
   const cols=[app.id,app.company,label(app.type),label(app.status),fmtDate(app.updated_at)];
   for(const txt of cols){const td=document.createElement('td');td.textContent=txt;tr.append(td);}
   const td=document.createElement('td'),button=document.createElement('button');
-  button.className='flow-secondary';button.textContent='فتح';button.addEventListener('click',()=>detail(app.id));
+  button.className='flow-secondary';button.textContent=label('openRequest');button.addEventListener('click',()=>detail(app.id).catch(e=>showError(e.message)));
   td.append(button);tr.append(td);target.append(tr);
  }
 }
@@ -350,7 +378,7 @@ async function list(){
   return link;
  }));
  nav.hidden=!links.length;
- $('#notificationWarning').textContent='إشعارات البريد في قائمة انتظار الإرسال: '+out.notifications_queued+'. لا يتم اعتبار أي رسالة مُرسلة قبل توصيل خدمة SMTP معتمدة.';
+ $('#notificationWarning').textContent=label('queued')+' · '+out.notifications_queued;
  renderRows();
 }
 function allowedButtons(status,role){
@@ -447,10 +475,10 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
 });
 $('#grantStaff')?.addEventListener('click',async()=>{
  clearError();const email=$('#staffEmail').value.trim().toLowerCase(),role=$('#staffRole').value;
- if(!email||email!==profileEmail){showError('حمّل حساب الموظف قبل حفظ الصلاحيات.');return;}
+ if(!email||email!==profileEmail){showError(label('loadFirst'));return;}
  const access={rights:$$('[data-staff-right]:checked').map(x=>x.value),groups:$$('[data-staff-group]:checked').map(x=>x.value)};
  const button=$('#grantStaff');button.disabled=true;
- try{await api('staff_assign',{email,role,access});$('#staffProfileName').textContent='تم حفظ صلاحيات الموظف.';}
+ try{await api('staff_assign',{email,role,access});$('#staffProfileName').textContent=label('savedPermissions');}
  catch(e){showError('تعذر حفظ الصلاحية: '+e.message);}
  finally{button.disabled=false;}
 });
@@ -459,6 +487,17 @@ $('#reviewSearch')?.addEventListener('input',renderRows);
 $('#reviewFilter')?.addEventListener('change',renderRows);
 $('#detailClose')?.addEventListener('click',()=>{$('#reviewDetail').hidden=true;});
 if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError('متابعة الطلبات غير مفعّلة في نسخة المعاينة إلى حين نشر خدمة الحسابات الآمنة.');});
+if(page==='review'){
+ $$('[data-staff-label]').forEach(el=>el.textContent=label(el.dataset.staffLabel));
+ const language=$('#staffLanguage');
+ language.value=locale;
+ language.addEventListener('change',()=>{
+  const locationWithLanguage=new URL(location.href);
+  locationWithLanguage.searchParams.set('lang',language.value);
+  location.assign(locationWithLanguage);
+ });
+ document.title=label('staffTitle');
+}
 if(page==='review')session().then(async s=>{
  if(!s.authenticated||!['admin','reviewer','accountant'].includes(s.staff_role)){ $('#reviewLoading').hidden=true;$('#reviewDenied').hidden=false;return;}
  await list();

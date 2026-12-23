@@ -14,6 +14,7 @@ header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 $romaRoot=is_file(__DIR__.'/app/core.php')?__DIR__:dirname(__DIR__);
 require $romaRoot.'/app/core.php';
+require __DIR__.'/staff-permissions.php';
 
 $secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||($_SERVER['SERVER_PORT']??'')==443;
 $dev=getenv('ROMA_DEV')==='1'&&in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);
@@ -194,27 +195,6 @@ function b2bRole(array $db):string {
 function b2bStaff(array $db,array $allowed=['admin','reviewer','accountant']):array {
     $u=auth($db);requireThat(in_array(b2bRole($db),$allowed,true),'forbidden',403);
     return $u;
-}
-function b2bStaffAccess(array $db,array $actor):array {
-    $rights=['queue','review','assigned','assign','accounting','messages','notes'];
-    $groups=['review','follow_up','accounting'];
-    if($actor['role']==='admin')return ['rights'=>$rights,'groups'=>$groups];
-    $role=$db['b2b_staff_roles'][$actor['id']]??'';
-    $profile=$db['b2b_staff_access'][$actor['id']]??null;
-    if(is_array($profile)){
-       return [
-          'rights'=>array_values(array_intersect($rights,$profile['rights']??[])),
-          'groups'=>array_values(array_intersect($groups,$profile['groups']??[]))
-       ];
-    }
-    return match($role){
-       'reviewer'=>['rights'=>['assigned','accounting','messages','notes'],'groups'=>['review','follow_up','accounting']],
-       'accountant'=>['rights'=>['assigned','accounting','messages','notes'],'groups'=>['review','follow_up','accounting']],
-       default=>['rights'=>[],'groups'=>[]],
-    };
-}
-function b2bHasStaffRight(array $db,array $actor,string $right):bool {
-    return in_array($right,b2bStaffAccess($db,$actor)['rights'],true);
 }
 function b2bGetMine(array $db):?array {
     $u=auth($db);$id=$db['b2b_application_by_user'][$u['id']]??null;
@@ -602,14 +582,6 @@ function b2bAcceptOffer(array &$db,array $in):array {
     ];
     return ['ok'=>true,'application'=>b2bSummary($application)];
 }
-function b2bCanFollowUp(array $db,array $app,array $actor):bool {
-    return $actor['role']==='admin'
-      || (b2bHasStaffRight($db,$actor,'assigned')&&($app['assignment']['user_id']??null)===$actor['id']);
-}
-function b2bCanViewApplication(array $db,array $app,array $actor):bool {
-    return (empty($app['section_review'])&&!isset($db['b2b_staff_access'][$actor['id']]))
-       ||b2bHasStaffRight($db,$actor,'queue')||b2bCanFollowUp($db,$app,$actor);
-}
 function b2bFollowUp(array &$db,array $in,string $action):array {
     $actor=b2bStaff($db);
     $id=b2bValue($in['id']??'',100,true);
@@ -664,10 +636,12 @@ function b2bFollowUp(array &$db,array $in,string $action):array {
     return ['ok'=>true,'application'=>b2bSummary($record)];
 }
 function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
-    if(!$followUp)unset($record['internal_notes']);
+    if(!$followUp){
+       unset($record['internal_notes']);
+       $record['history']=array_values(array_filter($record['history']??[],fn($entry)=>$entry['action']!=='internal_note'));
+    }
     if(!$staff){
        unset($record['assignment'],$record['offer']['reviewer_id']);
-       $record['history']=array_values(array_filter($record['history']??[],fn($entry)=>$entry['action']!=='internal_note'));
     }
     return $record;
 }

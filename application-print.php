@@ -4,6 +4,7 @@ declare(strict_types=1);
 ini_set('display_errors','0');
 $romaRoot=is_file(__DIR__.'/app/core.php')?__DIR__:dirname(__DIR__);
 require $romaRoot.'/app/core.php';
+require __DIR__.'/staff-permissions.php';
 $secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||($_SERVER['SERVER_PORT']??'')==443;
 session_name('ROMAB2B_'.substr(hash('sha256',$romaRoot),0,10));
 session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
@@ -34,7 +35,7 @@ try{
     requireThat(is_array($a),'not_found',404);
     $role=$u['role']==='admin'?'admin':($db['b2b_staff_roles'][$u['id']]??'');
     $staff=in_array($role,['admin','reviewer','accountant'],true)
-      && (empty($a['section_review'])||$role==='admin'||($a['assignment']['user_id']??null)===$u['id']);
+      && b2bCanViewApplication($db,$a,$u);
     requireThat($a['user_id']===$u['id']||$staff,'forbidden',403);
     return $a;
  },false);

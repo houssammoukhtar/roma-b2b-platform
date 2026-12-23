@@ -90,7 +90,6 @@
   brand.append(element('b', '', 'ROMA B2B'), element('span', '', staff ? text.desk : text.customer));
   const entries = staff ? [
     ['review', '/business/review.html', '◫'],
-    ['integrations', '/roma-integrations/', '◇'],
     ['home', '/', '⌂'],
   ] : [
     ['tracking', '/business/status.html', '◫'],
