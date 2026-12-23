@@ -257,6 +257,40 @@ body[data-page="home"] .section-head h2 span, body[data-page="home"] .how-intro 
 .application-page .roma-dashboard-shell .flow-status-box { border-color: var(--roma-line); border-radius: .8rem; }
 .application-page .roma-dashboard-shell .flow-panel { background: #fff; }
 
+.roma-staff-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .65rem;
+  margin: 1rem 0;
+}
+.roma-staff-groups[hidden], .roma-permission-grid[hidden] { display: none; }
+.roma-staff-groups a {
+  padding: .8rem 1rem;
+  border: 1px solid var(--roma-line);
+  border-radius: .75rem;
+  background: var(--roma-canvas);
+  color: var(--roma-forest);
+  font-weight: 700;
+  text-decoration: none;
+}
+.roma-staff-groups a:hover, .roma-staff-groups a:focus-visible, .roma-staff-groups a[aria-current="true"] {
+  background: var(--roma-forest);
+  color: var(--roma-surface);
+}
+.roma-permission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.roma-permission-grid fieldset {
+  min-inline-size: 0;
+  border: 1px solid var(--roma-line);
+  border-radius: .75rem;
+  padding: .75rem;
+}
+.roma-permission-grid label { display: flex; gap: .55rem; margin-block: .4rem; align-items: baseline; }
+.roma-permission-grid input { accent-color: var(--roma-action); }
+
 @media (max-width: 1000px) {
   .roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .roma-catalog-page .site-shell .roma-catalog-results .roma-product-list { grid-template-columns: minmax(0, 1fr); }

@@ -195,6 +195,27 @@ function b2bStaff(array $db,array $allowed=['admin','reviewer','accountant']):ar
     $u=auth($db);requireThat(in_array(b2bRole($db),$allowed,true),'forbidden',403);
     return $u;
 }
+function b2bStaffAccess(array $db,array $actor):array {
+    $rights=['queue','review','assigned','assign','accounting','messages','notes'];
+    $groups=['review','follow_up','accounting'];
+    if($actor['role']==='admin')return ['rights'=>$rights,'groups'=>$groups];
+    $role=$db['b2b_staff_roles'][$actor['id']]??'';
+    $profile=$db['b2b_staff_access'][$actor['id']]??null;
+    if(is_array($profile)){
+       return [
+          'rights'=>array_values(array_intersect($rights,$profile['rights']??[])),
+          'groups'=>array_values(array_intersect($groups,$profile['groups']??[]))
+       ];
+    }
+    return match($role){
+       'reviewer'=>['rights'=>['assigned','accounting','messages','notes'],'groups'=>['review','follow_up','accounting']],
+       'accountant'=>['rights'=>['assigned','accounting','messages','notes'],'groups'=>['review','follow_up','accounting']],
+       default=>['rights'=>[],'groups'=>[]],
+    };
+}
+function b2bHasStaffRight(array $db,array $actor,string $right):bool {
+    return in_array($right,b2bStaffAccess($db,$actor)['rights'],true);
+}
 function b2bGetMine(array $db):?array {
     $u=auth($db);$id=$db['b2b_application_by_user'][$u['id']]??null;
     return $id?($db['b2b_applications'][$id]??null):null;
@@ -414,6 +435,10 @@ function b2bDecision(array &$db,array $in):array {
     $record=b2bRecord($db,$id);
     $decision=b2bValue($in['decision']??'',50,true);
     if(!empty($record['section_review']))return b2bSectionDecision($db,$record,$u,$decision,$in);
+    requireThat(b2bCanViewApplication($db,$record,$u),'forbidden',403);
+    if(isset($db['b2b_staff_access'][$u['id']])){
+       requireThat(b2bHasStaffRight($db,$u,$decision==='activate'?'accounting':'review'),'forbidden',403);
+    }
     $reason=b2bText($in['reason']??'',1500);
     $status=$record['status'];
     $next='';
@@ -577,8 +602,13 @@ function b2bAcceptOffer(array &$db,array $in):array {
     ];
     return ['ok'=>true,'application'=>b2bSummary($application)];
 }
-function b2bCanFollowUp(array $app,array $actor):bool {
-    return $actor['role']==='admin'||($app['assignment']['user_id']??null)===$actor['id'];
+function b2bCanFollowUp(array $db,array $app,array $actor):bool {
+    return $actor['role']==='admin'
+      || (b2bHasStaffRight($db,$actor,'assigned')&&($app['assignment']['user_id']??null)===$actor['id']);
+}
+function b2bCanViewApplication(array $db,array $app,array $actor):bool {
+    return (empty($app['section_review'])&&!isset($db['b2b_staff_access'][$actor['id']]))
+       ||b2bHasStaffRight($db,$actor,'queue')||b2bCanFollowUp($db,$app,$actor);
 }
 function b2bFollowUp(array &$db,array $in,string $action):array {
     $actor=b2bStaff($db);
@@ -586,16 +616,21 @@ function b2bFollowUp(array &$db,array $in,string $action):array {
     $app=b2bRecord($db,$id);
     requireThat(!empty($app['section_review'])&&$app['status']==='active','invalid_transition',409);
     $record=&$db['b2b_applications'][$id];
-    requireThat(b2bCanFollowUp($app,$actor),'forbidden',403);
+    $right=match($action){
+       'assign_application'=>'assign','set_customer_code'=>'accounting','customer_message'=>'messages','internal_note'=>'notes',
+       default=>''
+    };
+    requireThat($right!==''&&b2bHasStaffRight($db,$actor,$right),'forbidden',403);
+    requireThat($action==='assign_application'?b2bCanViewApplication($db,$app,$actor):b2bCanFollowUp($db,$app,$actor),'forbidden',403);
     $at=gmdate(DATE_ATOM);
     if($action==='assign_application'){
-       requireThat($actor['role']==='admin','forbidden',403);
        $email=b2bContactEmail($in['email']??'',true);
        $assignee=null;
        foreach($db['users'] as $candidate){
           if(strtolower((string)$candidate['email'])===$email&&$candidate['role']==='rep'
              &&in_array($db['b2b_staff_roles'][$candidate['id']]??'',['reviewer','accountant'],true)
-             &&!in_array($candidate['status']??'',['suspended','rejected'],true)){
+             &&!in_array($candidate['status']??'',['suspended','rejected'],true)
+             &&b2bHasStaffRight($db,$candidate,'assigned')){
              $assignee=$candidate;break;
           }
        }
@@ -645,17 +680,32 @@ function b2bAssignStaff(array &$db,array $in):array {
     foreach($db['users'] as $u){if(strtolower((string)$u['email'])===$email){$found=$u;break;}}
     requireThat($found!==null && in_array($found['role'],['rep','admin'],true),'staff_user_not_found',404);
     requireThat($found['role']!=='admin','cannot_change_admin_role',403);
-    if($role==='none')unset($db['b2b_staff_roles'][$found['id']]);
-    else $db['b2b_staff_roles'][$found['id']]=$role;
+    if($role==='none'){
+       unset($db['b2b_staff_roles'][$found['id']],$db['b2b_staff_access'][$found['id']]);
+    }else{
+       $db['b2b_staff_roles'][$found['id']]=$role;
+       if(isset($in['access'])){
+          $input=b2bObj($in['access']);
+          $rights=b2bArray($input['rights']??[],7);
+          $groups=b2bArray($input['groups']??[],3);
+          foreach([...$rights,...$groups] as $value)requireThat(is_string($value),'invalid_input');
+          requireThat(array_diff($rights,['queue','review','assigned','assign','accounting','messages','notes'])===[],'invalid_input');
+          requireThat(array_diff($groups,['review','follow_up','accounting'])===[],'invalid_input');
+          requireThat(!in_array('review',$rights,true)||in_array('queue',$rights,true),'queue_access_required');
+          requireThat(!in_array('assign',$rights,true)||in_array('queue',$rights,true),'queue_access_required');
+          requireThat(array_intersect($rights,['accounting','messages','notes'])===[]||in_array('assigned',$rights,true),'assigned_access_required');
+          $db['b2b_staff_access'][$found['id']]=['rights'=>array_values(array_unique($rights)),'groups'=>array_values(array_unique($groups))];
+       }
+    }
     audit($db,$actor['id'],'b2b_staff_role_updated',['user'=>$found['id'],'role'=>$role]);
     return ['ok'=>true,'email'=>$email,'role'=>$role];
 }
 function b2bStaffList(array $db):array {
     $actor=b2bStaff($db);
-    $visible=array_filter($db['b2b_applications']??[],fn($app)=>empty($app['section_review'])||b2bCanFollowUp($app,$actor));
+    $visible=array_filter($db['b2b_applications']??[],fn($app)=>b2bCanViewApplication($db,$app,$actor));
     $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
-    return ['ok'=>true,'applications'=>array_slice($records,0,500),'role'=>b2bRole($db),'notifications_queued'=>count(array_filter($db['b2b_notifications']??[],fn($n)=>($n['status']??'')==='queued'))];
+    return ['ok'=>true,'applications'=>array_slice($records,0,500),'role'=>b2bRole($db),'access'=>b2bStaffAccess($db,$actor),'notifications_queued'=>count(array_filter($db['b2b_notifications']??[],fn($n)=>($n['status']??'')==='queued'))];
 }
 try{
   requireThat(PHP_VERSION_ID>=80200,'php_version',503);
@@ -681,7 +731,7 @@ try{
               foreach($application['documents']??[] as $entry){
                  if(($entry['id']??'')!==$docId)continue;
                  $staff=in_array(b2bRole($db),['admin','reviewer','accountant'],true);
-                 $allowed=$application['user_id']===$u['id'] || ($staff&&(empty($application['section_review'])||b2bCanFollowUp($application,$u)));
+                 $allowed=$application['user_id']===$u['id'] || ($staff&&b2bCanViewApplication($db,$application,$u));
                  break 2;
               }
            }
@@ -696,13 +746,23 @@ try{
         echo decryptBytes((string)file_get_contents($path));exit;
      }elseif($action==='staff_list'){
         $result=transaction(fn($db)=>b2bStaffList($db),false);
+     }elseif($action==='staff_profile'){
+        $result=transaction(function($db){
+           auth($db,['admin']);
+           $email=b2bContactEmail($_GET['email']??'',true);
+           foreach($db['users']??[] as $person){
+              if($person['role']!=='rep'||strtolower($person['email'])!==$email)continue;
+              return ['ok'=>true,'name'=>$person['name'],'role'=>$db['b2b_staff_roles'][$person['id']]??'none','access'=>b2bStaffAccess($db,$person)];
+           }
+           throw new AppError('staff_user_not_found',404);
+        },false);
      }elseif($action==='staff_detail'){
         $result=transaction(function($db){
            $actor=b2bStaff($db);
            $app=b2bRecord($db,b2bValue($_GET['id']??'',100,true));
-           $canFollowUp=b2bCanFollowUp($app,$actor);
-           requireThat(empty($app['section_review'])||$canFollowUp,'forbidden',403);
-           return ['ok'=>true,'application'=>b2bVisibleApplication($app,true,$canFollowUp),'can_follow_up'=>$canFollowUp];
+           $canFollowUp=b2bCanFollowUp($db,$app,$actor);
+           requireThat(b2bCanViewApplication($db,$app,$actor),'forbidden',403);
+           return ['ok'=>true,'application'=>b2bVisibleApplication($app,true,$canFollowUp&&b2bHasStaffRight($db,$actor,'notes')),'can_follow_up'=>$canFollowUp];
         },false);
      }else throw new AppError('not_found',404);
   }elseif($_SERVER['REQUEST_METHOD']==='POST'){
