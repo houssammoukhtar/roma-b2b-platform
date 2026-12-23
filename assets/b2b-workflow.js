@@ -16,6 +16,32 @@ const statusError=$('#statusError')||$('#reviewError');
 const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
 const labels={
  staffTitle:['لوحة مراجعة حسابات روما B2B','Roma B2B account review','روما بی ٹو بی اکاؤنٹس کا جائزہ'],
+ staffPrivacy:['بيانات الطلبات متاحة للموظفين المصرح لهم. قرارات المراجعة محفوظة في السجل.','Application details are available to authorized staff. Review decisions are logged.','درخواست کی تفصیلات مجاز عملے کے لیے دستیاب ہیں۔ جائزے کے فیصلے ریکارڈ ہوتے ہیں۔'],
+ staffDenied:['يلزم حساب موظف مصرح له.','An authorized staff account is required.','مجاز عملے کا اکاؤنٹ درکار ہے۔'],
+ staffLoginCopy:['سجّل الدخول لمراجعة الطلب.','Sign in to review the application.','درخواست کا جائزہ لینے کے لیے سائن ان کریں۔'],
+ staffLoading:['جاري التحقق من صلاحية الدخول…','Checking access…','رسائی کی جانچ جاری ہے…'],
+ staffLogin:['تسجيل الدخول','Sign in','سائن ان'],
+ staffHome:['الرئيسية','Home','مرکزی صفحہ'],
+ staffCatalog:['الكتالوج','Catalog','کیٹلاگ'],
+ staffTracking:['متابعة طلب عميل','Track an application','درخواست کی پیروی'],
+ staffRefresh:['تحديث','Refresh','تازہ کریں'],
+ staffSearch:['بحث بالمنشأة أو البريد أو رقم الطلب','Search by company, email or application number','کمپنی، ای میل یا درخواست نمبر سے تلاش کریں'],
+ staffFilter:['حالة الطلب','Application status','درخواست کی حالت'],
+ staffAllStatuses:['جميع الحالات','All statuses','تمام حالتیں'],
+ staffCompany:['المنشأة','Company','کمپنی'],
+ staffStatus:['الحالة','Status','حالت'],
+ staffClose:['إغلاق','Close','بند کریں'],
+ staffDetails:['البيانات التفصيلية','Application details','درخواست کی تفصیلات'],
+ staffDocuments:['المستندات المحمية','Protected documents','محفوظ دستاویزات'],
+ staffHistory:['سجل الإجراءات','Activity log','کارروائیوں کا ریکارڈ'],
+ staffDecision:['قرار المراجعة','Review decision','جائزے کا فیصلہ'],
+ staffReviewNote:['سبب الرفض أو ملاحظة العميل','Reason for rejection or note to the customer','مسترد کرنے کی وجہ یا صارف کے لیے نوٹ'],
+ begin_review:['بدء المراجعة','Begin review','جائزہ شروع کریں'],
+ request_changes:['طلب تعديلات','Request changes','تبدیلیاں طلب کریں'],
+ reject:['رفض مع السبب','Reject with a reason','وجہ کے ساتھ مسترد کریں'],
+ approve:['اعتماد الطلب','Approve application','درخواست منظور کریں'],
+ send_to_accounting:['إرسال للحسابات','Send to accounting','اکاؤنٹنگ کو بھیجیں'],
+ activate:['اعتماد وتفعيل الحساب','Approve and activate','منظور اور فعال کریں'],
  staffPermissions:['صلاحيات الموظف','Employee permissions','ملازم کے اختیارات'],
  staffSetup:['حمّل حساب الموظف ببريده، ثم اضبط صلاحيات التنفيذ والأقسام الظاهرة له.','Load the employee by email and set their permissions and visible sections.','ای میل سے ملازم کا اکاؤنٹ کھول کر اختیارات اور دکھائی دینے والے حصے منتخب کریں۔'],
  staffLoad:['تحميل صلاحيات الموظف','Load employee permissions','ملازم کے اختیارات کھولیں'],
@@ -377,6 +403,24 @@ async function list(){
   }
   return link;
  }));
+ if(staffRole==='admin'){
+  const tools=document.createElement('details'),title=document.createElement('summary'),toolsNav=document.createElement('div');
+  tools.className='roma-legacy-links';title.textContent={ar:'أدوات لوحة الإدارة الحالية',en:'Existing dashboard tools',ur:'موجودہ ڈیش بورڈ کے ٹولز'}[locale];
+  const legacyTools=[
+   ['/portal.php#admin',['لوحة الإدارة الرئيسية','Main admin dashboard','مرکزی انتظامی ڈیش بورڈ']],
+   ['/bulk-manager.php',['إدارة التحديثات بالجملة','Bulk management','بلک مینجمنٹ']],
+   ['/media-library.php',['مكتبة الوسائط','Media library','میڈیا لائبریری']],
+   ['/studio.php',['الاستوديو','Studio','اسٹوڈیو']],
+   ['/translation-center.php',['مركز الترجمة','Translation center','ترجمہ مرکز']]
+  ];
+  for(const [href,names] of legacyTools){
+   const link=document.createElement('a'),target=new URL(href,location.origin);
+   target.searchParams.set('lang',locale);
+   link.href=target.pathname+target.search+target.hash;
+   link.textContent=names[['ar','en','ur'].indexOf(locale)];toolsNav.append(link);
+  }
+  tools.append(title,toolsNav);nav.append(tools);
+ }
  nav.hidden=!links.length;
  $('#notificationWarning').textContent=label('queued')+' · '+out.notifications_queued;
  renderRows();
@@ -489,13 +533,8 @@ $('#detailClose')?.addEventListener('click',()=>{$('#reviewDetail').hidden=true;
 if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError('متابعة الطلبات غير مفعّلة في نسخة المعاينة إلى حين نشر خدمة الحسابات الآمنة.');});
 if(page==='review'){
  $$('[data-staff-label]').forEach(el=>el.textContent=label(el.dataset.staffLabel));
- const language=$('#staffLanguage');
- language.value=locale;
- language.addEventListener('change',()=>{
-  const locationWithLanguage=new URL(location.href);
-  locationWithLanguage.searchParams.set('lang',language.value);
-  location.assign(locationWithLanguage);
- });
+ $$('#reviewFilter option[value]:not([value=""])').forEach(option=>option.textContent=label(option.value));
+ $$('[data-decision]').forEach(button=>button.textContent=label(button.dataset.decision));
  document.title=label('staffTitle');
 }
 if(page==='review')session().then(async s=>{

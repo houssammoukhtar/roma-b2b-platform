@@ -290,6 +290,33 @@ body[data-page="home"] .section-head h2 span, body[data-page="home"] .how-intro 
 }
 .roma-permission-grid label { display: flex; gap: .55rem; margin-block: .4rem; align-items: baseline; }
 .roma-permission-grid input { accent-color: var(--roma-action); }
+.roma-legacy-links { grid-column: 1 / -1; border: 1px solid var(--roma-line); border-radius: .75rem; padding: .65rem .8rem; }
+.roma-legacy-links summary { cursor: pointer; color: var(--roma-forest); font-weight: 700; }
+.roma-legacy-links > div { display: flex; flex-wrap: wrap; gap: .45rem; margin-block-start: .65rem; }
+.roma-legacy-links a { padding: .45rem .65rem; }
+
+/* Legacy dashboard surfaces load the same palette after their own layout styles. */
+:is(.workspace, .studio-layout, .cc-embedded) { background: var(--roma-canvas); color: var(--roma-ink); }
+:is(.workspace, .studio-layout, .cc-embedded) .sidebar {
+  background: var(--roma-forest);
+  color: var(--roma-surface);
+  border-color: var(--roma-forest);
+}
+body:has(.workspace) :is(.admin-kpi, .admin-brand-tile, .admin-panel, .work-main) {
+  background-color: var(--roma-surface);
+  border-color: var(--roma-line);
+  color: var(--roma-ink);
+}
+body:has(.workspace) .admin-welcome {
+  background: var(--roma-forest);
+  color: var(--roma-surface);
+}
+body:has(.workspace) .admin-page-nav :is(a, button)[aria-current],
+:is(.studio-layout, .cc-embedded) :is(.btn-primary, .btn-main) {
+  background: var(--roma-action);
+  border-color: var(--roma-action);
+  color: var(--roma-surface);
+}
 
 @media (max-width: 1000px) {
   .roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
