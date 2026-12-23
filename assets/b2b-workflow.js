@@ -7,6 +7,7 @@ const apiURL='b2b-api.php?action=';
 const fmtDate=x=>{try{return new Date(x).toLocaleString(document.documentElement.lang||'ar',{dateStyle:'medium',timeStyle:'short'})}catch{return x||'—'}};
 const stateName={draft_documents:'مسودة / استكمال المستندات',submitted:'بانتظار المراجعة',under_review:'قيد مراجعة الإدارة',changes_requested:'مطلوب تعديل البيانات',approved_pending_signature:'انتظار السند الإلكتروني المعتمد',signed_submitted:'استلام السند الإلكتروني للمراجعة',accounting_pending:'مراجعة الحسابات',active:'حساب مفعل',rejected:'الطلب مرفوض'};
 const fieldNames={company:'اسم المنشأة',registration:'السجل التجاري',sector:'النشاط',activity_other:'نشاط آخر',issue_date:'تاريخ الإصدار',issue_region:'منطقة الإصدار',civil_number:'رقم السجل المدني',expiry_date:'انتهاء السجل',vat:'الرقم الضريبي',name:'الاسم',phone:'الجوال',email:'البريد الإلكتروني',identity_number:'رقم الهوية',city:'المدينة',address:'العنوان',street:'الشارع',postal_code:'الرمز البريدي',building_number:'رقم المبنى',unified_national_number:'الرقم الوطني الموحد',latitude:'خط العرض',longitude:'خط الطول',categories:'المنتجات المطلوبة',estimated_value:'قيمة المشتريات',requested_credit_limit:'الحد الائتماني المطلوب',notes:'ملاحظات',account_holder:'صاحب الحساب',purchasers:'مفوّضو الشراء',receivers:'مفوّضو الاستلام',accountants:'مسؤولو الحسابات',branches:'الفروع'};
+Object.assign(fieldNames,{company_phone:'جوال المنشأة',company_email:'بريد المنشأة',applicant:'مقدّم الطلب',requested_credit_days:'مدة السداد المطلوبة (يوم)',intake_version:'إصدار نموذج الطلب'});
 let csrf='',viewer=null,selected=null,records=[],staffRole=null;
 const statusError=$('#statusError')||$('#reviewError');
 function showError(message){statusError.textContent=message;statusError.classList.add('visible');statusError.scrollIntoView({block:'nearest'});}
@@ -32,7 +33,7 @@ function docLink(doc){
  a.href='b2b-api.php?action=download&doc='+encodeURIComponent(doc.id);
  a.textContent='تحميل المستند';a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-const docNames={commercial_register:'السجل التجاري',vat_registration:'الشهادة الضريبية',municipal_license:'رخصة البلدية',national_address:'العنوان الوطني',store_sign:'صورة الواجهة',owner_identity:'هوية صاحب الحساب',electronic_promissory_note:'السند الإلكتروني',signed_agreement:'الاتفاق الموقّع'};
+const docNames={commercial_register:'السجل التجاري',vat_registration:'الشهادة الضريبية',municipal_license:'رخصة البلدية',national_address:'العنوان الوطني',store_sign:'صورة الواجهة',owner_identity:'هوية صاحب الحساب',owner_authorization:'تفويض المالك بالتعامل',electronic_promissory_note:'السند الإلكتروني',signed_agreement:'الاتفاق الموقّع'};
 function documents(container,docs){
  const items=Object.entries(docs||{});
  container.replaceChildren();
@@ -71,11 +72,15 @@ function flatten(data,prefix='',out=[]){
  return out;
 }
 function miniSummary(app){
+ const purchase=app.data?.purchasing||{};
  return [
   ['رقم الطلب',app.id],['نوع الحساب',app.account_type==='credit'?'آجل':'نقدي'],
   ['اسم العميل',app.data?.owner?.name],['البريد الإلكتروني',app.data?.owner?.email],
   ['المدينة',app.data?.location?.city],['أنشئ بتاريخ',fmtDate(app.created_at)],
   ['آخر تحديث',fmtDate(app.updated_at)],
+  ...(purchase.requested_credit_days?[['مدة السداد المطلوبة (يوم)',purchase.requested_credit_days]]:[]),
+  ...(purchase.requested_credit_limit?[['الحد الائتماني المطلوب',purchase.requested_credit_limit+' ر.س']]:[]),
+  ...(purchase.estimated_value?[['قيمة المنتجات المطلوبة',purchase.estimated_value+' ر.س']]:[]),
   ...(app.accounting?.customer_code?[['كود العميل',app.accounting.customer_code]]:[]),
   ...(app.approved_credit_limit?[['الحد الائتماني المعتمد',app.approved_credit_limit+' ر.س']]:[])
  ];

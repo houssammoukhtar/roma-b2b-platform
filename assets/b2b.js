@@ -1,6 +1,6 @@
 /* Roma Group B2B v3 — identity-first, locale-aware, accessible frontend. */
 (()=>{"use strict";
-const supported=["ar","en","fr","de","es"];
+const supported=["ar","en","ur","fr","de","es"];
 const root=document.documentElement;
 const page=document.body.dataset.page||"home";
 const dictionary=window.ROMA_B2B_I18N||{};
@@ -28,7 +28,7 @@ function translatedError(key){
  return (messages[key]||messages.generic)[lang]||messages.generic.en;
 }
 function applyTranslations(){
- root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";
+ root.lang=lang;root.dir=["ar","ur"].includes(lang)?"rtl":"ltr";
  $$("[data-i18n]").forEach(el=>{
   const k=el.dataset.i18n;
   if(lang==="ar"){el.innerHTML=originalMarkup.get(el);return;}
@@ -50,16 +50,16 @@ function applyTranslations(){
  });
  $$("[data-portal-link]").forEach(a=>{
   const h=a.getAttribute("href")?.split("#")[1]||"login";
-  a.href="/portal.php?lang="+lang+"#"+h;
+  a.href="/portal.php?lang="+(lang==="ur"?"en":lang)+"#"+h;
  });
- $$("a[href$='/catalog'],[data-catalog-link]").forEach(a=>a.href="/"+lang+"/catalog");
+ $$("a[href$='/catalog'],[data-catalog-link]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/catalog");
  $$("a[href$='/privacy'],a[href$='/terms']").forEach(a=>{
   const suffix=a.getAttribute("href").endsWith("privacy")?"privacy":"terms";
-  a.href="/"+lang+"/"+suffix;
+  a.href="/"+(lang==="ur"?"en":lang)+"/"+suffix;
  });
  const selector=$("#langSelect");if(selector)selector.value=lang;
  const name={ar:page==="apply"?"طلب فتح حساب أعمال | مجموعة روما التجارية":"روما للأعمال | مجموعة روما التجارية",en:page==="apply"?"Business Account Application | Roma Trading Group":"Roma Group | Business & Wholesale",fr:page==="apply"?"Ouverture de compte pro | Roma Trading Group":"Roma Group | Vente aux professionnels",de:page==="apply"?"Geschäftskonto beantragen | Roma Trading Group":"Roma Group | Großhandel & B2B",es:page==="apply"?"Solicitar cuenta de empresa | Roma Trading Group":"Roma Group | Negocios y mayoristas"};
- document.title=name[lang]||name.ar;
+ document.title=lang==="ur"&&page==="apply"?"کاروباری اکاؤنٹ کی درخواست | روما گروپ":(name[lang]||name.ar);
  if(formState)formState.refreshReview();
 }
 let formState=null;

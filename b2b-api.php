@@ -62,12 +62,24 @@ function b2bCoordinate(mixed $v,bool $latitude):string {
     requireThat(is_numeric($s) && abs((float)$s)<=($latitude?90:180),'invalid_coordinate');
     return $s;
 }
+function b2bContactEmail(mixed $input,bool $required=false):string {
+    $email=strtolower(b2bValue($input??'',200,$required));
+    requireThat($email==='' || filter_var($email,FILTER_VALIDATE_EMAIL)!==false,'invalid_email');
+    return $email;
+}
+function b2bContactPhone(mixed $input,bool $required=false):string {
+    $phone=b2bValue($input??'',40,$required);
+    $compact=preg_replace('/[().\s-]+/u','',$phone);
+    requireThat($phone==='' || preg_match('/^\+?[0-9]{7,15}$/D',$compact??'')===1,'invalid_contact_phone');
+    return $phone;
+}
 function b2bPerson(array $row):array {
     return [
       'name'=>b2bText($row['name']??'',130),
       'nationality'=>b2bText($row['nationality']??'',60),
       'identity_number'=>b2bText($row['identity_number']??'',80),
-      'phone'=>b2bText($row['phone']??'',40),
+      'phone'=>b2bContactPhone($row['phone']??''),
+      'email'=>b2bContactEmail($row['email']??''),
     ];
 }
 function b2bSanitizeApplication(array $raw):array {
@@ -84,10 +96,23 @@ function b2bSanitizeApplication(array $raw):array {
     $sector=b2bValue($legal['sector']??'',80,true);
     requireThat(in_array($sector,['retail','hospitality','distribution','other'],true),'invalid_input');
     $name=b2bValue($owner['name']??'',150,true);
-    $phone=b2bValue($owner['phone']??'',35,true);
+    $phone=b2bContactPhone($owner['phone']??'',true);
     $email=strtolower(b2bValue($owner['email']??'',200,true));
     requireThat(filter_var($email,FILTER_VALIDATE_EMAIL)!==false,'invalid_email');
     requireThat($email===strtolower(b2bValue($owner['email_confirmation']??'',200,true)),'email_mismatch');
+    $applicant=null;
+    if(isset($raw['applicant'])){
+      $contact=b2bObj($raw['applicant']);
+      $applicant=[
+        'name'=>b2bValue($contact['name']??'',150,true),
+        'phone'=>b2bContactPhone($contact['phone']??'',true),
+        'email'=>b2bContactEmail($contact['email']??'',true)
+      ];
+    }
+    $creditDays=b2bText($purchasing['requested_credit_days']??'',2);
+    if($type==='credit')requireThat(in_array($creditDays,['30','45','60','90'],true),'invalid_credit_days');
+    $categories=array_values(array_unique(array_map(fn($value)=>b2bText($value,20),b2bArray($purchasing['categories']??[],2))));
+    requireThat(array_diff($categories,['beverages','food'])===[],'invalid_product_categories');
     $city=b2bValue($location['city']??'',100,true);
     $address=b2bValue($location['address']??'',1000,true);
     $building=b2bDigits($location['building_number']??'',4,'invalid_building_number');
@@ -113,7 +138,7 @@ function b2bSanitizeApplication(array $raw):array {
       else $accountants=$tmp;
     }
     $out=[
-       'account_type'=>$type,
+       'account_type'=>$type,'intake_version'=>2,
        'legal'=>[
            'company'=>$company, 'registration'=>$registration,
            'sector'=>$sector,'activity_other'=>b2bText($legal['activity_other']??'',120),
@@ -121,12 +146,14 @@ function b2bSanitizeApplication(array $raw):array {
            'issue_region'=>b2bText($legal['issue_region']??'',120),
            'civil_number'=>b2bText($legal['civil_number']??'',80),
            'expiry_date'=>b2bOptionalDate($legal['expiry_date']??''),
-           'vat'=>$vat,
+           'vat'=>$vat,'company_phone'=>b2bContactPhone($legal['company_phone']??'',true),
+           'company_email'=>b2bContactEmail($legal['company_email']??'',true),
        ],
        'owner'=>[
            'name'=>$name,'phone'=>$phone,'email'=>$email,
            'identity_number'=>b2bText($owner['identity_number']??'',80),
        ],
+       'applicant'=>$applicant,
        'location'=>[
            'city'=>$city,'address'=>$address,
            'street'=>b2bText($location['street']??'',120),
@@ -137,11 +164,10 @@ function b2bSanitizeApplication(array $raw):array {
            'branches'=>$branchItems
        ],
        'purchasing'=>[
-           'categories'=>array_values(array_filter(array_map(
-             fn($x)=>b2bText($x,70),b2bArray($purchasing['categories']??[],12)), fn($x)=>$x!==''
-           )),
+           'categories'=>$categories,
            'estimated_value'=>$type==='credit'?b2bMoney($purchasing['estimated_value']??''):b2bText($purchasing['estimated_value']??'',70),
            'requested_credit_limit'=>$type==='credit'?b2bMoney($purchasing['requested_credit_limit']??''):b2bText($purchasing['requested_credit_limit']??'',70),
+           'requested_credit_days'=>$type==='credit'?(int)$creditDays:null,
            'notes'=>b2bText($purchasing['notes']??'',1300),
        ],
        'people'=>[
@@ -154,10 +180,9 @@ function b2bSanitizeApplication(array $raw):array {
       requireThat($out['owner']['identity_number']!=='' && $out['location']['postal_code']!=='' && $out['location']['unified_national_number']!=='','missing_credit_details');
       requireThat(count($out['purchasing']['categories'])>0 && $out['purchasing']['estimated_value']!=='' && $out['purchasing']['requested_credit_limit']!=='','missing_purchase_details');
       requireThat(count($purchasers)>0 && count($receivers)>0 && count($accountants)>0,'missing_authorized_people');
-      foreach(array_merge($purchasers,$receivers,$accountants) as $person){
-          requireThat($person['name']!=='' && $person['nationality']!=='' && $person['identity_number']!=='','missing_authorized_people');
+      foreach(array_merge([$out['people']['account_holder']],$purchasers,$receivers,$accountants) as $person){
+          requireThat($person['name']!=='' && $person['nationality']!=='' && $person['identity_number']!=='' && $person['phone']!=='' && $person['email']!=='','missing_authorized_people');
       }
-      requireThat($out['people']['account_holder']['name']!=='' && $out['people']['account_holder']['nationality']!=='' && $out['people']['account_holder']['identity_number']!=='','missing_authorized_people');
     }
     return $out;
 }
@@ -292,7 +317,7 @@ function b2bValidateFile(array $file,string $slot):array {
 function b2bDocSlot(string $slot):bool {
     $fixed=[
       'commercial_register','civil_register','municipal_license','national_address',
-      'vat_registration','chamber_certificate','owner_identity',
+      'vat_registration','chamber_certificate','owner_identity','owner_authorization',
       'store_sign','store_inside_1','store_inside_2','store_outside',
       'signed_agreement','electronic_promissory_note','additional_document'
     ];
@@ -318,6 +343,7 @@ function b2bSubmit(array &$db):array {
     $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
     $record=b2bRecord($db,$id);requireThat(in_array($record['status'],['draft_documents','changes_requested'],true),'invalid_transition',409);
     $required=['commercial_register','vat_registration','municipal_license','national_address','store_sign'];
+    if(($record['data']['intake_version']??0)>=2)array_push($required,'civil_register','owner_authorization');
     if($record['account_type']==='credit')$required[]='owner_identity';
     foreach($required as $slot){
       requireThat(isset($record['documents'][$slot]),'missing_required_documents');

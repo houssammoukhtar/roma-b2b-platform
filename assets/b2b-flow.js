@@ -75,13 +75,14 @@ const currentError=(key)=>ftx('error_'+key,errorLabels[key]||'تعذر إكما�
 const warn=(text)=>{errorBox.textContent=text;errorBox.classList.add('visible');errorBox.scrollIntoView({block:'nearest',behavior:'smooth'});};
 const clear=()=>{errorBox.textContent='';errorBox.classList.remove('visible');};
 const digit=(s)=>s.replace(/[\u0660-\u0669]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[\u06f0-\u06f9]/g,x=>String(x.charCodeAt(0)-1776));
-function applyLanguage(){
-  $$('.flow-step-label').forEach(x=>x.dir='ltr');
-  $$('[data-flow-t]').forEach(el=>{
+function applyLanguage(root=document){
+  $$('.flow-step-label',root).forEach(x=>x.dir='ltr');
+  $$('[data-flow-t]',root).forEach(el=>{
    const k=el.dataset.flowT,v=ftx(k,el.dataset.arOriginal||el.innerHTML);
    if(!el.dataset.arOriginal)el.dataset.arOriginal=el.innerHTML;
    if(v.includes('<em>'))el.innerHTML=v;else el.textContent=v;
   });
+  if(root!==document)return;
   document.querySelectorAll('.flow-person-section .repeat-card').forEach((card)=>{const label=$('.repeat-header strong',card);if(label)label.textContent=ftx('personNumber','شخص')+' '+(Number(card.dataset.index)+1)});
   renderStep();
   const notice=$('#previewNotice');if(notice&&!notice.hidden)notice.textContent=ftx('previewOnly','نسخة معاينة فقط: استقبال الطلبات والمستندات غير مفعل حتى اكتمال اختبار الخدمة الآمنة.');
@@ -183,15 +184,33 @@ function buildPerson(role,row={}){
  const card=document.createElement('div');
  card.className='repeat-card';card.dataset.personRole=role;card.dataset.index=list.children.length;
  card.innerHTML='<div class="repeat-header"><strong></strong><button type="button" class="repeat-delete" data-remove-person>×</button></div>'+
- '<div class="form-fields">'+
+ '<label class="checkbox-line"><input type="checkbox" data-copy-person><span data-flow-t="copyPerson">استخدم بيانات شخص سبق إدخاله</span></label>'+
+ '<div class="field" data-copy-source hidden><label data-flow-t="copyPersonSource">اختر الشخص</label><select data-copy-select></select></div><div class="form-fields">'+
  '<div class="field"><label data-flow-t="name">الاسم</label><input data-pfield="name" maxlength="130" autocomplete="off"></div>'+
  '<div class="field"><label data-flow-t="nationality">الجنسية</label><input data-pfield="nationality" maxlength="60"></div>'+
  '<div class="field"><label data-flow-t="identityNumber">رقم الهوية</label><input data-pfield="identity_number" maxlength="80" dir="ltr"></div>'+
- '<div class="field"><label data-flow-t="phone">رقم الهاتف</label><input data-pfield="phone" maxlength="40" dir="ltr"></div></div>'+
+ '<div class="field"><label data-flow-t="personPhone">رقم الجوال *</label><input data-pfield="phone" type="tel" minlength="7" maxlength="40" dir="ltr" required></div>'+
+ '<div class="field"><label data-flow-t="personEmail">البريد الإلكتروني *</label><input data-pfield="email" type="email" maxlength="200" dir="ltr" required></div></div>'+
  '<label class="upload-field"><span data-flow-t="personIdentity">صورة الهوية / البطاقة الشخصية</span><input type="file" accept=".pdf,application/pdf" data-person-file></label>';
  for(const [key,val] of Object.entries(row)){const el=$('[data-pfield='+key+']',card);if(el)el.value=val||'';}
+ const reuse=$('[data-copy-person]',card),source=$('[data-copy-source]',card),select=$('[data-copy-select]',card);
+ let options=[];
+ reuse.addEventListener('change',()=>{
+  source.hidden=!reuse.checked;
+  if(!reuse.checked)return;
+  const holder={name:value('account_holder_name')||value('owner_name'),phone:value('account_holder_phone')||value('owner_phone'),email:value('account_holder_email')||value('owner_email'),nationality:value('account_holder_nationality'),identity_number:value('account_holder_identity')||value('owner_identity_number')};
+  const prior=$$('[data-person-role]');
+  options=[holder,...prior.slice(0,prior.indexOf(card)).map(other=>Object.fromEntries($$('[data-pfield]',other).map(field=>[field.dataset.pfield,field.value.trim()]))).filter(person=>person.name)];
+  select.replaceChildren(new Option(ftx('copyPersonSource','اختر الشخص'),''),...options.map((person,index)=>new Option(person.name||ftx('accountHolder','صاحب الحساب'),String(index))));
+  select.focus();
+ });
+ select.addEventListener('change',()=>{
+  if(select.value===''||!options[Number(select.value)])return;
+  for(const field of $$('[data-pfield]',card))field.value=options[Number(select.value)][field.dataset.pfield]||'';
+ });
  $('[data-remove-person]',card).addEventListener('click',()=>{if(list.children.length<=1)return;card.remove();relabelPersons(role);});
  list.append(card);relabelPersons(role);
+ applyLanguage(card);
 }
 function relabelPersons(role){
  const list=$('[data-person-list='+role+']');
@@ -204,6 +223,8 @@ $$('[data-add-person]').forEach(btn=>btn.addEventListener('click',()=>buildPerso
 function preparePeople(){
  if(!value('account_holder_name'))fields('account_holder_name').value=value('owner_name');
  if(!value('account_holder_phone'))fields('account_holder_phone').value=value('owner_phone');
+ if(!value('account_holder_email'))fields('account_holder_email').value=value('owner_email');
+ if(!value('account_holder_identity'))fields('account_holder_identity').value=value('owner_identity_number');
  for(const role of ['purchasers','receivers','accountants'])if(!$('[data-person-role='+role+']'))buildPerson(role);
 }
 let mapInitialized=false;
@@ -239,11 +260,12 @@ function getPersonData(role){
 function applicationData(){
  return {
   account_type:getType(),
-  legal:{company:value('company'),registration:digit(value('registration')),sector:value('sector'),activity_other:value('activity_other'),issue_date:value('issue_date'),issue_region:value('issue_region'),civil_number:digit(value('civil_number')),expiry_date:value('expiry_date'),vat:digit(value('vat'))},
+  legal:{company:value('company'),registration:digit(value('registration')),sector:value('sector'),activity_other:value('activity_other'),issue_date:value('issue_date'),issue_region:value('issue_region'),civil_number:digit(value('civil_number')),expiry_date:value('expiry_date'),vat:digit(value('vat')),company_phone:digit(value('company_phone')),company_email:value('company_email')},
   owner:{name:value('owner_name'),phone:digit(value('owner_phone')),identity_number:digit(value('owner_identity_number')),email:value('owner_email'),email_confirmation:value('owner_email_confirmation')},
+  applicant:fields('employee_applicant').checked?{name:value('applicant_name'),phone:digit(value('applicant_phone')),email:value('applicant_email')}:null,
   location:{city:value('city'),address:value('address'),street:value('street'),postal_code:digit(value('postal_code')),building_number:digit(value('building_number')),unified_national_number:digit(value('unified_national_number')),latitude:value('latitude'),longitude:value('longitude'),branches:getBranchData()},
-  purchasing:{categories:$$('input[name=categories]:checked').map(x=>x.value),estimated_value:value('estimated_value'),requested_credit_limit:value('requested_credit_limit'),notes:value('purchasing_notes')},
-  people:{account_holder:{name:value('account_holder_name'),nationality:value('account_holder_nationality'),identity_number:digit(value('account_holder_identity')),phone:digit(value('account_holder_phone'))},purchasers:getPersonData('purchasers'),receivers:getPersonData('receivers'),accountants:getPersonData('accountants')}
+  purchasing:{categories:$$('input[name=categories]:checked').map(x=>x.value),estimated_value:value('estimated_value'),requested_credit_limit:value('requested_credit_limit'),requested_credit_days:value('requested_credit_days'),notes:value('purchasing_notes')},
+  people:{account_holder:{name:value('account_holder_name'),nationality:value('account_holder_nationality'),identity_number:digit(value('account_holder_identity')),phone:digit(value('account_holder_phone')),email:value('account_holder_email')},purchasers:getPersonData('purchasers'),receivers:getPersonData('receivers'),accountants:getPersonData('accountants')}
  };
 }
 function review(){
@@ -261,7 +283,7 @@ function review(){
   [ftx('branchesTitle','الفروع الإضافية'),String(app.location.branches.length)],
   [ftx('uploadedDocs','المستندات'),String($$('input[type=file][data-upload-slot]').filter(el=>el.files?.length||uploaded[el.dataset.uploadSlot]).length)]
  ];
- if(app.account_type==='credit'){rows.push([ftx('estimatedValue','قيمة المشتريات'),app.purchasing.estimated_value+' SAR']);rows.push([ftx('requestedLimit','الحد الائتماني المطلوب'),app.purchasing.requested_credit_limit+' SAR']);}
+ if(app.account_type==='credit'){rows.push([ftx('estimatedValue','قيمة المنتجات'),app.purchasing.estimated_value+' SAR'],[ftx('requestedLimit','الحد الائتماني المطلوب'),app.purchasing.requested_credit_limit+' SAR'],[ftx('creditDays','مدة السداد المطلوبة (يوم)'),app.purchasing.requested_credit_days]);}
  $('#reviewSummary').replaceChildren(...rows.map(([label,content])=>{const div=document.createElement('div');div.className='flow-review-row';const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=content||'—';div.append(b,span);return div;}));
 }
 async function api(action,body=null,uploadFile=null,slot=null){
@@ -292,23 +314,35 @@ async function loadSession(){
  }
  setType();
 }
+function syncApplicant(){
+ const enabled=fields('employee_applicant').checked;
+ const panel=$('#applicantDetails');
+ panel.hidden=!enabled;
+ for(const field of $$('input',panel)){field.disabled=!enabled;field.required=enabled;}
+}
+fields('employee_applicant').addEventListener('change',syncApplicant);
 function prefill(data){
  if(!data)return;
  const type=form.querySelector('input[name=account_type][value='+data.account_type+']');if(type)type.checked=true;
- const groups={legal:['company','registration','sector','activity_other','issue_date','issue_region','civil_number','expiry_date','vat'],owner:['name','phone','identity_number','email'],location:['city','address','street','building_number','postal_code','unified_national_number','latitude','longitude'],purchasing:['estimated_value','requested_credit_limit','notes']};
+ const groups={legal:['company','registration','sector','activity_other','issue_date','issue_region','civil_number','expiry_date','vat','company_phone','company_email'],owner:['name','phone','identity_number','email'],applicant:['name','phone','email'],location:['city','address','street','building_number','postal_code','unified_national_number','latitude','longitude'],purchasing:['estimated_value','requested_credit_limit','requested_credit_days','notes']};
  for(const [name,keys] of Object.entries(groups)){
   for(const key of keys){
-   let fieldName=(name==='owner'?'owner_':'')+key;
+   let fieldName=(['owner','applicant'].includes(name)?name+'_':'')+key;
    if(name==='purchasing'&&key==='notes')fieldName='purchasing_notes';
    const input=fields(fieldName);if(input)input.value=data[name]?.[key]??'';
   }
  }
  fields('owner_email_confirmation').value=data.owner?.email||'';
- for(const c of data.purchasing?.categories||[]){const check=$('input[name=categories][value='+c+']');if(check)check.checked=true;}
+ fields('employee_applicant').checked=!!data.applicant;
+ syncApplicant();
+ for(const category of data.purchasing?.categories||[]){
+  const normalized={malt:'beverages',sauces:'food',frozen:'food'}[category]||category;
+  for(const input of $$('input[name=categories]'))if(input.value===normalized)input.checked=true;
+ }
  for(const branch of data.location?.branches||[])buildBranch(branch);
  for(const role of ['purchasers','receivers','accountants'])for(const p of data.people?.[role]||[])buildPerson(role,p);
  for(const [key,v] of Object.entries(data.people?.account_holder||{})){
-  const name={name:'account_holder_name',phone:'account_holder_phone',nationality:'account_holder_nationality',identity_number:'account_holder_identity'}[key];
+  const name={name:'account_holder_name',phone:'account_holder_phone',email:'account_holder_email',nationality:'account_holder_nationality',identity_number:'account_holder_identity'}[key];
   if(name&&fields(name))fields(name).value=v||'';
  }
  $$('[data-upload-slot]').forEach(input=>{if(uploaded[input.dataset.uploadSlot])input.closest('.upload-field')?.classList.add('has-upload');});
@@ -322,7 +356,7 @@ form.addEventListener('submit',async event=>{
  busy=true;next.disabled=back.disabled=submit.disabled=true;uploadBox.hidden=false;bar.style.width='3%';clear();
  try{
   await loadSessionRefresh();
-  const required=['commercial_register','vat_registration','municipal_license','national_address','store_sign',...(isCredit()?['owner_identity']:[])];
+  const required=['commercial_register','civil_register','vat_registration','municipal_license','national_address','store_sign','owner_authorization',...(isCredit()?['owner_identity']:[])];
   for(const slot of required){const input=$('[data-upload-slot="'+slot+'"]');if(!uploaded[slot]&&!input?.files?.length)throw new Error('missing_required_documents');}
   for(const input of $$('input[type=file][data-upload-slot]')){
     if(input.closest('[hidden]')||!input.files?.length)continue;
