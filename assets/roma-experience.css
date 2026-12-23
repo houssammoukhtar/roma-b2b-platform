@@ -317,6 +317,29 @@ body:has(.workspace) .admin-page-nav :is(a, button)[aria-current],
   border-color: var(--roma-action);
   color: var(--roma-surface);
 }
+.cc-shell, .cms-shell, .ops-layout, body:has(.media-frame) {
+  background: var(--roma-canvas);
+  color: var(--roma-ink);
+}
+.cc-shell :is(.cc-main, .cc-topbar),
+.cms-shell :is(.cms-main, .cms-head),
+.ops-layout .ops-main { background: var(--roma-canvas); color: var(--roma-ink); }
+.cc-shell .cc-sidebar, .cms-shell .cms-side, .ops-layout .ops-side,
+body:has(.media-frame) .hero:has(.hero-actions) {
+  background: var(--roma-forest);
+  border-color: var(--roma-forest);
+  color: var(--roma-surface);
+}
+.cms-shell .panel, .ops-layout .ops-panel, body:has(.media-frame) :is(.panel, .asset-card, .product-card) {
+  background: var(--roma-surface);
+  border-color: var(--roma-line);
+}
+.cc-shell .cc-button-primary, .cms-main .btn:not(.outline), .ops-main .ops-btn:not(.ops-outline),
+body:has(.media-frame) .btn.solid {
+  background: var(--roma-action);
+  border-color: var(--roma-action);
+  color: var(--roma-surface);
+}
 
 @media (max-width: 1000px) {
   .roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
