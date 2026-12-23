@@ -127,6 +127,7 @@ const labels={
  staff_user_not_found:['راجع بريد الموظف وصلاحية دخوله للمراجعة أو الحسابات.','Check the employee email and existing review or accounting role.','ملازم کا ای میل اور اس کا مجاز کردار چیک کریں۔'],
 };
 const label=(key)=>labels[key]?.[{ar:0,en:1,ur:2}[locale]]||key;
+const docText=key=>window.romaDocumentText?.(key,locale);
 for(const status of [...Object.keys(stateName),'waiting_customer'])stateName[status]=label(status);
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
 const localePicker=document.createElement('select');
@@ -166,6 +167,12 @@ function documents(container,docs){
  for(const [slot,doc] of items){
    const div=document.createElement('div');div.className='flow-doc';
    const s=document.createElement('span');s.textContent=(docNames[slot]||slot.replace(/_/g,' '))+' · '+(doc.name||'ملف')+(doc.customer_code?' · كود العميل '+doc.customer_code:'');
+   if(doc.review?.status){
+    const review=document.createElement('small');
+    review.textContent=docText(doc.review.status);
+    if(doc.review.status==='rejected')review.textContent+=' · '+(docText('document_'+doc.review.reason)||'');
+    s.append(document.createElement('br'),review);
+   }
    div.append(s,docLink(doc));container.append(div);
  }
 }
@@ -307,6 +314,7 @@ async function showStatus(){
  $('#statusEdit').hidden=!canEdit;
  $('#docUploadPanel').hidden=!canEdit;
  $('#signPanel').hidden=app.status!=='approved_pending_signature';
+ $('#screeningNotice').hidden=!canEdit&&$('#signPanel').hidden;
  if($('#approvedCreditNote'))$('#approvedCreditNote').textContent=app.approved_credit_limit?'الحد المعتمد: '+app.approved_credit_limit+' ريال. يجب أن يساوي مبلغ السند هذا الحد.':'يرجى التواصل مع الإدارة لتحديد الحد المعتمد قبل إصدار السند.';
  $('#statusResubmit').hidden=!canEdit;
  modernPanels(app);
@@ -334,7 +342,7 @@ $('#statusUpload')?.addEventListener('click',async()=>{
  if(!extOk||!(pdf||pic)){showError('المستندات الرسمية PDF فقط. صور المبنى تُقبل كصورة عادية أو PDF.');return;}
  const btn=$('#statusUpload');btn.disabled=true;
  try{await api('upload',null,f,slot);$('#statusDocFile').value='';await showStatus();}
- catch(e){showError('تعذر رفع الملف: '+e.message);}finally{btn.disabled=false;}
+ catch(e){showError(docText(e.message)||('تعذر رفع الملف: '+e.message));}finally{btn.disabled=false;}
 });
 $('#statusResubmit')?.addEventListener('click',async()=>{
  clearError();const btn=$('#statusResubmit');btn.disabled=true;
@@ -347,7 +355,7 @@ $('#submitSigned')?.addEventListener('click',async()=>{
  if(!/\.pdf$/i.test(file.name)||file.type&&file.type!=='application/pdf'||await file.slice(0,5).text()!=='%PDF-'){showError('السند الإلكتروني يجب أن يكون ملف PDF صالحًا.');return;}
  const btn=$('#submitSigned');btn.disabled=true;
  try{await api('upload',null,file,'electronic_promissory_note');await api('signed_submit',{});await showStatus();}
- catch(e){showError('تعذر إرسال التوقيع: '+e.message);}finally{btn.disabled=false;}
+ catch(e){showError(docText(e.message)||('تعذر إرسال التوقيع: '+e.message));}finally{btn.disabled=false;}
 });
 function renderRows(){
  const query=$('#reviewSearch').value.trim().toLowerCase(),status=$('#reviewFilter').value;

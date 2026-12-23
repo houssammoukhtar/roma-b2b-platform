@@ -76,7 +76,7 @@ const errorLabels={
   account_email_mismatch:'البريد الإلكتروني لازم يطابق البريد المسجل في الحساب الحالي.',
   invalid_transition:'لا يمكن تغيير الطلب في حالته الحالية.'
 };
-const currentError=(key)=>ftx('error_'+key,errorLabels[key]||'تعذر إكمال العملية. تحقق من الحقول وحاول مرة أخرى.');
+const currentError=(key)=>window.romaDocumentText?.(key,localLang())||ftx('error_'+key,errorLabels[key]||'تعذر إكمال العملية. تحقق من الحقول وحاول مرة أخرى.');
 const warn=(text)=>{errorBox.textContent=text;errorBox.classList.add('visible');errorBox.scrollIntoView({block:'nearest',behavior:'smooth'});};
 const clear=()=>{errorBox.textContent='';errorBox.classList.remove('visible');};
 const digit=(s)=>s.replace(/[\u0660-\u0669]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[\u06f0-\u06f9]/g,x=>String(x.charCodeAt(0)-1776));
@@ -396,7 +396,8 @@ form.addEventListener('submit',async event=>{
   for(let i=0;i<all.length;i++){
    const inp=all[i],file=inp.files[0],slot=inp.dataset.uploadSlot;
    if(file.size>5242880)throw new Error('file_too_large');
-   await api('upload',null,file,slot);uploaded[slot]=true;
+   progressText.textContent=window.romaDocumentText('checking',localLang())+' · '+file.name;
+   await api('upload',null,file,slot);uploaded[slot]=true;inp.value='';
    const pct=15+Math.round(((i+1)/Math.max(all.length,1))*70);
    bar.style.width=pct+'%';
    progressText.textContent=ftx('uploading','جاري رفع المستندات')+' ('+(i+1)+' / '+all.length+')';

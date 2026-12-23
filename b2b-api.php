@@ -15,6 +15,7 @@ header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 $romaRoot=is_file(__DIR__.'/app/core.php')?__DIR__:dirname(__DIR__);
 require $romaRoot.'/app/core.php';
 require __DIR__.'/staff-permissions.php';
+require __DIR__.'/integration-runtime.php';
 
 $secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||($_SERVER['SERVER_PORT']??'')==443;
 $dev=getenv('ROMA_DEV')==='1'&&in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);
@@ -224,7 +225,6 @@ function b2bQueueNotification(array &$db,string $appId,string $event,string $tex
       'phone'=>$app['data']['owner']['phone'],'channels'=>['whatsapp'],
       'message'=>$text,'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
     ];
-    // Delivery must be wired to a verified SMTP provider; queue does not mean sent.
 }
 function b2bSummary(array $r):array {
     return [
@@ -361,7 +361,7 @@ function b2bDocumentSection(string $slot):string {
     if(preg_match('/^(account_holder|purchaser|receiver|accountant)_identity_/', $slot))return 'people';
     return 'legal';
 }
-function b2bHandleUpload(array &$db,string $slot,array $file):array {
+function b2bUploadTarget(array $db,string $slot):array {
     $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
     $record=b2bRecord($db,$id);
     requireThat(in_array($record['status'],['draft_documents','changes_requested','approved_pending_signature'],true),'upload_closed',409);
@@ -373,16 +373,20 @@ function b2bHandleUpload(array &$db,string $slot,array $file):array {
     if($record['status']==='approved_pending_signature')requireThat(in_array($slot,['signed_agreement','electronic_promissory_note'],true),'upload_closed',409);
     if($slot==='electronic_promissory_note')requireThat($record['account_type']==='credit' && $record['status']==='approved_pending_signature','upload_closed',409);
     requireThat(count($record['documents'])<32||isset($record['documents'][$slot]),'too_many_documents');
-    $validated=b2bValidateFile($file,$slot);
+    return [$u,$id,$record,$section];
+}
+function b2bHandleUpload(array &$db,string $slot,string $name,array $validated,array $review,array $target):array {
+    [$u,$id,$record,$section]=b2bUploadTarget($db,$slot);
+    requireThat([$id,$record['documents'][$slot]['id']??null]===$target,'document_changed',409);
     $docId=saveDocument($db,$validated,$u['id'],'b2b_'.$slot);
     $db['b2b_applications'][$id]['documents'][$slot]=[
-      'id'=>$docId,'mime'=>$validated['mime'],'name'=>b2bValue($file['name']??'document',160),'uploaded_at'=>gmdate(DATE_ATOM)
+      'id'=>$docId,'mime'=>$validated['mime'],'name'=>$name,'uploaded_at'=>gmdate(DATE_ATOM),'review'=>$review
     ];
     if(!empty($record['section_review'])&&$record['status']==='changes_requested'){
        $db['b2b_applications'][$id]['section_review'][$section]['updated']=true;
     }
     b2bAudit($db,$id,$u['id'],'document_uploaded',['slot'=>$slot]);
-    return ['ok'=>true,'slot'=>$slot,'document'=>$docId];
+    return ['ok'=>true,'slot'=>$slot,'document'=>$docId,'review'=>$review];
 }
 function b2bSubmit(array &$db):array {
     $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
@@ -746,7 +750,17 @@ try{
         requireThat(isset($_FILES['file'])&&is_array($_FILES['file']),'invalid_file');
         $slot=b2bValue($_POST['slot']??'',90,true);
         $file=$_FILES['file'];
-        $result=transaction(function(&$db)use($slot,$file){b2bRateLimit($db,'upload',100);return b2bHandleUpload($db,$slot,$file);});
+        $target=transaction(function(&$db)use($slot){
+           b2bRateLimit($db,'upload',100);
+           [,$id,$record]=b2bUploadTarget($db,$slot);
+           return [$id,$record['documents'][$slot]['id']??null];
+        });
+        $name=b2bValue($file['name']??'document',160);
+        $validated=b2bValidateFile($file,$slot);
+        session_write_close();
+        $review=romaDocumentReview($slot,$validated,romaIntegrationSettings());
+        requireThat($review['status']==='accepted','document_'.$review['reason'],422);
+        $result=transaction(fn(&$db)=>b2bHandleUpload($db,$slot,$name,$validated,$review,$target));
      }else{
         requireThat(str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'),'invalid_input');
         $raw=file_get_contents('php://input',false,null,0,700000);
