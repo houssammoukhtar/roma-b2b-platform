@@ -412,6 +412,11 @@ form.addEventListener('submit',async event=>{
  }finally{busy=false;next.disabled=back.disabled=submit.disabled=false;}
 });
 async function loadSessionRefresh(){const state=await api('session');csrf=state.csrf;session=state;}
+const initialType=new URLSearchParams(location.search).get('type');
+if(['cash','credit'].includes(initialType)){
+ const initialChoice=$$('input[name=account_type]').find(input=>input.value===initialType);
+ if(initialChoice)initialChoice.checked=true;
+}
 setType();preparePeople();applyLanguage();
 loadSession().catch(()=>{
  console.warn('B2B secure workflow backend unavailable');

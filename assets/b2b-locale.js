@@ -86,3 +86,49 @@ Object.assign(window.ROMA_B2B_I18N.en,{trackAccount:'Track an application'});
 Object.assign(window.ROMA_B2B_I18N.fr,{trackAccount:'Suivre une demande'});
 Object.assign(window.ROMA_B2B_I18N.de,{trackAccount:'Antrag verfolgen'});
 Object.assign(window.ROMA_B2B_I18N.es,{trackAccount:'Seguir una solicitud'});
+
+Object.assign(window.ROMA_B2B_I18N.en,{
+ homeBusinessLabel:'Roma Trading Group · Business',homeBusinessTitle:'Wholesale supply',homeBusinessAccent:'for companies and retailers',
+ homeBusinessLead:'Explore Roma’s food and beverages, apply for a cash or trade credit account, and track your application online.',
+ homeAccountHeading:'Business accounts',homeCashTitle:'Cash account',
+ homeCashCopy:'Apply for a wholesale account with cash payment terms.',homeCashAction:'Apply for a cash account',
+ homeCreditTitle:'Trade credit account',homeCreditCopy:'Request a credit limit and a payment term of 30, 45, 60, or 90 days for review.',homeCreditAction:'Apply for trade credit',
+ homeTrackingCopy:'Check your status, update returned sections, and review proposed supply terms.',homeTrackingAction:'Open application tracking',
+ homeProcessTitle:'How to open a business account',homeProcessCopy:'Start with your company details and documents. Follow the review and respond to Roma’s feedback on your application page.',
+ homePickAccount:'Choose an account type',homeProcessApply:'Submit your application',homeProcessApplyCopy:'Choose cash or trade credit, enter the company and owner details, and upload the required documents.',
+ homeProcessReview:'Track the review',homeProcessReviewCopy:'When changes are requested, the note appears beside the relevant section.',
+ homeProcessConfirm:'Review supply terms',homeProcessConfirmCopy:'If your credit limit or payment term changes, review and accept the new terms before activation.',
+});
+Object.assign(window.ROMA_B2B_I18N.fr,{
+ homeBusinessLabel:'Groupe Roma · Professionnels',homeBusinessTitle:'Approvisionnement en gros',homeBusinessAccent:'pour les entreprises',
+ homeBusinessLead:'Découvrez nos produits, demandez un compte au comptant ou à crédit et suivez votre dossier en ligne.',
+ homeAccountHeading:'Comptes professionnels',homeCashTitle:'Compte au comptant',homeCashCopy:'Demandez un compte grossiste avec paiement au comptant.',homeCashAction:'Demander un compte au comptant',
+ homeCreditTitle:'Compte à crédit',homeCreditCopy:'Demandez un plafond de crédit et un délai de 30, 45, 60 ou 90 jours.',homeCreditAction:'Demander un compte à crédit',
+ homeTrackingCopy:'Suivez votre dossier, complétez les sections et consultez les conditions proposées.',homeTrackingAction:'Consulter mon dossier',
+ homeProcessTitle:'Ouvrir un compte professionnel',homeProcessCopy:'Renseignez les données de votre entreprise et suivez le traitement de votre dossier.',
+ homePickAccount:'Choisir un compte',homeProcessApply:'Envoyer la demande',homeProcessApplyCopy:'Choisissez un compte et joignez les justificatifs demandés.',
+ homeProcessReview:'Suivre la vérification',homeProcessReviewCopy:'Les corrections demandées s’affichent dans la section concernée.',
+ homeProcessConfirm:'Examiner les conditions',homeProcessConfirmCopy:'Si le plafond ou le délai change, acceptez les nouvelles conditions avant activation.',
+});
+Object.assign(window.ROMA_B2B_I18N.de,{
+ homeBusinessLabel:'Roma Trading Group · Geschäftskunden',homeBusinessTitle:'Großhandel',homeBusinessAccent:'für Unternehmen',
+ homeBusinessLead:'Entdecken Sie unsere Produkte, beantragen Sie ein Bar- oder Kreditkonto und verfolgen Sie Ihren Antrag online.',
+ homeAccountHeading:'Geschäftskonten',homeCashTitle:'Barkonto',homeCashCopy:'Beantragen Sie ein Großhandelskonto mit Barzahlung.',homeCashAction:'Barkonto beantragen',
+ homeCreditTitle:'Kreditkonto',homeCreditCopy:'Beantragen Sie ein Kreditlimit und eine Zahlungsfrist von 30, 45, 60 oder 90 Tagen.',homeCreditAction:'Kreditkonto beantragen',
+ homeTrackingCopy:'Prüfen Sie den Status, ergänzen Sie Angaben und lesen Sie die vorgeschlagenen Konditionen.',homeTrackingAction:'Antragsstatus öffnen',
+ homeProcessTitle:'Ein Geschäftskonto eröffnen',homeProcessCopy:'Reichen Sie Ihre Unternehmensdaten ein und verfolgen Sie die Prüfung online.',
+ homePickAccount:'Kontotyp wählen',homeProcessApply:'Antrag einreichen',homeProcessApplyCopy:'Wählen Sie den Kontotyp und laden Sie die erforderlichen Unterlagen hoch.',
+ homeProcessReview:'Prüfung verfolgen',homeProcessReviewCopy:'Änderungswünsche erscheinen im entsprechenden Abschnitt des Antrags.',
+ homeProcessConfirm:'Konditionen prüfen',homeProcessConfirmCopy:'Bestätigen Sie geänderte Kreditlimits oder Zahlungsfristen vor der Aktivierung.',
+});
+Object.assign(window.ROMA_B2B_I18N.es,{
+ homeBusinessLabel:'Roma Trading Group · Empresas',homeBusinessTitle:'Suministro mayorista',homeBusinessAccent:'para empresas',
+ homeBusinessLead:'Explora nuestros productos, solicita una cuenta al contado o a crédito y sigue tu solicitud en línea.',
+ homeAccountHeading:'Cuentas de empresa',homeCashTitle:'Cuenta al contado',homeCashCopy:'Solicita una cuenta mayorista con pago al contado.',homeCashAction:'Solicitar cuenta al contado',
+ homeCreditTitle:'Cuenta a crédito',homeCreditCopy:'Solicita un límite de crédito y un plazo de 30, 45, 60 o 90 días.',homeCreditAction:'Solicitar cuenta a crédito',
+ homeTrackingCopy:'Consulta el estado, corrige las secciones indicadas y revisa las condiciones propuestas.',homeTrackingAction:'Abrir seguimiento',
+ homeProcessTitle:'Cómo abrir una cuenta de empresa',homeProcessCopy:'Envía los datos de tu empresa y sigue la revisión desde tu solicitud.',
+ homePickAccount:'Elegir tipo de cuenta',homeProcessApply:'Enviar solicitud',homeProcessApplyCopy:'Elige el tipo de cuenta y adjunta los documentos solicitados.',
+ homeProcessReview:'Seguir la revisión',homeProcessReviewCopy:'Los cambios solicitados aparecen junto a la sección correspondiente.',
+ homeProcessConfirm:'Revisar condiciones',homeProcessConfirmCopy:'Si cambia el límite o el plazo, acepta las nuevas condiciones antes de la activación.',
+});
