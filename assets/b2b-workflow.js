@@ -10,6 +10,74 @@ const fieldNames={company:'اسم المنشأة',registration:'السجل ال�
 Object.assign(fieldNames,{company_phone:'جوال المنشأة',company_email:'بريد المنشأة',applicant:'مقدّم الطلب',requested_credit_days:'مدة السداد المطلوبة (يوم)',intake_version:'إصدار نموذج الطلب'});
 let csrf='',viewer=null,selected=null,records=[],staffRole=null;
 const statusError=$('#statusError')||$('#reviewError');
+const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
+const labels={
+ draft_documents:['مسودة / استكمال المستندات','Draft / complete documents','مسودہ / دستاویزات مکمل کریں'],
+ submitted:['بانتظار المراجعة','Submitted for review','جائزے کے لیے بھیج دی گئی'],
+ under_review:['قيد مراجعة الإدارة','Under review','زیرِ جائزہ'],
+ approved_pending_signature:['انتظار السند الإلكتروني المعتمد','Awaiting signed credit document','دستخط شدہ قرض دستاویز کا انتظار'],
+ signed_submitted:['استلام السند الإلكتروني للمراجعة','Credit document received','قرض کی دستاویز موصول ہو گئی'],
+ accounting_pending:['مراجعة الحسابات','Accounting review','اکاؤنٹنگ جائزہ'],
+ active:['حساب مفعل','Account active','اکاؤنٹ فعال ہے'],
+ rejected:['الطلب مرفوض','Application rejected','درخواست مسترد ہے'],
+ requestNumber:['رقم الطلب','Application number','درخواست نمبر'],
+ accountType:['نوع الحساب','Account type','اکاؤنٹ کی قسم'],
+ cash:['نقدي','Cash','نقد'],
+ credit:['آجل','Credit','ادھار'],
+ ownerName:['اسم العميل','Customer name','صارف کا نام'],
+ email:['البريد الإلكتروني','Email address','ای میل'],
+ city:['المدينة','City','شہر'],
+ createdAt:['أنشئ بتاريخ','Created','بنائی گئی'],
+ updatedAt:['آخر تحديث','Last updated','آخری اپ ڈیٹ'],
+ requestedDays:['مدة السداد المطلوبة (يوم)','Requested payment term (days)','درخواست کردہ مدت (دن)'],
+ requestedLimit:['الحد الائتماني المطلوب','Requested credit limit','درخواست کردہ کریڈٹ حد'],
+ productValue:['قيمة المنتجات المطلوبة','Requested product value','مطلوبہ مصنوعات کی مالیت'],
+ approvedLimit:['الحد الائتماني المعتمد','Approved credit limit','منظور شدہ کریڈٹ حد'],
+ legal:['بيانات الشركة والوثائق','Company details and documents','کمپنی کی معلومات اور دستاویزات'],
+ owner:['صاحب الحساب ومقدّم الطلب','Owner and applicant','مالک اور درخواست گزار'],
+ location:['العنوان والفروع','Location and branches','پتہ اور شاخیں'],
+ purchasing:['المنتجات والائتمان','Products and credit','مصنوعات اور کریڈٹ'],
+ people:['المسؤولون والمفوّضون','Authorized contacts','مجاز افراد'],
+ waiting_customer:['في انتظار رد العميل','Awaiting customer response','صارف کے جواب کا انتظار'],
+ pending:['بانتظار المراجعة','Pending review','جائزے کا انتظار'],
+ approved:['معتمد','Approved','منظور شدہ'],
+ changes_requested:['يحتاج تعديل','Changes requested','ترمیم درکار ہے'],
+ sectionReview:['مراجعة الأقسام','Section review','حصوں کا جائزہ'],
+ approveSection:['اعتماد القسم','Approve section','حصہ منظور کریں'],
+ returnSection:['طلب تعديل القسم','Return section for revision','حصے میں ترمیم طلب کریں'],
+ sectionNote:['ملاحظة تظهر للعميل','Note visible to the customer','صارف کو دکھایا جانے والا نوٹ'],
+ newTerms:['شروط السداد المعروضة','Offered credit terms','پیش کردہ شرائط'],
+ newLimit:['الحد الائتماني المعروض (ر.س)','Offered credit limit (SAR)','پیش کردہ حد (سعودی ریال)'],
+ newDays:['مدة السداد المعروضة (يوم)','Offered payment term (days)','پیش کردہ مدت (دن)'],
+ approveDays:['مدة السداد المعتمدة (يوم)','Approved payment term (days)','منظور شدہ مدت (دن)'],
+ accept:['موافق على الشروط','Accept the terms','شرائط قبول کریں'],
+ assignment:['توجيه الملف','Assign application','درخواست تفویض کریں'],
+ assignee:['بريد الموظف المصرح له','Authorized employee email','مجاز ملازم کا ای میل'],
+ assigned:['الموظف المسؤول','Assigned employee','متعلقہ ملازم'],
+ code:['كود العميل المحاسبي','Accounting customer code','اکاؤنٹنگ صارف کوڈ'],
+ saveCode:['حفظ كود العميل','Save customer code','صارف کوڈ محفوظ کریں'],
+ messages:['رسائل المتابعة','Follow-up messages','پیروی کے پیغامات'],
+ publicMessage:['تظهر للعميل في صفحة الطلب وتُضاف إلى قائمة واتساب','Visible on the application and queued for WhatsApp','درخواست پر دکھائی دے گا اور واٹس ایپ کی قطار میں شامل ہوگا'],
+ send:['إرسال رسالة للعميل','Send customer message','صارف کو پیغام بھیجیں'],
+ notes:['ملاحظات داخلية','Internal notes','اندرونی نوٹس'],
+ privateNote:['تظهر للإدارة والموظف المكلّف داخل لوحة المراجعة','Visible to administrators and the assigned employee in this dashboard','منتظم اور متعلقہ ملازم کو ڈیش بورڈ میں دکھائی دے گا'],
+ saveNote:['حفظ ملاحظة داخلية','Save internal note','اندرونی نوٹ محفوظ کریں'],
+ reason_required:['أضف ملاحظة قبل إعادة القسم.','Add a note before returning the section.','حصہ واپس بھیجنے سے پہلے نوٹ درج کریں۔'],
+ sections_unapproved:['اعتمد الأقسام المطلوبة أولًا.','Approve the required sections first.','پہلے تمام مطلوبہ حصے منظور کریں۔'],
+ revision_required:['عدّل كل قسم أعيد إليك قبل الإرسال.','Update each returned section before resubmitting.','واپس کیے گئے ہر حصے میں ترمیم کریں۔'],
+ invalid_credit_days:['اختر مدة سداد صحيحة.','Choose a valid payment term.','درست مدت منتخب کریں۔'],
+ duplicate_customer_code:['كود العميل مرتبط بطلب آخر.','The customer code is linked to another application.','یہ صارف کوڈ دوسری درخواست سے منسلک ہے۔'],
+ staff_user_not_found:['راجع بريد الموظف وصلاحية دخوله للمراجعة أو الحسابات.','Check the employee email and existing review or accounting role.','ملازم کا ای میل اور اس کا مجاز کردار چیک کریں۔'],
+};
+const label=(key)=>labels[key]?.[{ar:0,en:1,ur:2}[locale]]||key;
+for(const status of [...Object.keys(stateName),'waiting_customer'])stateName[status]=label(status);
+const options=[['ar','العربية'],['en','English'],['ur','اردو']];
+const localePicker=document.createElement('select');
+localePicker.setAttribute('aria-label','Dashboard language');
+for(const [code,name] of options)localePicker.add(new Option(name,code));
+localePicker.value=locale;
+localePicker.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('lang',localePicker.value);location.href=url;});
+$('.header-actions')?.prepend(localePicker);
 function showError(message){statusError.textContent=message;statusError.classList.add('visible');statusError.scrollIntoView({block:'nearest'});}
 function clearError(){statusError.textContent='';statusError.classList.remove('visible');}
 async function api(action,body=null,file=null,slot=null,extra=''){
@@ -74,16 +142,83 @@ function flatten(data,prefix='',out=[]){
 function miniSummary(app){
  const purchase=app.data?.purchasing||{};
  return [
-  ['رقم الطلب',app.id],['نوع الحساب',app.account_type==='credit'?'آجل':'نقدي'],
-  ['اسم العميل',app.data?.owner?.name],['البريد الإلكتروني',app.data?.owner?.email],
-  ['المدينة',app.data?.location?.city],['أنشئ بتاريخ',fmtDate(app.created_at)],
-  ['آخر تحديث',fmtDate(app.updated_at)],
-  ...(purchase.requested_credit_days?[['مدة السداد المطلوبة (يوم)',purchase.requested_credit_days]]:[]),
-  ...(purchase.requested_credit_limit?[['الحد الائتماني المطلوب',purchase.requested_credit_limit+' ر.س']]:[]),
-  ...(purchase.estimated_value?[['قيمة المنتجات المطلوبة',purchase.estimated_value+' ر.س']]:[]),
-  ...(app.accounting?.customer_code?[['كود العميل',app.accounting.customer_code]]:[]),
-  ...(app.approved_credit_limit?[['الحد الائتماني المعتمد',app.approved_credit_limit+' ر.س']]:[])
+  [label('requestNumber'),app.id],[label('accountType'),label(app.account_type)],
+  [label('ownerName'),app.data?.owner?.name],[label('email'),app.data?.owner?.email],
+  [label('city'),app.data?.location?.city],[label('createdAt'),fmtDate(app.created_at)],
+  [label('updatedAt'),fmtDate(app.updated_at)],
+  ...(purchase.requested_credit_days?[[label('requestedDays'),purchase.requested_credit_days]]:[]),
+  ...(purchase.requested_credit_limit?[[label('requestedLimit'),purchase.requested_credit_limit+' SAR']]:[]),
+  ...(purchase.estimated_value?[[label('productValue'),purchase.estimated_value+' SAR']]:[]),
+  ...(app.accounting?.customer_code?[[label('code'),app.accounting.customer_code]]:[]),
+  ...(app.approved_credit_limit?[[label('approvedLimit'),app.approved_credit_limit+' SAR']]:[])
  ];
+}
+function panel(container,title){
+ const section=document.createElement('section');section.className='flow-panel';
+ const heading=document.createElement('h3');heading.textContent=title;section.append(heading);container.append(section);
+ return section;
+}
+function editor(container,title,type='text',max=1500){
+ const field=document.createElement('label');field.className='field';
+ const caption=document.createElement('span');caption.textContent=title;
+ const input=document.createElement(type==='textarea'?'textarea':'input');
+ if(type!=='textarea')input.type=type;
+ input.maxLength=max;input.dir='auto';
+ field.append(caption,input);container.append(field);return input;
+}
+function command(container,title,callback){
+ const button=document.createElement('button');button.type='button';button.className='flow-secondary';button.textContent=title;
+ button.addEventListener('click',async()=>{clearError();button.disabled=true;try{await callback();}catch(error){showError(label(error.message));}finally{button.disabled=false;}});
+ container.append(button);
+}
+function messageLog(container,messages){
+ for(const message of messages||[]){
+  const entry=row(message.actor+' · '+fmtDate(message.at),message.text);
+  entry.dir='auto';container.append(entry);
+ }
+}
+function modernPanels(app,staff=false,canFollowUp=false){
+ const anchor=staff?$('#reviewDetail'):$('#statusApp');
+ let extra=$('#modernWorkflow',anchor);
+ if(!extra){extra=document.createElement('div');extra.id='modernWorkflow';anchor.append(extra);}
+ extra.replaceChildren();
+ if(!app.section_review)return;
+ const sections=panel(extra,label('sectionReview'));
+ for(const [key,section] of Object.entries(app.section_review)){
+  sections.append(row(label(key),label(section.status)));
+  if(section.note)sections.append(row(label('sectionNote'),section.note));
+  if(staff&&staffRole==='admin'&&['submitted','under_review'].includes(app.status)&&section.status==='pending'){
+   const note=editor(sections,label('sectionNote'));
+   const save=async(accepted)=>{await api('decision',{id:app.id,decision:'review_section',section:key,accepted,reason:note.value.trim()});await list();await detail(app.id);};
+   command(sections,label('approveSection'),()=>save(true));
+   command(sections,label('returnSection'),()=>save(false));
+  }
+ }
+ if(app.offer){
+  const offer=panel(extra,label('newTerms'));
+  offer.append(row(label('newLimit'),app.offer.credit_limit),row(label('newDays'),app.offer.credit_days));
+  if(!staff&&app.status==='waiting_customer')command(offer,label('accept'),async()=>{
+   await api('accept_offer',{version:app.offer.version});await showStatus();
+  });
+ }
+ if(app.customer_messages?.length)messageLog(panel(extra,label('messages')),app.customer_messages);
+ if(!staff||!canFollowUp||app.status!=='active')return;
+ const follow=panel(extra,label('assignment'));
+ if(app.assignment)follow.append(row(label('assigned'),app.assignment.name));
+ const perform=async(action,body)=>{await api(action,{id:app.id,...body});await list();await detail(app.id);};
+ if(staffRole==='admin'){
+  const assignee=editor(follow,label('assignee'),'email',200);
+  assignee.value=app.assignment?.email||'';
+  command(follow,label('assignment'),()=>perform('assign_application',{email:assignee.value.trim()}));
+ }
+ const code=editor(follow,label('code'),'text',100);code.value=app.accounting?.customer_code||'';
+ command(follow,label('saveCode'),()=>perform('set_customer_code',{code:code.value.trim()}));
+ const messages=panel(extra,label('send')),message=editor(messages,label('publicMessage'),'textarea');
+ command(messages,label('send'),()=>perform('customer_message',{text:message.value.trim()}));
+ const notes=panel(extra,label('notes'));
+ messageLog(notes,app.internal_notes);
+ const note=editor(notes,label('privateNote'),'textarea');
+ command(notes,label('saveNote'),()=>perform('internal_note',{text:note.value.trim()}));
 }
 async function session(){
  const s=await api('session');csrf=s.csrf;viewer=s.user;staffRole=s.staff_role;if($('#workflowPreview'))$('#workflowPreview').hidden=true;return s;
@@ -109,6 +244,7 @@ async function showStatus(){
  $('#signPanel').hidden=app.status!=='approved_pending_signature';
  if($('#approvedCreditNote'))$('#approvedCreditNote').textContent=app.approved_credit_limit?'الحد المعتمد: '+app.approved_credit_limit+' ريال. يجب أن يساوي مبلغ السند هذا الحد.':'يرجى التواصل مع الإدارة لتحديد الحد المعتمد قبل إصدار السند.';
  $('#statusResubmit').hidden=!canEdit;
+ modernPanels(app);
 }
 function syncDocFormat(){
  const select=$('#statusDocSlot'),file=$('#statusDocFile'),hint=$('#statusDocHelp');
@@ -186,7 +322,12 @@ async function detail(id){
  $('#detailOverview').replaceChildren(...miniSummary(selected).map(([a,b])=>row(a,b)));
  $('#detailData').replaceChildren(...flatten(selected.data).map(([a,b])=>row(a,b)));
  documents($('#detailDocuments'),selected.documents);timeline($('#detailTimeline'),selected.history);
- const buttons=allowedButtons(selected.status,staffRole);
+ const modern=!!selected.section_review;
+ const buttons=modern?(staffRole==='admin'&&['submitted','under_review'].includes(selected.status)
+   ? [...(selected.status==='submitted'?['begin_review']:[]),'reject',
+      ...(Object.values(selected.section_review).some(section=>section.status==='changes_requested')?['request_changes']:[]),
+      ...(Object.values(selected.section_review).every(section=>section.status==='approved')?['approve']:[])]
+   : []):allowedButtons(selected.status,staffRole);
  $$('[data-decision]').forEach(button=>button.hidden=!buttons.includes(button.dataset.decision));
  $('#decisionPanel').hidden=!buttons.some(x=>x!=='activate');
  $('#accountingPanel').hidden=!buttons.includes('activate');
@@ -202,12 +343,21 @@ async function detail(id){
  if($('#creditNoteVerification'))$('#creditNoteVerification').hidden=!(credit&&buttons.includes('send_to_accounting'));
  if($('#verifiedPromissoryAmount'))$('#verifiedPromissoryAmount').value=selected.approved_credit_limit||'';
  if($('#promissoryVerified'))$('#promissoryVerified').checked=false;
+ let days=$('#approvedCreditDays');
+ if(!days&&$('#creditLimitPanel')){
+  const field=document.createElement('label');field.className='field';field.textContent=label('approveDays');
+  days=document.createElement('select');days.id='approvedCreditDays';
+  for(const value of [30,45,60,90])days.add(new Option(String(value),String(value)));
+  field.append(days);$('#creditLimitPanel').append(field);
+ }
+ if(days){days.parentElement.hidden=!modern;days.value=String(selected.data?.purchasing?.requested_credit_days||30);}
+ modernPanels(selected,true,response.can_follow_up);
  $('#reviewDetail').scrollIntoView({block:'start',behavior:'smooth'});
 }
 $$('[data-decision]').forEach(button=>button.addEventListener('click',async()=>{
  clearError();if(!selected)return;
  const decision=button.dataset.decision,note=$('#decisionNote').value.trim();
- if(['request_changes','reject'].includes(decision)&&note.length<8){showError('اكتب سببًا واضحًا لا يقل عن 8 أحرف.');return;}
+ if(['request_changes','reject'].includes(decision)&&(!selected.section_review?note.length<8:decision==='reject'&&!note)){showError(label('reason_required'));return;}
  if(decision==='activate'&&(!$('input#accountCustomerCode').value.trim()||!$('#accountRepresentative').value.trim())){showError('أدخل كود العميل ومسؤول الحساب قبل التفعيل.');return;}
  if(!confirm('تأكيد الإجراء: '+button.textContent.trim()+'؟'))return;
  const body={id:selected.id,decision,reason:note};
@@ -215,6 +365,7 @@ $$('[data-decision]').forEach(button=>button.addEventListener('click',async()=>{
    const limit=Number($('#approvedCreditLimit')?.value||0);
    if(!Number.isFinite(limit)||limit<=0){showError('أدخل الحد الائتماني المعتمد أولًا.');return;}
    body.approved_credit_limit=limit.toFixed(2);
+   if(selected.section_review)body.approved_credit_days=$('#approvedCreditDays').value;
  }
  if(decision==='send_to_accounting'&&selected.account_type==='credit'){
    const amount=Number($('#verifiedPromissoryAmount')?.value||0);

@@ -11,6 +11,7 @@ const $=(q,base=document)=>base.querySelector(q), $$=(q,base=document)=>[...base
 const fields=(name)=>form.elements.namedItem(name);
 const value=(name)=>fields(name)?.value?.trim()||'';
 const isCredit=()=>fields('account_type')?.value==='credit'||!!$('input[name=account_type]:checked[value=credit]');
+let sectionsForRevision=null;
 const getType=()=>$('input[name=account_type]:checked')?.value||'';
 const show=(el,yes)=>{if(el)el.hidden=!yes;};
 const errorBox=$('#flowError'),bar=$('#uploadProgressBar'),uploadBox=$('#uploadProgress'),progressText=$('#uploadProgressText');
@@ -57,6 +58,10 @@ const errorLabels={
   missing_credit_details:'أكمل رقم الهوية والبيانات الوطنية للعنوان.',
   missing_purchase_details:'أكمل فئات المنتجات وقيمة المشتريات والحد الائتماني.',
   missing_authorized_people:'أضف بيانات المفوضين بالشراء والاستلام والحسابات.',
+ invalid_contact_phone:'أدخل رقم جوال صحيحًا من 7 إلى 15 رقمًا.',
+ invalid_credit_days:'اختر مدة سداد من 30 أو 45 أو 60 أو 90 يومًا.',
+ revision_required:'حدّث كل قسم أعيد إليك قبل إعادة الإرسال.',
+ section_locked:'هذا القسم غير متاح للتعديل.',
   missing_required_documents:'أكمل ملفات PDF المطلوبة: السجل، الشهادة الضريبية، الرخصة، العنوان الوطني وصورة الواجهة. الحساب الآجل يتطلب هوية صاحب الحساب.',
   password_too_short:'كلمة المرور يجب أن تكون 12 حرفًا على الأقل.',
   csrf_failed:'انتهت جلسة الحماية. أعد المحاولة.',
@@ -89,6 +94,7 @@ function applyLanguage(root=document){
 }
 document.getElementById('langSelect')?.addEventListener('change',()=>{queueMicrotask(applyLanguage);});
 function sequence(){
+ if(sectionsForRevision)return [...sectionsForRevision,'review'];
  return getType()==='credit'
  ?['choose','legal','owner','location','purchasing','people','review']
  :['choose','legal','owner','location','review'];
@@ -119,6 +125,15 @@ function renderStep(){
  if(current==='location')setTimeout(initMap,70);
  if(current==='people')preparePeople();
  if(current==='review')review();
+ if(sectionsForRevision && current!=='review'){
+  const screen=$('[data-screen="'+current+'"]');
+  if(screen){
+   const key={owner:'owner',legal:'legal',location:'location',purchasing:'purchasing',people:'people'}[current];
+   let feedback=$('[data-section-feedback]',screen);
+   if(!feedback){feedback=document.createElement('p');feedback.className='flow-hint';feedback.dataset.sectionFeedback='';screen.prepend(feedback);}
+   feedback.textContent=existingApp?.section_review?.[key]?.note||'';
+  }
+ }
 }
 function validateCurrent(){
  clear();
@@ -305,6 +320,10 @@ async function loadSession(){
     const r=await api('my');existingApp=r.application;
     if(existingApp&&['draft_documents','changes_requested'].includes(existingApp.status)){
        uploaded=Object.fromEntries(Object.entries(existingApp.documents||{}).map(([slot,v])=>[slot,v]));
+       const returned=existingApp.status==='changes_requested'
+         ? Object.entries(existingApp.section_review||{}).filter(([,section])=>section.status==='changes_requested').map(([key])=>key)
+         : [];
+       if(returned.length){sectionsForRevision=returned;current=returned[0];}
        prefill(existingApp.data);
        show($('#resumeHint'),true);setType();
     }else if(existingApp){
@@ -339,8 +358,12 @@ function prefill(data){
   const normalized={malt:'beverages',sauces:'food',frozen:'food'}[category]||category;
   for(const input of $$('input[name=categories]'))if(input.value===normalized)input.checked=true;
  }
+ $('#branchesList').replaceChildren();
  for(const branch of data.location?.branches||[])buildBranch(branch);
- for(const role of ['purchasers','receivers','accountants'])for(const p of data.people?.[role]||[])buildPerson(role,p);
+ for(const role of ['purchasers','receivers','accountants']){
+  $('[data-person-list='+role+']').replaceChildren();
+  for(const person of data.people?.[role]||[])buildPerson(role,person);
+ }
  for(const [key,v] of Object.entries(data.people?.account_holder||{})){
   const name={name:'account_holder_name',phone:'account_holder_phone',email:'account_holder_email',nationality:'account_holder_nationality',identity_number:'account_holder_identity'}[key];
   if(name&&fields(name))fields(name).value=v||'';
@@ -358,8 +381,10 @@ form.addEventListener('submit',async event=>{
   await loadSessionRefresh();
   const required=['commercial_register','civil_register','vat_registration','municipal_license','national_address','store_sign','owner_authorization',...(isCredit()?['owner_identity']:[])];
   for(const slot of required){const input=$('[data-upload-slot="'+slot+'"]');if(!uploaded[slot]&&!input?.files?.length)throw new Error('missing_required_documents');}
-  for(const input of $$('input[type=file][data-upload-slot]')){
-    if(input.closest('[hidden]')||!input.files?.length)continue;
+  const all=$$('input[type=file][data-upload-slot]').filter(input=>input.files?.length
+    && (!sectionsForRevision||sectionsForRevision.includes(input.closest('[data-screen]')?.dataset.screen))
+    && (isCredit()||!input.closest('[data-credit-only]')));
+  for(const input of all){
     const file=input.files[0],slot=input.dataset.uploadSlot;
     if(file.size>5242880)throw new Error('file_too_large');
     if(!validFileExtension(file,slot)||!validFileType(file,slot)||!await validFileSignature(file,slot))throw new Error('invalid_file');
@@ -368,7 +393,6 @@ form.addEventListener('submit',async event=>{
   const started=await api('start',payload);
   existingApp={...(existingApp||{}),id:started.application.id,status:'draft_documents'};
   bar.style.width='15%';
-  const all=$$('input[type=file][data-upload-slot]').filter(x=>x.files?.length&&!x.closest('[hidden]'));
   for(let i=0;i<all.length;i++){
    const inp=all[i],file=inp.files[0],slot=inp.dataset.uploadSlot;
    if(file.size>5242880)throw new Error('file_too_large');

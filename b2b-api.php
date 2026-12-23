@@ -220,6 +220,7 @@ function b2bQueueNotification(array &$db,string $appId,string $event,string $tex
     $db['b2b_notifications'][]=[
       'id'=>uid('MSG'),'application'=>$appId,'event'=>$event,
       'recipient'=>$app['data']['owner']['email'],'subject'=>'Roma B2B: '.$event,
+      'phone'=>$app['data']['owner']['phone'],'channels'=>['whatsapp'],
       'message'=>$text,'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
     ];
     // Delivery must be wired to a verified SMTP provider; queue does not mean sent.
@@ -238,8 +239,22 @@ function b2bSummary(array $r):array {
 function b2bHandleStart(array &$db,array $in):array {
     b2bRateLimit($db,'start',8);
     requireThat(($in['consent']??false)===true,'consent_required');
-    $data=b2bSanitizeApplication(b2bObj($in['application']??[]));
+    $raw=b2bObj($in['application']??[]);
     $u=user($db);$newAccount=false;
+    $existingId=$u?($db['b2b_application_by_user'][$u['id']]??null):null;
+    $existing=$existingId?b2bRecord($db,$existingId):null;
+    $sectionEdit=$existing && !empty($existing['section_review']) && $existing['status']==='changes_requested';
+    if($sectionEdit){
+       $raw['account_type']=$existing['account_type'];
+       foreach($existing['section_review'] as $section=>$review){
+          if($review['status']!=='changes_requested')$raw[$section]=$existing['data'][$section];
+       }
+       if(($existing['section_review']['owner']['status']??'')!=='changes_requested'){
+          $raw['owner']['email_confirmation']=$raw['owner']['email'];
+          $raw['applicant']=$existing['data']['applicant']??null;
+       }
+    }
+    $data=b2bSanitizeApplication($raw);
     if(!$u){
        $password=b2bValue($in['password']??'',72,true);
        requireThat(strlen($password)>=12,'password_too_short');
@@ -261,7 +276,17 @@ function b2bHandleStart(array &$db,array $in):array {
        requireThat(in_array($record['status'],['draft_documents','changes_requested'],true),'application_already_submitted',409);
        $db['b2b_applications'][$existingId]['data']=$data;
        $db['b2b_applications'][$existingId]['account_type']=$data['account_type'];
-       $db['b2b_applications'][$existingId]['status']='draft_documents';
+       if(!$sectionEdit){
+          $db['b2b_applications'][$existingId]['status']='draft_documents';
+          if(!empty($record['section_review']) && $record['account_type']!==$data['account_type']){
+             $db['b2b_applications'][$existingId]['section_review']=b2bNewSections($data['account_type']);
+          }
+       }
+       else foreach($record['section_review'] as $section=>$review){
+          $changed=($record['data'][$section]??null)!==($data[$section]??null)
+            || ($section==='owner' && ($record['data']['applicant']??null)!==$data['applicant']);
+          if($review['status']==='changes_requested' && $changed)$db['b2b_applications'][$existingId]['section_review'][$section]['updated']=true;
+       }
        b2bAudit($db,$existingId,$u['id'],'application_edited');
        return ['ok'=>true,'application'=>b2bSummary($db['b2b_applications'][$existingId]),'new_account'=>$newAccount];
     }
@@ -270,6 +295,7 @@ function b2bHandleStart(array &$db,array $in):array {
       'id'=>$appId,'user_id'=>$u['id'],'account_type'=>$data['account_type'],
       'data'=>$data,'documents'=>[],'status'=>'draft_documents',
       'review_note'=>'','history'=>[], 'accounting'=>[],
+      'section_review'=>b2bNewSections($data['account_type']),
       'created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM)
     ];
     $db['b2b_application_by_user'][$u['id']]=$appId;
@@ -323,11 +349,26 @@ function b2bDocSlot(string $slot):bool {
     ];
     return in_array($slot,$fixed,true) || preg_match('/^(account_holder|purchaser|receiver|accountant)_identity_(?:[0-9]|1[0-4])$/D',$slot)===1;
 }
+function b2bNewSections(string $type):array {
+    $sections=['legal','owner','location'];
+    if($type==='credit')array_push($sections,'purchasing','people');
+    return array_fill_keys($sections,['status'=>'pending','note'=>'','updated'=>false]);
+}
+function b2bDocumentSection(string $slot):string {
+    if($slot==='owner_identity')return 'owner';
+    if(str_starts_with($slot,'store_'))return 'location';
+    if(preg_match('/^(account_holder|purchaser|receiver|accountant)_identity_/', $slot))return 'people';
+    return 'legal';
+}
 function b2bHandleUpload(array &$db,string $slot,array $file):array {
     $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
     $record=b2bRecord($db,$id);
     requireThat(in_array($record['status'],['draft_documents','changes_requested','approved_pending_signature'],true),'upload_closed',409);
     requireThat(b2bDocSlot($slot),'invalid_document_slot');
+    $section=b2bDocumentSection($slot);
+    if(!empty($record['section_review'])&&$record['status']==='changes_requested'){
+       requireThat(($record['section_review'][$section]['status']??'')==='changes_requested','section_locked',409);
+    }
     if($record['status']==='approved_pending_signature')requireThat(in_array($slot,['signed_agreement','electronic_promissory_note'],true),'upload_closed',409);
     if($slot==='electronic_promissory_note')requireThat($record['account_type']==='credit' && $record['status']==='approved_pending_signature','upload_closed',409);
     requireThat(count($record['documents'])<32||isset($record['documents'][$slot]),'too_many_documents');
@@ -336,6 +377,9 @@ function b2bHandleUpload(array &$db,string $slot,array $file):array {
     $db['b2b_applications'][$id]['documents'][$slot]=[
       'id'=>$docId,'mime'=>$validated['mime'],'name'=>b2bValue($file['name']??'document',160),'uploaded_at'=>gmdate(DATE_ATOM)
     ];
+    if(!empty($record['section_review'])&&$record['status']==='changes_requested'){
+       $db['b2b_applications'][$id]['section_review'][$section]['updated']=true;
+    }
     b2bAudit($db,$id,$u['id'],'document_uploaded',['slot'=>$slot]);
     return ['ok'=>true,'slot'=>$slot,'document'=>$docId];
 }
@@ -351,6 +395,12 @@ function b2bSubmit(array &$db):array {
       if($slot==='store_sign')requireThat(in_array($mime,['application/pdf','image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'],true),'invalid_file');
       else requireThat($mime==='application/pdf','invalid_file');
     }
+    foreach($record['section_review']??[] as $section=>$review){
+       if($review['status']!=='changes_requested')continue;
+       requireThat(!empty($review['updated']),'revision_required',409);
+       $db['b2b_applications'][$id]['section_review'][$section]['status']='pending';
+       $db['b2b_applications'][$id]['section_review'][$section]['updated']=false;
+    }
     $db['b2b_applications'][$id]['status']='submitted';
     $db['b2b_applications'][$id]['review_note']='';
     b2bAudit($db,$id,$u['id'],'application_submitted');
@@ -363,6 +413,7 @@ function b2bDecision(array &$db,array $in):array {
     $id=b2bValue($in['id']??'',100,true);
     $record=b2bRecord($db,$id);
     $decision=b2bValue($in['decision']??'',50,true);
+    if(!empty($record['section_review']))return b2bSectionDecision($db,$record,$u,$decision,$in);
     $reason=b2bText($in['reason']??'',1500);
     $status=$record['status'];
     $next='';
@@ -430,6 +481,161 @@ function b2bDecision(array &$db,array $in):array {
     b2bQueueNotification($db,$id,$decision,'تم تحديث طلب حساب الأعمال. يمكنك تسجيل الدخول لمتابعة حالته وملاحظات المراجعة.');
     return ['ok'=>true,'application'=>b2bSummary($db['b2b_applications'][$id])];
 }
+function b2bSectionDecision(array &$db,array $record,array $administrator,string $decision,array $in):array {
+    requireThat($administrator['role']==='admin','forbidden',403);
+    $id=$record['id'];
+    $application=&$db['b2b_applications'][$id];
+    $state=$record['status'];
+    $note=b2bText($in['reason']??'',1500);
+    requireThat(in_array($state,['submitted','under_review'],true),'invalid_transition',409);
+    if($decision==='review_section'){
+       $section=b2bValue($in['section']??'',20,true);
+       requireThat(($record['section_review'][$section]['status']??'')==='pending','section_locked',409);
+       $accepted=$in['accepted']??null;
+       requireThat(is_bool($accepted),'invalid_input');
+       requireThat($accepted||$note!=='','reason_required');
+       $application['section_review'][$section]=['status'=>$accepted?'approved':'changes_requested','note'=>$note,'updated'=>false];
+       $application['status']='under_review';
+       b2bAudit($db,$id,$administrator['id'],'section_reviewed',['section'=>$section,'accepted'=>$accepted]);
+       if($state==='submitted')b2bQueueNotification($db,$id,'under_review','طلب فتح حساب الأعمال قيد المراجعة.');
+       return ['ok'=>true,'application'=>b2bSummary($application)];
+    }
+    if($decision==='begin_review'){
+       requireThat($state==='submitted','invalid_transition',409);
+       $next='under_review';
+       $message='طلب فتح حساب الأعمال قيد المراجعة.';
+    }elseif($decision==='request_changes'){
+       $returned=array_filter($record['section_review'],fn($section)=>$section['status']==='changes_requested');
+       requireThat($returned!==[],'reason_required');
+       $next='changes_requested';
+       $message='طلبك يحتاج مراجعتك. '.implode(' · ',array_column($returned,'note'));
+    }elseif($decision==='reject'){
+       requireThat($note!=='','reason_required');
+       $next='rejected';
+       $message='تم رفض طلبك. '.$note;
+       $db['users'][$record['user_id']]['status']='rejected';
+       $db['users'][$record['user_id']]['decision_note']=$note;
+    }elseif($decision==='approve'){
+       requireThat(array_unique(array_column($record['section_review'],'status'))===['approved'],'sections_unapproved',409);
+       $next='active';
+       $message='تم قبول طلب فتح حساب الأعمال.';
+       if($record['account_type']==='credit'){
+          $days=b2bText($in['approved_credit_days']??'',2);
+          requireThat(in_array($days,['30','45','60','90'],true),'invalid_credit_days');
+          $limit=b2bMoney($in['approved_credit_limit']??'');
+          $application['offer']=[
+            'credit_limit'=>number_format((float)$limit,2,'.',''),'credit_days'=>(int)$days,
+            'version'=>uid('OFFER'),'reviewer_id'=>$administrator['id'],'issued_at'=>gmdate(DATE_ATOM)
+          ];
+          $request=$record['data']['purchasing'];
+          $changed=(int)$days!==(int)$request['requested_credit_days']
+             || (int)round((float)$limit*100)!==(int)round((float)$request['requested_credit_limit']*100);
+          if($changed){
+             $next='waiting_customer';
+             $message='طلبك في انتظار ردك. الحد الائتماني الجديد '.$application['offer']['credit_limit'].' ر.س، ومدة السداد '.$days.' يومًا. راجع صفحة الطلب للموافقة.';
+          }else{
+             $application['approved_credit_limit']=$application['offer']['credit_limit'];
+             $application['approved_credit_days']=(int)$days;
+          }
+       }
+       if($next==='active'){
+          $db['users'][$record['user_id']]['status']='approved';
+          $db['users'][$record['user_id']]['decision_at']=now();
+       }
+    }else throw new AppError('invalid_action',422);
+    $application['status']=$next;
+    $application['review_note']=$note;
+    b2bAudit($db,$id,$administrator['id'],$decision,['status'=>$next,'reason'=>$note]);
+    b2bQueueNotification($db,$id,$next,$message);
+    return ['ok'=>true,'application'=>b2bSummary($application)];
+}
+function b2bAcceptOffer(array &$db,array $in):array {
+    $user=auth($db,['customer']);
+    $id=$db['b2b_application_by_user'][$user['id']]??'';
+    $record=b2bRecord($db,$id);
+    $offer=$record['offer']??[];
+    $version=b2bValue($in['version']??'',100,true);
+    if($record['status']==='active'&&($record['consent']['version']??'')===$version){
+       return ['ok'=>true,'application'=>b2bSummary($record)];
+    }
+    requireThat($record['status']==='waiting_customer'&&($offer['version']??'')===$version,'invalid_transition',409);
+    $application=&$db['b2b_applications'][$id];
+    $application['consent']=['at'=>gmdate(DATE_ATOM),'version'=>$version,'credit_limit'=>$offer['credit_limit'],'credit_days'=>$offer['credit_days']];
+    $application['approved_credit_limit']=$offer['credit_limit'];
+    $application['approved_credit_days']=$offer['credit_days'];
+    $application['status']='active';
+    $db['users'][$user['id']]['status']='approved';
+    $db['users'][$user['id']]['decision_at']=now();
+    b2bAudit($db,$id,$user['id'],'offer_accepted',$application['consent']);
+    b2bQueueNotification($db,$id,'active','تم قبول الشروط وتفعيل حساب الأعمال.');
+    $reviewer=$db['users'][$offer['reviewer_id']]??[];
+    $db['b2b_notifications'][]=[
+       'id'=>uid('MSG'),'application'=>$id,'event'=>'offer_accepted',
+       'recipient'=>$reviewer['email']??'','phone'=>$reviewer['phone']??'','channels'=>['email','whatsapp'],
+       'subject'=>'Roma B2B: offer accepted','message'=>$record['data']['legal']['company'].' وافق على شروط الطلب '.$id.'.',
+       'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
+    ];
+    return ['ok'=>true,'application'=>b2bSummary($application)];
+}
+function b2bCanFollowUp(array $app,array $actor):bool {
+    return $actor['role']==='admin'||($app['assignment']['user_id']??null)===$actor['id'];
+}
+function b2bFollowUp(array &$db,array $in,string $action):array {
+    $actor=b2bStaff($db);
+    $id=b2bValue($in['id']??'',100,true);
+    $app=b2bRecord($db,$id);
+    requireThat(!empty($app['section_review'])&&$app['status']==='active','invalid_transition',409);
+    $record=&$db['b2b_applications'][$id];
+    requireThat(b2bCanFollowUp($app,$actor),'forbidden',403);
+    $at=gmdate(DATE_ATOM);
+    if($action==='assign_application'){
+       requireThat($actor['role']==='admin','forbidden',403);
+       $email=b2bContactEmail($in['email']??'',true);
+       $assignee=null;
+       foreach($db['users'] as $candidate){
+          if(strtolower((string)$candidate['email'])===$email&&$candidate['role']==='rep'
+             &&in_array($db['b2b_staff_roles'][$candidate['id']]??'',['reviewer','accountant'],true)
+             &&!in_array($candidate['status']??'',['suspended','rejected'],true)){
+             $assignee=$candidate;break;
+          }
+       }
+       requireThat($assignee!==null,'staff_user_not_found',404);
+       $record['assignment']=['user_id'=>$assignee['id'],'name'=>$assignee['name'],'email'=>$email,'at'=>$at];
+    }elseif($action==='set_customer_code'){
+       $code=b2bValue($in['code']??'',100,true);
+       foreach($db['b2b_applications'] as $existing){
+          requireThat($existing['id']===$id||($existing['accounting']['customer_code']??null)!==$code,'duplicate_customer_code',409);
+       }
+       $previous=$record['accounting']['customer_code']??'';
+       if($previous!==''&&$previous!==$code)unset($db['b2b_customer_document_index'][$previous]);
+       $record['accounting']['customer_code']=$code;
+       $indexed=[];
+       foreach($record['documents'] as $slot=>&$doc){
+          $docId=$doc['id']??'';
+          if($docId===''||!isset($db['documents'][$docId]))continue;
+          $doc['customer_code']=$code;
+          $db['documents'][$docId]['customer_code']=$code;
+          $indexed[$slot]=$docId;
+       }
+       unset($doc);
+       $db['b2b_customer_document_index'][$code]=['application'=>$id,'user_id'=>$app['user_id'],'documents'=>$indexed,'linked_at'=>$at];
+    }elseif(in_array($action,['customer_message','internal_note'],true)){
+       $message=b2bValue($in['text']??'',1500,true);
+       $internal=$action==='internal_note';
+       $record[$internal?'internal_notes':'customer_messages'][]=['at'=>$at,'actor'=>$actor['name'],'text'=>$message];
+       if(!$internal)b2bQueueNotification($db,$id,'customer_message',$message);
+    }else throw new AppError('invalid_action',422);
+    b2bAudit($db,$id,$actor['id'],$action);
+    return ['ok'=>true,'application'=>b2bSummary($record)];
+}
+function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
+    if(!$followUp)unset($record['internal_notes']);
+    if(!$staff){
+       unset($record['assignment'],$record['offer']['reviewer_id']);
+       $record['history']=array_values(array_filter($record['history']??[],fn($entry)=>$entry['action']!=='internal_note'));
+    }
+    return $record;
+}
 function b2bAssignStaff(array &$db,array $in):array {
     $actor=auth($db,['admin']);
     $email=strtolower(b2bValue($in['email']??'',200,true));
@@ -445,8 +651,9 @@ function b2bAssignStaff(array &$db,array $in):array {
     return ['ok'=>true,'email'=>$email,'role'=>$role];
 }
 function b2bStaffList(array $db):array {
-    b2bStaff($db);
-    $records=array_map('b2bSummary',array_values($db['b2b_applications']??[]));
+    $actor=b2bStaff($db);
+    $visible=array_filter($db['b2b_applications']??[],fn($app)=>empty($app['section_review'])||b2bCanFollowUp($app,$actor));
+    $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
     return ['ok'=>true,'applications'=>array_slice($records,0,500),'role'=>b2bRole($db),'notifications_queued'=>count(array_filter($db['b2b_notifications']??[],fn($n)=>($n['status']??'')==='queued'))];
 }
@@ -465,7 +672,7 @@ try{
              'staff_role'=>$u?b2bRole($db):null,'version'=>'b2b-flow-1.1-cash-credit-pdf'];
         },false);
      }elseif($action==='my'){
-        $result=transaction(function($db){$app=b2bGetMine($db);return ['ok'=>true,'application'=>$app];},false);
+        $result=transaction(function($db){$app=b2bGetMine($db);return ['ok'=>true,'application'=>$app?b2bVisibleApplication($app,false,false):null];},false);
      }elseif($action==='download'){
         $docId=b2bValue($_GET['doc']??'',120,true);
         $doc=transaction(function($db)use($docId){
@@ -473,7 +680,8 @@ try{
            foreach($db['b2b_applications']??[] as $application){
               foreach($application['documents']??[] as $entry){
                  if(($entry['id']??'')!==$docId)continue;
-                 $allowed=$application['user_id']===$u['id'] || in_array(b2bRole($db),['admin','reviewer','accountant'],true);
+                 $staff=in_array(b2bRole($db),['admin','reviewer','accountant'],true);
+                 $allowed=$application['user_id']===$u['id'] || ($staff&&(empty($application['section_review'])||b2bCanFollowUp($application,$u)));
                  break 2;
               }
            }
@@ -489,7 +697,13 @@ try{
      }elseif($action==='staff_list'){
         $result=transaction(fn($db)=>b2bStaffList($db),false);
      }elseif($action==='staff_detail'){
-        $result=transaction(function($db){b2bStaff($db);return ['ok'=>true,'application'=>b2bRecord($db,b2bValue($_GET['id']??'',100,true))];},false);
+        $result=transaction(function($db){
+           $actor=b2bStaff($db);
+           $app=b2bRecord($db,b2bValue($_GET['id']??'',100,true));
+           $canFollowUp=b2bCanFollowUp($app,$actor);
+           requireThat(empty($app['section_review'])||$canFollowUp,'forbidden',403);
+           return ['ok'=>true,'application'=>b2bVisibleApplication($app,true,$canFollowUp),'can_follow_up'=>$canFollowUp];
+        },false);
      }else throw new AppError('not_found',404);
   }elseif($_SERVER['REQUEST_METHOD']==='POST'){
      requireThat(hash_equals($_SESSION['csrf'],(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'')),'csrf_failed',403);
@@ -509,6 +723,9 @@ try{
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));
+        elseif($action==='accept_offer')$result=transaction(fn(&$db)=>b2bAcceptOffer($db,$payload));
+        elseif(in_array($action,['assign_application','set_customer_code','customer_message','internal_note'],true))
+           $result=transaction(fn(&$db)=>b2bFollowUp($db,$payload,$action));
         elseif($action==='signed_submit')$result=transaction(function(&$db){
            $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
            $app=b2bRecord($db,$id);

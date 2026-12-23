@@ -33,7 +33,9 @@ try{
     $a=$db['b2b_applications'][$id]??null;
     requireThat(is_array($a),'not_found',404);
     $role=$u['role']==='admin'?'admin':($db['b2b_staff_roles'][$u['id']]??'');
-    requireThat($a['user_id']===$u['id']||in_array($role,['admin','reviewer','accountant'],true),'forbidden',403);
+    $staff=in_array($role,['admin','reviewer','accountant'],true)
+      && (empty($a['section_review'])||$role==='admin'||($a['assignment']['user_id']??null)===$u['id']);
+    requireThat($a['user_id']===$u['id']||$staff,'forbidden',403);
     return $a;
  },false);
 }catch(Throwable $e){http_response_code(403);header('Content-Type: text/plain; charset=utf-8');echo "Access denied / يلزم تسجيل الدخول أو صلاحية المراجعة";exit;}
