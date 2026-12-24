@@ -48,8 +48,8 @@
 <form id="b2bApplication" novalidate>
 <section class="flow-screen" data-screen="choose">
 <div class="flow-step-label">START / ACCOUNT TYPE</div>
-<h2 data-flow-t="chooseTitle">كيف تحب تتعامل مع روما؟</h2>
-<p class="flow-description" data-flow-t="chooseDesc">اختار نوع حساب شركتك عشان نظهر لك البيانات والمستندات المناسبة. الحساب الآجل لا يضمن الموافقة على حد ائتماني.</p>
+<h2 data-flow-t="chooseTitle">اختر طريقة تعاملك مع روما</h2>
+<p class="flow-description" data-flow-t="chooseDesc">اختر نوع حساب منشأتك لنعرض لك البيانات والمستندات المناسبة. الحساب الآجل لا يضمن الموافقة على حد ائتماني.</p>
 <div class="account-types" role="radiogroup" aria-label="نوع حساب العميل">
 <label class="type-card"><input type="radio" name="account_type" value="cash" required><span class="type-icon" aria-hidden="true">↗</span><b data-flow-t="cashTitle">فتح حساب / طلب توريد نقدي</b><span data-flow-t="cashDesc">طلبات وفق شروط الدفع النقدي المعتمدة بعد مراجعة الحساب.</span><small data-flow-t="cashTag">Cash account</small></label>
 <label class="type-card"><input type="radio" name="account_type" value="credit" required><span class="type-icon" aria-hidden="true">◎</span><b data-flow-t="creditTitle">حساب آجل</b><span data-flow-t="creditDesc">طلب حد ائتماني مع مستندات قانونية ومراجعة مالية قبل التفعيل.</span><small data-flow-t="creditTag">Credit account</small></label>
@@ -110,7 +110,7 @@
 <div class="field"><label for="building_number" data-flow-t="buildingNumber">رقم المبنى *</label><input id="building_number" name="building_number" inputmode="numeric" maxlength="4" minlength="4" pattern="[0-9]{4}" data-digit-pattern="building" required dir="ltr"><small class="field-help" data-flow-t="buildingRule">رقم المبنى: 4 أرقام.</small></div><div class="field"><label for="postal_code" data-flow-t="postalCode">الرمز البريدي *</label><input id="postal_code" name="postal_code" inputmode="numeric" maxlength="5" minlength="5" pattern="[0-9]{5}" data-digit-pattern="postal" required dir="ltr"><small class="field-help" data-flow-t="postalRule">الرمز البريدي: 5 أرقام.</small></div>
 <div class="field" data-credit-only><label for="unified_national_number" data-flow-t="nationalNumber">الرقم الوطني الموحد *</label><input id="unified_national_number" name="unified_national_number" maxlength="80" data-credit-required dir="ltr"></div>
 </div>
-<div class="map-block"><h3 data-flow-t="mapTitle">اختار موقعك على الخريطة</h3><p data-flow-t="mapHint">اضغط على المكان داخل الخريطة لتحريك المؤشر. الموقع اختياري ويمكنك استخدام الإحداثيات يدويًا.</p>
+<div class="map-block"><h3 data-flow-t="mapTitle">حدّد موقعك على الخريطة</h3><p data-flow-t="mapHint">اضغط على المكان داخل الخريطة لتحريك المؤشر. الموقع اختياري ويمكنك استخدام الإحداثيات يدويًا.</p>
 <div id="mapCanvas" class="map-canvas" role="region" aria-label="خريطة تحديد موقع المنشأة"></div>
 <div class="map-coordinates"><label><span data-flow-t="latitude">خط العرض</span><input id="latitude" name="latitude" inputmode="decimal" dir="ltr" maxlength="24"></label><label><span data-flow-t="longitude">خط الطول</span><input id="longitude" name="longitude" inputmode="decimal" dir="ltr" maxlength="24"></label><button type="button" id="myLocation" class="flow-secondary" data-flow-t="useLocation">استخدم موقعي</button></div>
 </div>
@@ -124,7 +124,7 @@
 </div></div></div>
 </section>
 <section class="flow-screen" data-screen="purchasing" hidden>
-<div class="flow-step-label">CREDIT STEP 04 / PURCHASING PROFILE</div><h2 data-flow-t="purchasingTitle">نوع وقيمة المشتريات</h2><p class="flow-description" data-flow-t="purchasingDesc">البيانات دي للمراجعة التجارية والمالية، ولا تعني الموافقة على الحد الائتماني المطلوب.</p>
+<div class="flow-step-label">CREDIT STEP 04 / PURCHASING PROFILE</div><h2 data-flow-t="purchasingTitle">نوع وقيمة المشتريات</h2><p class="flow-description" data-flow-t="purchasingDesc">هذه البيانات للمراجعة التجارية والمالية، ولا تعني الموافقة على الحد الائتماني المطلوب.</p>
 <div class="field full"><label data-flow-t="interested">الأصناف المهتم بها *</label><div class="category-grid">
 <label><input type="checkbox" name="categories" value="beverages"> <span data-flow-t="catBeverages">عصائر ومشروبات</span></label>
 <label><input type="checkbox" name="categories" value="food"> <span data-flow-t="catFood">منتجات غذائية فقط</span></label>
@@ -151,7 +151,7 @@
 <section class="flow-screen" data-screen="review" hidden>
 <div class="flow-step-label">FINAL CHECK / SUBMIT</div><h2 data-flow-t="reviewTitle">مراجعة الطلب وإرساله</h2><p class="flow-description" data-flow-t="reviewDesc">راجع البيانات والمستندات قبل الإرسال. سيتم إنشاء الحساب بحالة «بانتظار المراجعة»، وليس حسابًا مفعلًا.</p>
 <div id="reviewSummary" class="flow-review-grid"></div>
-<div class="flow-warning"><strong data-flow-t="documentsNote">مهم بخصوص الملفات:</strong> <span data-flow-t="documentsExplanation">عند الضغط على إرسال، سيُنشأ الحساب أولًا ثم تُرفع الملفات واحدًا واحدًا بشكل مشفّر. لو انقطع الاتصال، تقدر ترجع وتكمل طلبك.</span></div>
+<div class="flow-warning"><strong data-flow-t="documentsNote">مهم بخصوص الملفات:</strong> <span data-flow-t="documentsExplanation">عند الضغط على إرسال، سيُنشأ الحساب أولًا ثم تُرفع الملفات واحدًا واحدًا بشكل مشفّر. إذا انقطع الاتصال، تقدر ترجع وتكمّل طلبك.</span></div>
 <p class="flow-hint" data-document-screening-notice>تُعالج المستندات عبر OpenAI لفحص نوع الملف ووضوحه قبل متابعة الطلب.</p><label class="checkbox-line"><input type="checkbox" id="consent" required><span data-flow-t="consent">أوافق على معالجة بيانات المنشأة والمستندات لغرض التحقق من طلب فتح الحساب، واطلعت على</span> <a href="/ar/privacy" target="_blank" rel="noopener noreferrer" data-i18n="privacy">سياسة الخصوصية</a>.</label>
 </section>
 <div id="flowError" class="form-error" role="alert" aria-live="assertive"></div>
@@ -163,7 +163,7 @@
 <aside class="apply-aside flow-aside">
 <span class="kicker"><span class="kicker-line"></span> ROMA BUSINESS / ONBOARDING</span>
 <h2 data-flow-t="asideTitle">شراكتك تبدأ <em>بخطوات واضحة.</em></h2>
-<p data-flow-t="asideDesc">النموذج بيجمع البيانات المطلوبة من مخطط فتح الحساب، وبيفصل الحساب النقدي عن الآجل حتى تكون المراجعة أدق.</p>
+<p data-flow-t="asideDesc">يجمع النموذج البيانات المطلوبة حسب مخطط فتح الحساب، ويفصل الحساب النقدي عن الآجل لتكون المراجعة أدق.</p>
 <div class="aside-list"><span>✓ <span data-flow-t="aside1">مسار مخصص حسب نوع الحساب</span></span><span>✓ <span data-flow-t="aside2">مستندات تُحفظ مشفّرة</span></span><span>✓ <span data-flow-t="aside3">مراجعة وملاحظات من الإدارة</span></span><span>✓ <span data-flow-t="aside4">متابعة حالة طلبك وتعديله</span></span></div>
 <div class="aside-footer"><span data-flow-t="asideContact">مساعدة أثناء التسجيل؟</span> <a href="tel:+966920013312">+966 9200 13312</a></div>
 </aside>

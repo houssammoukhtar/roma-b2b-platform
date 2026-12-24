@@ -142,7 +142,7 @@ function validateCurrent(){
   if(!getType()){warn(ftx('chooseAccountError','اختر حساب نقدي أو آجل للمتابعة.'));return false;}
  }
  if(current==='legal'&&value('sector')==='other'&&!value('activity_other')){warn(ftx('activityError','وضح النشاط التجاري.'));fields('activity_other').focus();return false;}
- if(current==='purchasing'&&!$$('input[name=categories]:checked').length){warn(ftx('purchaseCategoryError','اختار صنفًا واحدًا على الأقل.'));return false;}
+ if(current==='purchasing'&&!$$('input[name=categories]:checked').length){warn(ftx('purchaseCategoryError','اختر صنفًا واحدًا على الأقل.'));return false;}
  if(current==='people'){
    for(const role of ['purchasers','receivers','accountants']){
       const cards=$$('[data-person-role='+role+']');

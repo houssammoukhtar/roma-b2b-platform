@@ -32,7 +32,7 @@ if ($test) {
         }
         $db['b2b_notifications'][] = ['id'=>uid('MSG'),'application'=>$application,'event'=>'whatsapp_test',
             'phone'=>$phone,'channels'=>['whatsapp'],'status'=>'queued','created_at'=>gmdate(DATE_ATOM),
-            'message'=>'روما B2B: ده إشعار اختبار للطلب التجريبي '.$application.'. تقدر تتابعه من صفحة طلبات الأعمال.'];
+            'message'=>'روما B2B: هذا إشعار اختبار للطلب التجريبي '.$application.'. تقدر تتابعه من صفحة طلبات الأعمال.'];
     });
 }
 

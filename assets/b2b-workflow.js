@@ -343,7 +343,7 @@ if(page==='status')syncDocFormat();
 $('#statusUpload')?.addEventListener('click',async()=>{
  clearError();
  const f=$('#statusDocFile')?.files?.[0],slot=$('#statusDocSlot')?.value;
- if(!f){showError('اختار ملفًا قبل الرفع.');return;}
+ if(!f){showError('اختر ملفًا قبل الرفع.');return;}
  if(f.size>5242880){showError('حد الملف 5 ميجابايت.');return;}
  const photoSlots=['store_sign','store_inside_1','store_inside_2','store_outside'],photo=photoSlots.includes(slot);
  const extOk=photo?/\.(jpe?g|png|webp|gif|heic|heif|pdf)$/i.test(f.name):/\.pdf$/i.test(f.name);
@@ -361,7 +361,7 @@ $('#statusResubmit')?.addEventListener('click',async()=>{
 });
 $('#submitSigned')?.addEventListener('click',async()=>{
  clearError();const file=$('#signedFile')?.files?.[0];
- if(!file){showError('اختار المستند الموقع أولًا.');return;}
+ if(!file){showError('اختر المستند الموقّع أولًا.');return;}
  if(file.size>5242880){showError('حد الملف 5 ميجابايت.');return;}
  if(!/\.pdf$/i.test(file.name)||file.type&&file.type!=='application/pdf'||await file.slice(0,5).text()!=='%PDF-'){showError('السند الإلكتروني يجب أن يكون ملف PDF صالحًا.');return;}
  const btn=$('#submitSigned');btn.disabled=true;
