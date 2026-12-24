@@ -386,7 +386,7 @@ function b2bHandleUpload(array &$db,string $slot,string $name,array $validated,a
        $db['b2b_applications'][$id]['section_review'][$section]['updated']=true;
     }
     b2bAudit($db,$id,$u['id'],'document_uploaded',['slot'=>$slot]);
-    return ['ok'=>true,'slot'=>$slot,'document'=>$docId,'review'=>$review];
+    return ['ok'=>true,'slot'=>$slot,'document'=>$docId,'review'=>array_diff_key($review,['provider'=>1,'model'=>1])];
 }
 function b2bSubmit(array &$db):array {
     $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??'';
@@ -659,6 +659,9 @@ function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
     }
     if(!$staff){
        unset($record['assignment'],$record['offer']['reviewer_id']);
+       foreach($record['documents']??[] as $slot=>$document){
+          unset($record['documents'][$slot]['review']['provider'],$record['documents'][$slot]['review']['model']);
+       }
     }
     return $record;
 }
