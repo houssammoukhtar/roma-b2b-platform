@@ -159,7 +159,15 @@ function docLink(doc){
  a.href='b2b-api.php?action=download&doc='+encodeURIComponent(doc.id);
  a.textContent='تحميل المستند';a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-const docNames={commercial_register:'السجل التجاري',vat_registration:'الشهادة الضريبية',municipal_license:'رخصة البلدية',national_address:'العنوان الوطني',store_sign:'صورة الواجهة',owner_identity:'هوية صاحب الحساب',owner_authorization:'تفويض المالك بالتعامل',electronic_promissory_note:'السند الإلكتروني',signed_agreement:'الاتفاق الموقّع'};
+const rejectedDocumentSections=app=>Object.entries(app.documents||{})
+ .filter(([,doc])=>doc.review?.status==='rejected')
+ .map(([slot])=>{
+  if(slot==='owner_identity')return 'owner';
+  if(slot.startsWith('store_'))return 'location';
+  if(/^(account_holder|purchaser|receiver|accountant)_identity_/.test(slot))return 'people';
+  return 'legal';
+ });
+const docNames={commercial_register:'السجل التجاري',civil_register:'السجل المدني',vat_registration:'الشهادة الضريبية',municipal_license:'رخصة البلدية',national_address:'العنوان الوطني',store_sign:'صورة الواجهة',owner_identity:'هوية صاحب الحساب',owner_authorization:'تفويض المالك بالتعامل',electronic_promissory_note:'السند الإلكتروني',signed_agreement:'الاتفاق الموقّع'};
 function documents(container,docs){
  const items=Object.entries(docs||{});
  container.replaceChildren();
@@ -248,13 +256,16 @@ function modernPanels(app,staff=false,canFollowUp=false){
  extra.replaceChildren();
  if(!app.section_review)return;
  const sections=panel(extra,label('sectionReview'));
+ const rejectedSections=rejectedDocumentSections(app);
  for(const [key,section] of Object.entries(app.section_review)){
   sections.append(row(label(key),label(section.status)));
   if(section.note)sections.append(row(label('sectionNote'),section.note));
   if(staff&&staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(app.status)&&section.status==='pending'){
    const note=editor(sections,label('sectionNote'));
    const save=async(accepted)=>{await api('decision',{id:app.id,decision:'review_section',section:key,accepted,reason:note.value.trim()});await list();await detail(app.id);};
-   command(sections,label('approveSection'),()=>save(true));
+   if(rejectedSections.includes(key)){
+    sections.append(row(label('staffDocuments'),docText('document_screening_failed')));
+   }else command(sections,label('approveSection'),()=>save(true));
    command(sections,label('returnSection'),()=>save(false));
   }
  }
@@ -454,7 +465,7 @@ async function detail(id){
  const buttons=modern?(staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(selected.status)
    ? [...(selected.status==='submitted'?['begin_review']:[]),'reject',
       ...(Object.values(selected.section_review).some(section=>section.status==='changes_requested')?['request_changes']:[]),
-      ...(Object.values(selected.section_review).every(section=>section.status==='approved')?['approve']:[])]
+      ...(Object.values(selected.section_review).every(section=>section.status==='approved')&&!rejectedDocumentSections(selected).length?['approve']:[])]
    : []):allowedButtons(selected.status,staffRole);
  $$('[data-decision]').forEach(button=>button.hidden=!buttons.includes(button.dataset.decision));
  $('#decisionPanel').hidden=!buttons.some(x=>x!=='activate');

@@ -11,6 +11,7 @@
     document_review_unavailable: ['خدمة فحص المستندات غير متاحة الآن. أعد المحاولة.', 'Document screening is temporarily unavailable. Please try again.', 'دستاویز کی جانچ عارضی طور پر دستیاب نہیں۔ دوبارہ کوشش کریں۔'],
     document_review_format: ['حوّل الصورة إلى JPG أو PNG وارفعها مرة أخرى.', 'Convert this image to JPG or PNG and upload it again.', 'تصویر کو JPG یا PNG میں تبدیل کر کے دوبارہ اپ لوڈ کریں۔'],
     document_changed: ['تغيّر المستند أثناء الفحص. حدّث الصفحة وأعد المحاولة.', 'The document changed during screening. Refresh and try again.', 'جانچ کے دوران دستاویز تبدیل ہو گئی۔ صفحہ تازہ کر کے دوبارہ کوشش کریں۔'],
+    document_screening_failed: ['فيه مستند لم يجتز الفحص. اطلب نسخة بديلة قبل الاعتماد.', 'A document did not pass screening. Request a replacement before approving.', 'ایک دستاویز جانچ میں کامیاب نہیں ہوئی۔ منظوری سے پہلے متبادل طلب کریں۔'],
   };
   window.romaDocumentText = (key, lang) => text[key]?.[({ar:0,en:1,ur:2})[lang] ?? 0];
   const notice = document.querySelector('[data-document-screening-notice]');

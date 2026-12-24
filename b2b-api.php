@@ -400,6 +400,9 @@ function b2bSubmit(array &$db):array {
       if($slot==='store_sign')requireThat(in_array($mime,['application/pdf','image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'],true),'invalid_file');
       else requireThat($mime==='application/pdf','invalid_file');
     }
+    foreach($record['documents'] as $document){
+       requireThat(($document['review']['status']??'')!=='rejected','document_screening_failed',409);
+    }
     foreach($record['section_review']??[] as $section=>$review){
        if($review['status']!=='changes_requested')continue;
        requireThat(!empty($review['updated']),'revision_required',409);
@@ -503,6 +506,13 @@ function b2bSectionDecision(array &$db,array $record,array $administrator,string
        $accepted=$in['accepted']??null;
        requireThat(is_bool($accepted),'invalid_input');
        requireThat($accepted||$note!=='','reason_required');
+       if($accepted){
+          foreach($record['documents'] as $slot=>$document){
+             if(b2bDocumentSection($slot)===$section){
+                requireThat(($document['review']['status']??'')!=='rejected','document_screening_failed',409);
+             }
+          }
+       }
        $application['section_review'][$section]=['status'=>$accepted?'approved':'changes_requested','note'=>$note,'updated'=>false];
        $application['status']='under_review';
        b2bAudit($db,$id,$administrator['id'],'section_reviewed',['section'=>$section,'accepted'=>$accepted]);
@@ -526,6 +536,9 @@ function b2bSectionDecision(array &$db,array $record,array $administrator,string
        $db['users'][$record['user_id']]['decision_note']=$note;
     }elseif($decision==='approve'){
        requireThat(array_unique(array_column($record['section_review'],'status'))===['approved'],'sections_unapproved',409);
+       foreach($record['documents'] as $document){
+          requireThat(($document['review']['status']??'')!=='rejected','document_screening_failed',409);
+       }
        $next='active';
        $message='تم قبول طلب فتح حساب الأعمال.';
        if($record['account_type']==='credit'){
