@@ -17,6 +17,8 @@ require $romaRoot.'/app/core.php';
 require __DIR__.'/staff-permissions.php';
 require __DIR__.'/integration-runtime.php';
 require __DIR__.'/bird-routing.php';
+require __DIR__.'/bird-email.php';
+require __DIR__.'/bird-control.php';
 require __DIR__.'/bird-login.php';
 
 $secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||($_SERVER['SERVER_PORT']??'')==443;
@@ -226,7 +228,7 @@ function b2bQueueNotification(array &$db,string $appId,string $event,string $tex
     $db['b2b_notifications'][]=[
       'id'=>uid('MSG'),'application'=>$appId,'event'=>$event,
       'recipient'=>$contact['email']??'','subject'=>'Roma B2B: '.$event,
-      'phone'=>$contact['phone']??'','channels'=>$event==='offer_accepted'?['email','whatsapp']:['whatsapp'],
+      'phone'=>$contact['phone']??'','channels'=>['email','whatsapp'],
       'locale'=>$staff===null?($app['locale']??'ar'):($staff['locale']??'ar'),
       'terms'=>$event==='waiting_customer'?array_intersect_key($app['offer']??[],array_flip(['credit_limit','credit_days'])):[],
       'message'=>$text,'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
@@ -704,7 +706,19 @@ function b2bStaffList(array $db):array {
     $visible=array_filter($db['b2b_applications']??[],fn($app)=>b2bCanViewApplication($db,$app,$actor));
     $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
-    return ['ok'=>true,'applications'=>array_slice($records,0,500),'role'=>b2bRole($db),'access'=>b2bStaffAccess($db,$actor),'notifications_queued'=>count(array_filter($db['b2b_notifications']??[],fn($n)=>($n['status']??'')==='queued'))];
+    $routes=romaIntegrationSettings()['workflow']??[];
+    $since=['whatsapp'=>romaNotificationStart($routes['whatsapp']??[]),'email'=>romaNotificationStart($routes['email']??[])];
+    $queued=0;
+    foreach($db['b2b_notifications']??[] as $notice){
+        foreach($since as $channel=>$time){
+            if($time!==null && romaNotificationEligible($db,$notice,$channel,$time)
+                && in_array($notice[$channel]['status']??'queued',['queued','template_required'],true)){
+                $queued++;
+                break;
+            }
+        }
+    }
+    return ['ok'=>true,'applications'=>array_slice($records,0,500),'role'=>b2bRole($db),'access'=>b2bStaffAccess($db,$actor),'notifications_queued'=>$queued];
 }
 try{
   requireThat(PHP_VERSION_ID>=80200,'php_version',503);
@@ -716,9 +730,11 @@ try{
      if($action==='session'){
         $result=transaction(function($db) {
             $u=user($db);
+            $settings=romaIntegrationSettings();
             return ['ok'=>true,'csrf'=>$_SESSION['csrf'],'authenticated'=>$u!==null,
              'user'=>$u?['name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role'],'status'=>$u['status']]:null,
-             'staff_role'=>$u?b2bRole($db):null,'whatsapp_login'=>romaBirdLoginEnabled(romaIntegrationSettings()),
+             'staff_role'=>$u?b2bRole($db):null,'whatsapp_login'=>romaBirdLoginEnabled($settings),
+             'email_login'=>romaBirdLoginEnabled($settings,'email'),
              'version'=>'b2b-flow-1.2'];
         },false);
      }elseif($action==='my'){
@@ -744,6 +760,9 @@ try{
         header('Content-Type: '.$doc['mime']);
         header('Content-Disposition: attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/','',$doc['id']).'.'.$ext.'"');
         echo decryptBytes((string)file_get_contents($path));exit;
+     }elseif($action==='delivery_settings'){
+        transaction(fn($db)=>auth($db,['admin']),false);
+        $result=romaDeliveryStatus(romaIntegrationSettings());
      }elseif($action==='staff_list'){
         $result=transaction(fn($db)=>b2bStaffList($db),false);
      }elseif($action==='staff_profile'){
@@ -792,6 +811,7 @@ try{
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
         elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
+        elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));

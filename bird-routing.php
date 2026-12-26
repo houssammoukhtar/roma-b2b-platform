@@ -1,6 +1,22 @@
 <?php
 declare(strict_types=1);
 
+function romaNotificationStart(array $route): ?int
+{
+    $when=$route['enabled_at']??null;
+    $time=is_string($when)?strtotime($when):false;
+    return ($route['enabled']??false)===true&&$time!==false&&$time<=time()?$time:null;
+}
+
+function romaNotificationEligible(array $db,array $notice,string $channel,int $enabledAt): bool
+{
+    $id=$notice['application']??'';
+    return $id!=='B2BA-9FC5D868E036' && isset($db['b2b_applications'][$id])
+        && empty($db['b2b_applications'][$id]['qa_tag'])
+        && in_array($channel,$notice['channels']??[],true)
+        && strtotime($notice['created_at']??'')>=$enabledAt;
+}
+
 function romaBirdPhone(string $value): ?string
 {
     $phone = preg_replace('/[\s().-]+/u', '', trim($value));

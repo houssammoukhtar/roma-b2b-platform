@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261224-login">
-  <script defer src="assets/b2b-login.js?v=2"></script>
+  <script defer src="assets/b2b-login.js?v=3"></script>
 </head>
 <body class="application-page">
   <main class="apply-background">
@@ -19,15 +19,17 @@
         <p role="status" id="loginStatus"></p>
         <form id="loginStart" hidden>
           <div class="form-fields">
+            <div class="field"><label for="channel" data-login-text="channel">طريقة استلام الرمز</label>
+              <select id="channel" name="channel"><option value="whatsapp" data-login-text="whatsapp">واتساب</option><option value="email" data-login-text="email">البريد الإلكتروني</option></select></div>
             <div class="field"><label for="identifier" data-login-text="identifier">البريد الإلكتروني أو رقم الجوال المسجّل</label>
               <input id="identifier" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></div>
             <div class="field"><label for="password" data-login-text="password">كلمة المرور</label>
               <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72"></div>
           </div>
-          <button class="btn btn-main" type="submit" data-login-text="start">إرسال رمز واتساب</button>
+          <button class="btn btn-main" type="submit" data-login-text="start">إرسال الرمز</button>
         </form>
         <form id="loginVerify" hidden>
-          <div class="field"><label for="code" data-login-text="code">رمز واتساب المكوّن من 6 أرقام</label>
+          <div class="field"><label for="code" data-login-text="code">رمز الدخول المكوّن من 6 أرقام</label>
             <input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></div>
           <button class="btn btn-main" type="submit" data-login-text="verify">تأكيد الرمز</button>
           <button class="flow-secondary" type="button" id="loginBack" data-login-text="back">رجوع</button>

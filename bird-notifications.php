@@ -5,81 +5,99 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/app/core.php';
 require __DIR__ . '/integration-runtime.php';
 require __DIR__ . '/bird-routing.php';
+require __DIR__ . '/bird-email.php';
 
-$settings = romaIntegrationSettings();
-$route = $settings['workflow']['whatsapp'] ?? [];
-$connection = romaBirdConnection($settings);
-$enabledAt = $route['enabled_at'] ?? '';
-$enabled = ($route['enabled'] ?? false) === true && is_string($enabledAt)
-    && strtotime($enabledAt) !== false && strtotime($enabledAt) <= time();
-if (($argv[1] ?? '') === '--check') {
-    echo 'channel='.($connection ? 'configured' : 'missing').' delivery='.($enabled ? 'enabled' : 'paused').PHP_EOL;
-    foreach (['status','terms','staff','otp'] as $kind) {
-        echo $kind.'='.implode(',', $route['templates'][$kind]['approved_locales'] ?? []).PHP_EOL;
-    }
-    exit($connection ? 0 : 2);
+function romaEmailNotificationMessage(array $notice,array $connection): ?array
+{
+    $recipient=(string)($notice['recipient']??'');
+    $copy=romaBirdEmailNotice($notice);
+    if(!filter_var($recipient,FILTER_VALIDATE_EMAIL)||!$copy)return null;
+    [$subject,$text,$locale]=$copy;
+    return romaBirdEmailMessage($connection,$recipient,$notice['id'],$subject,$text,$locale);
 }
-if (!$connection || !$enabled) exit;
 
-$pending = transaction(function ($db) use ($enabledAt) {
-    return array_slice(array_values(array_filter($db['b2b_notifications'] ?? [], function ($notice) use ($db,$enabledAt) {
-        if (!in_array('whatsapp', $notice['channels'] ?? [], true)
-            || ($notice['created_at'] ?? '') < $enabledAt) return false;
-        $id = $notice['application'] ?? '';
-        if ($id === 'B2BA-9FC5D868E036' || !isset($db['b2b_applications'][$id])
-            || !empty($db['b2b_applications'][$id]['qa_tag'])) return false;
-        if (($notice['whatsapp']['status'] ?? 'queued') === 'template_required'
-            && strtotime($notice['whatsapp']['updated_at'] ?? '') > time() - 900) return false;
-        return in_array($notice['whatsapp']['status'] ?? 'queued',
-            ['queued','template_required','accepted','sent','sending_accepted','processing'], true);
-    })), 0, 100);
-}, false);
+function romaPendingNotifications(string $channel,int $enabledAt): array
+{
+    return transaction(function($db)use($channel,$enabledAt){
+        $eligible=[];
+        foreach($db['b2b_notifications']??[] as $notice){
+            if(!romaNotificationEligible($db,$notice,$channel,$enabledAt))continue;
+            $status=$notice[$channel]['status']??'queued';
+            if($status==='template_required'&&strtotime($notice[$channel]['updated_at']??'')>time()-900)continue;
+            if(!in_array($status,['queued','template_required','accepted','sent','sending_accepted','processing'],true))continue;
+            $eligible[]=$notice;
+            if(count($eligible)>=100)break;
+        }
+        return $eligible;
+    },false);
+}
 
-foreach ($pending as $notice) {
-    $id = $notice['id'];
-    $current = $notice['whatsapp']['status'] ?? 'queued';
-    $remoteId = $notice['whatsapp']['provider_id'] ?? '';
-    $code = null;
-    if (in_array($current, ['accepted','sent','sending_accepted','processing'], true)) {
-        if ($remoteId === '') continue;
-        [$http,$result] = romaIntegrationRequest($connection['url'].'/'.rawurlencode($remoteId),$connection['authorization']);
-        if ($http !== 200 || !isset($result['status'])) continue;
-        $next = $result['status'];
-        $code = $result['failure']['code'] ?? null;
-    } else {
-        $phone = romaBirdPhone((string)($notice['phone'] ?? ''));
-        $template = romaBirdNotice($notice,$route);
-        if ($phone === null) $next = 'invalid_phone';
-        elseif (!$template) $next = 'template_required';
-        else {
-            $claimed = transaction(function (&$db) use ($id,$current) {
-                foreach ($db['b2b_notifications'] as &$entry) {
-                    if ($entry['id'] !== $id || ($entry['whatsapp']['status'] ?? 'queued') !== $current) continue;
-                    $entry['whatsapp'] = ['status'=>'sending','updated_at'=>gmdate(DATE_ATOM)];
-                    return true;
-                }
-                return false;
-            });
-            if (!$claimed) continue;
-            $current = 'sending';
-            try {
-                [$http,$result] = romaIntegrationRequest($connection['url'],$connection['authorization'],
-                    romaBirdMessage($connection,$phone,$id,$template));
-                $remoteId = $result['id'] ?? '';
-                $next = $remoteId !== '' && $http >= 200 && $http < 300 ? 'accepted' : ($http === 0 ? 'delivery_unknown' : 'send_failed');
-                $code = $http;
-            } catch (Throwable) {
-                $next = 'delivery_unknown';
+function romaUpdateDelivery(string $channel,string $id,string $current,array $result):bool
+{
+    return transaction(function(&$db)use($channel,$id,$current,$result){
+        foreach($db['b2b_notifications']??[] as $index=>$entry){
+            if($entry['id']!==$id||($entry[$channel]['status']??'queued')!==$current)continue;
+            $entry[$channel]=$result+['updated_at'=>gmdate(DATE_ATOM)];
+            $db['b2b_notifications'][$index]=$entry;
+            return true;
+        }
+        return false;
+    });
+}
+
+$settings=romaIntegrationSettings();
+$routes=$settings['workflow']??[];
+$connections=['whatsapp'=>romaBirdConnection($settings),'email'=>romaBirdEmailConnection($settings)];
+if(($argv[1]??'')==='--check'){
+    foreach($connections as $channel=>$connection){
+        $route=$routes[$channel]??[];
+        echo $channel.'='.($connection?'configured':'missing').' delivery='.(romaNotificationStart($route)!==null?'enabled':'paused')
+            .' otp='.(($route['login_enabled']??false)===true?'enabled':'paused').PHP_EOL;
+    }
+    foreach(['status','terms','staff','otp'] as $kind){
+        echo $kind.'='.implode(',',$routes['whatsapp']['templates'][$kind]['approved_locales']??[]).PHP_EOL;
+    }
+    exit($connections['whatsapp']||$connections['email']?0:2);
+}
+foreach($connections as $channel=>$connection){
+    $route=$routes[$channel]??[];
+    $enabledAt=romaNotificationStart($route);
+    if(!$connection||$enabledAt===null)continue;
+    if($channel==='email'&&!romaBirdEmailReady($settings))continue;
+    foreach(romaPendingNotifications($channel,$enabledAt) as $notice){
+        $id=$notice['id'];
+        $current=$notice[$channel]['status']??'queued';
+        $remoteId=$notice[$channel]['provider_id']??'';
+        $code=null;
+        if(in_array($current,['accepted','sent','sending_accepted','processing'],true)){
+            if($remoteId==='')continue;
+            [$http,$result]=romaIntegrationRequest($connection['url'].'/'.rawurlencode($remoteId),$connection['authorization']);
+            if($http!==200||!isset($result['status']))continue;
+            $next=$result['status'];
+            $code=$result['failure']['code']??null;
+        }else{
+            if($channel==='whatsapp'){
+                $recipient=romaBirdPhone((string)($notice['phone']??''));
+                $template=romaBirdNotice($notice,$route);
+                $payload=$recipient&&$template?romaBirdMessage($connection,$recipient,$id,$template):null;
+                $missing=$recipient===null?'invalid_phone':'template_required';
+            }else{
+                $payload=romaEmailNotificationMessage($notice,$connection);
+                $missing='invalid_email';
+            }
+            if(!$payload)$next=$missing;
+            else{
+                if(!romaUpdateDelivery($channel,$id,$current,['status'=>'sending']))continue;
+                $current='sending';
+                try{
+                    [$http,$result]=romaIntegrationRequest($connection['url'],$connection['authorization'],$payload);
+                    $remoteId=$result['id']??'';
+                    $next=$remoteId!==''&&$http>=200&&$http<300?'accepted':($http===0?'delivery_unknown':'send_failed');
+                    $code=$http;
+                }catch(Throwable){$next='delivery_unknown';}
             }
         }
+        romaUpdateDelivery($channel,$id,$current,['status'=>$next,'provider_id'=>$remoteId,'code'=>$code]);
+        echo $channel.' '.$id.' '.$next.PHP_EOL;
     }
-    transaction(function (&$db) use ($id,$current,$next,$remoteId,$code) {
-        foreach ($db['b2b_notifications'] as &$entry) {
-            if ($entry['id'] !== $id || ($entry['whatsapp']['status'] ?? 'queued') !== $current) continue;
-            $entry['whatsapp'] = ['status'=>$next,'provider_id'=>$remoteId,'code'=>$code,'updated_at'=>gmdate(DATE_ATOM)];
-            if ($entry['channels'] === ['whatsapp'] && in_array($next,['delivered','read'],true)) $entry['status'] = 'sent';
-            break;
-        }
-    });
-    echo $id.' '.$next.PHP_EOL;
 }

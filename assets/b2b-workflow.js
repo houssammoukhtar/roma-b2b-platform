@@ -15,7 +15,19 @@ const hasRight=key=>staffAccess.rights.includes(key);
 const statusError=$('#statusError')||$('#reviewError');
 const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
 const labels={
- whatsappLogin:['تسجيل الدخول برمز واتساب','Sign in with a WhatsApp code','واٹس ایپ کوڈ سے سائن ان'],
+ codeLogin:['تسجيل الدخول برمز','Sign in with a code','کوڈ سے سائن ان'],
+ deliveryTitle:['إرسال الرسائل عبر Bird','Bird message delivery','Bird کے ذریعے پیغامات'],
+ deliveryWhatsapp:['واتساب','WhatsApp','واٹس ایپ'],
+ deliveryEmail:['البريد الإلكتروني','Email','ای میل'],
+ deliveryNotifications:['تحديثات الطلبات','Application updates','درخواست کی تازہ کاریاں'],
+ deliveryLogin:['رموز الدخول','Sign-in codes','سائن ان کوڈز'],
+ deliveryOn:['مفعّل','On','فعال'],
+ deliveryOff:['موقوف','Paused','موقوف'],
+ deliveryEnable:['تشغيل','Enable','فعال کریں'],
+ deliveryDisable:['إيقاف','Pause','موقوف کریں'],
+ deliveryConfirm:['تأكيد تشغيل الإرسال على اللايف؟','Enable delivery in production?','لائیو نظام میں پیغام رسانی فعال کریں؟'],
+ deliveryPending:['استنى تحقق Bird من دومين البريد قبل تشغيل الإرسال.','Bird must verify the email domain before delivery can be enabled.','پیغام رسانی سے پہلے Bird کو ای میل ڈومین کی تصدیق کرنا ہوگی۔'],
+ deliveryUnavailable:['إعدادات Bird غير متاحة حاليًا.','Bird settings are currently unavailable.','Bird کی ترتیبات فی الحال دستیاب نہیں ہیں۔'],
  staffTitle:['لوحة مراجعة حسابات روما B2B','Roma B2B account review','روما بی ٹو بی اکاؤنٹس کا جائزہ'],
  staffPrivacy:['بيانات الطلبات متاحة للموظفين المصرح لهم. قرارات المراجعة محفوظة في السجل.','Application details are available to authorized staff. Review decisions are logged.','درخواست کی تفصیلات مجاز عملے کے لیے دستیاب ہیں۔ جائزے کے فیصلے ریکارڈ ہوتے ہیں۔'],
  staffDenied:['يلزم حساب موظف مصرح له.','An authorized staff account is required.','مجاز عملے کا اکاؤنٹ درکار ہے۔'],
@@ -313,10 +325,10 @@ async function showStatus(){
  $('#statusLoading').hidden=true;
  if(!who.authenticated){
   $('#statusLogin').hidden=false;
-  if(who.whatsapp_login&&!$('#whatsappSignIn')){
+  if((who.whatsapp_login||who.email_login)&&!$('#codeSignIn')){
    const link=document.createElement('a');
-   link.id='whatsappSignIn';link.className='flow-secondary';
-   link.href='login.html?lang='+locale;link.textContent=label('whatsappLogin');
+   link.id='codeSignIn';link.className='flow-secondary';
+   link.href='login.html?lang='+locale;link.textContent=label('codeLogin');
    $('#statusLogin').append(link);
   }
   return;
@@ -393,12 +405,49 @@ function renderRows(){
   td.append(button);tr.append(td);target.append(tr);
  }
 }
+async function showDeliverySettings(){
+ const container=$('#deliveryRoutes'),message=$('#deliveryMessage');
+ message.textContent=label('staffLoading');
+ try{
+  const state=await api('delivery_settings');
+  container.replaceChildren();
+  for(const [channel,channelLabel] of [['whatsapp','deliveryWhatsapp'],['email','deliveryEmail']]){
+   const route=state.channels[channel];
+   const group=panel(container,label(channelLabel));
+   for(const [feature,featureLabel] of [['notifications','deliveryNotifications'],['login','deliveryLogin']]){
+    const enabled=route[feature];
+    const item=row(label(featureLabel),label(enabled?'deliveryOn':'deliveryOff'));
+    group.append(item);
+    command(item,label(enabled?'deliveryDisable':'deliveryEnable'),async()=>{
+     if(!enabled&&!window.confirm(label('deliveryConfirm')))return;
+     container.querySelectorAll('button').forEach(button=>{button.disabled=true;});
+     try{
+      await api('delivery_settings',{channel,feature,enabled:!enabled});
+      await showDeliverySettings();
+     }catch(error){
+      message.textContent=label(error.message==='email_domain_pending'?'deliveryPending':'deliveryUnavailable');
+      container.querySelectorAll('button').forEach(button=>{button.disabled=false;});
+     }
+    });
+   }
+  }
+  message.textContent='';
+ }catch{
+  container.replaceChildren();
+  message.textContent=label('deliveryUnavailable');
+ }
+}
+const deliveryControl=$('#deliveryControl');
+deliveryControl?.addEventListener('toggle',()=>{
+ if(deliveryControl.open&&staffRole==='admin')showDeliverySettings();
+});
 async function list(){
  clearError();const out=await api('staff_list');records=out.applications;staffRole=out.role;
  staffAccess=out.access;
  if(!hasGroup(staffGroup))staffGroup=staffAccess.groups[0]||'';
  $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
  if($('#staffGrantPanel'))$('#staffGrantPanel').hidden=staffRole!=='admin';
+ deliveryControl.hidden=staffRole!=='admin';
  $('#staffProfileAccess').hidden=staffRole!=='admin';
  $('#staffProfileAccess fieldset').parentElement.hidden=!profileEmail;
  $('#staffQueue').hidden=!staffAccess.groups.length;
