@@ -50,6 +50,7 @@ const labels={
  deskWork:['العمل اليومي','Daily work','روزمرہ کا کام'],
  deskManagement:['إدارة المنصة','Platform management','پلیٹ فارم کا انتظام'],
  deskTools:['أدوات الإدارة','Administration tools','انتظامی ٹولز'],
+ deskMore:['أقسام الإدارة','Management sections','انتظامی حصے'],
  staffPeople:['الموظفون والصلاحيات','Staff and permissions','عملہ اور اختیارات'],
  staffAdmin:['مدير المنصة','Platform administrator','پلیٹ فارم منتظم'],
  staffNoSections:['لا توجد أقسام مفعّلة لحسابك. تواصل مع مدير المنصة.','No sections are enabled for your account. Contact the platform administrator.','آپ کے اکاؤنٹ کے لیے کوئی حصہ فعال نہیں ہے۔ منتظم سے رابطہ کریں۔'],
@@ -592,9 +593,12 @@ function staffNavigation(){
  const nav=$('#staffGroups');
  nav.setAttribute('aria-label',label('deskNav'));
  nav.replaceChildren();
- const addGroup=(title,items)=>{
+ const more=$('#deskMore');
+ more.hidden=staffRole!=='admin';
+ const addGroup=(title,items,id)=>{
   if(!items.length)return;
   const group=document.createElement('section'),heading=document.createElement('h2');
+  if(id){group.id=id;group.className='desk-management';}
   heading.textContent=label(title);group.append(heading);
   for(const [key,title,href] of items){
    const item=document.createElement(href?'a':'button');
@@ -605,7 +609,15 @@ function staffNavigation(){
     item.href=url.pathname+url.search+url.hash;
    }else{
     item.type='button';item.dataset.staffView=key;
-    item.addEventListener('click',()=>{clearError();showStaffView(key);});
+    item.addEventListener('click',()=>{
+     clearError();
+     showStaffView(key);
+     if(id&&matchMedia('(max-width: 920px)').matches){
+      more.setAttribute('aria-expanded','false');
+      more.closest('.desk-sidebar').removeAttribute('data-tools-open');
+      $('#deskTitle').focus();
+     }
+    });
    }
    group.append(item);
   }
@@ -616,13 +628,18 @@ function staffNavigation(){
  addGroup('deskManagement',[
   ['people','staffPeople'],['delivery','deliveryTitle'],[null,'integrations','/roma-integrations/'],
   [null,'operations','/operations.php'],[null,'catalogManager','/catalog-manager.php']
- ]);
+ ],'staffManagement');
  addGroup('deskTools',[
   [null,'controlCenter','/control-center.php'],[null,'legacyDashboard','/portal.php#admin'],
   [null,'bulkManager','/bulk-manager.php'],[null,'mediaLibrary','/media-library.php'],
   [null,'studio','/studio.php'],[null,'translationCenter','/translation-center.php']
- ]);
+ ],'staffTools');
 }
+$('#deskMore')?.addEventListener('click',event=>{
+ const button=event.currentTarget;
+ const expanded=button.closest('.desk-sidebar').toggleAttribute('data-tools-open');
+ button.setAttribute('aria-expanded',String(expanded));
+});
 async function list(){
  clearError();
  const out=await api('staff_list');
@@ -765,6 +782,7 @@ if(page==='review'){
  $$('#reviewFilter option[value]:not([value=""])').forEach(option=>option.textContent=label(option.value));
  $$('[data-decision]').forEach(button=>button.textContent=label(button.dataset.decision));
  $('#reviewSignIn').href='/portal.php?lang='+(locale==='ur'?'en':locale)+'#login';
+ $('#deskTitle').tabIndex=-1;
  $('.desk-top a[href="status.html"]').href='status.html?lang='+locale;
  document.title=label('staffTitle');
 }

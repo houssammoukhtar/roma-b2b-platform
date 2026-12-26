@@ -90,6 +90,7 @@
 .desk-sidebar nav :focus-visible { outline-color: #cce5d4; outline-offset: -2px; }
 .desk-sidebar nav [aria-current="page"] { background: #e2f1e7; color: #123b30; border-inline-start-color: #72a88a; }
 .desk-sidebar nav [aria-current="page"]:hover { background: #e2f1e7; }
+#deskMore { display: none; }
 .desk-workspace { min-width: 0; }
 .desk-heading, .desk-inline { display: flex; align-items: center; justify-content: space-between; gap: .85rem; }
 .desk-heading { margin: .3rem 0 1.2rem; }
@@ -160,6 +161,20 @@
   .desk-sidebar nav section + section { border-top: 1px solid #ffffff20; padding-top: .45rem; }
   .desk-sidebar nav h2 { margin: .25rem .45rem; }
   .desk-sidebar nav :is(a,button) { width: auto; min-height: 36px; padding: .35rem .45rem; }
+  .desk-sidebar:not([data-tools-open]) .desk-management { display: none; }
+  #deskMore {
+    display: block;
+    padding: .45rem .6rem;
+    border: 1px solid #ffffff55;
+    border-radius: 6px;
+    margin: .35rem .35rem .15rem;
+    background: transparent;
+    color: white;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  #deskMore::after { content: '+'; margin-inline-start: .45rem; }
+  #deskMore[aria-expanded="true"]::after { content: '−'; }
 }
 @media (max-width: 640px) {
   .desk-top { padding-inline: .75rem; }
