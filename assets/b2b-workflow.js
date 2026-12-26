@@ -9,11 +9,14 @@ const stateName={draft_documents:'مسودة / استكمال المستندات
 const fieldNames={company:'اسم المنشأة',registration:'السجل التجاري',sector:'النشاط',activity_other:'نشاط آخر',issue_date:'تاريخ الإصدار',issue_region:'منطقة الإصدار',civil_number:'رقم السجل المدني',expiry_date:'انتهاء السجل',vat:'الرقم الضريبي',name:'الاسم',phone:'الجوال',email:'البريد الإلكتروني',identity_number:'رقم الهوية',city:'المدينة',address:'العنوان',street:'الشارع',postal_code:'الرمز البريدي',building_number:'رقم المبنى',unified_national_number:'الرقم الوطني الموحد',latitude:'خط العرض',longitude:'خط الطول',categories:'المنتجات المطلوبة',estimated_value:'قيمة المشتريات',requested_credit_limit:'الحد الائتماني المطلوب',notes:'ملاحظات',account_holder:'صاحب الحساب',purchasers:'مفوّضو الشراء',receivers:'مفوّضو الاستلام',accountants:'مسؤولو الحسابات',branches:'الفروع'};
 Object.assign(fieldNames,{company_phone:'جوال المنشأة',company_email:'بريد المنشأة',applicant:'مقدّم الطلب',requested_credit_days:'مدة السداد المطلوبة (يوم)',intake_version:'إصدار نموذج الطلب'});
 let csrf='',viewer=null,selected=null,records=[],staffRole=null;
-let staffAccess={groups:[],rights:[]},profileEmail='',staffGroup='';
+let staffAccess={groups:[],rights:[]},profileEmail='',staffGroup='',staffView='',openedFrom=null,detailRequest=0;
 const hasGroup=key=>staffAccess.groups.includes(key);
 const hasRight=key=>staffAccess.rights.includes(key);
 const statusError=$('#statusError')||$('#reviewError');
-const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
+const requestedLocale=new URLSearchParams(location.search).get('lang')||document.documentElement.lang;
+const locale=['ar','en','ur'].includes(requestedLocale)?requestedLocale:'ar';
+document.documentElement.lang=locale;
+document.documentElement.dir=locale==='en'?'ltr':'rtl';
 const labels={
  codeLogin:['تسجيل الدخول برمز','Sign in with a code','کوڈ سے سائن ان'],
  deliveryTitle:['إرسال الرسائل عبر Bird','Bird message delivery','Bird کے ذریعے پیغامات'],
@@ -28,7 +31,40 @@ const labels={
  deliveryConfirm:['تأكيد تشغيل الإرسال على اللايف؟','Enable delivery in production?','لائیو نظام میں پیغام رسانی فعال کریں؟'],
  deliveryPending:['استنى تحقق Bird من دومين البريد قبل تشغيل الإرسال.','Bird must verify the email domain before delivery can be enabled.','پیغام رسانی سے پہلے Bird کو ای میل ڈومین کی تصدیق کرنا ہوگی۔'],
  deliveryUnavailable:['إعدادات Bird غير متاحة حاليًا.','Bird settings are currently unavailable.','Bird کی ترتیبات فی الحال دستیاب نہیں ہیں۔'],
- staffTitle:['لوحة مراجعة حسابات روما B2B','Roma B2B account review','روما بی ٹو بی اکاؤنٹس کا جائزہ'],
+ staffTitle:['لوحة إدارة روما B2B','Roma B2B administration','روما بی ٹو بی انتظامیہ'],
+ deskNav:['أقسام الإدارة','Administration sections','انتظامی حصے'],
+ deskWork:['العمل اليومي','Daily work','روزمرہ کا کام'],
+ deskManagement:['إدارة المنصة','Platform management','پلیٹ فارم کا انتظام'],
+ deskTools:['أدوات الإدارة','Administration tools','انتظامی ٹولز'],
+ staffPeople:['الموظفون والصلاحيات','Staff and permissions','عملہ اور اختیارات'],
+ staffAdmin:['مدير المنصة','Platform administrator','پلیٹ فارم منتظم'],
+ staffNoSections:['لا توجد أقسام مفعّلة لحسابك. تواصل مع مدير المنصة.','No sections are enabled for your account. Contact the platform administrator.','آپ کے اکاؤنٹ کے لیے کوئی حصہ فعال نہیں ہے۔ منتظم سے رابطہ کریں۔'],
+ deskResults:['الطلبات المعروضة','Applications shown','دکھائی گئی درخواستیں'],
+ deskAll:['الكل','All','تمام'],
+ backToQueue:['رجوع للطلبات','Back to applications','درخواستوں پر واپس جائیں'],
+ verifyNote:['مطابقة السند الإلكتروني','Verify the credit document','قرض کی دستاویز کی تصدیق'],
+ noteAmount:['القيمة المدونة في السند (ر.س)','Amount on the credit document (SAR)','دستاویز پر درج رقم (سعودی ریال)'],
+ noteMatch:['راجعت السند وتأكدت من مطابقة قيمته للحد المعتمد','I verified the document and matched its amount to the approved limit','میں نے دستاویز اور منظور شدہ حد سے اس کی رقم کی تصدیق کی ہے'],
+ accountComplete:['استكمال الحساب التجاري','Complete the business account','کاروباری اکاؤنٹ مکمل کریں'],
+ accountRepresentative:['المسؤول عن الحساب','Account representative','اکاؤنٹ کا نمائندہ'],
+ accountSupplier:['المورد أو المصدر','Supplier or source','سپلائر یا ذریعہ'],
+ accountNotes:['ملاحظات الحسابات','Accounting notes','اکاؤنٹنگ نوٹس'],
+ staffConfirm:['تأكيد الإجراء؟','Confirm this action?','اس کارروائی کی تصدیق کریں؟'],
+ staffError:['تعذّر إكمال الإجراء. حاول مرة أخرى.','The action could not be completed. Try again.','کارروائی مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔'],
+ missingStaffEmail:['أدخل بريد الموظف.','Enter the employee email.','ملازم کی ای میل درج کریں۔'],
+ missingAccountFields:['أدخل كود العميل ومسؤول الحساب قبل التفعيل.','Enter the customer code and account representative before activation.','فعال کرنے سے پہلے صارف کوڈ اور اکاؤنٹ نمائندہ درج کریں۔'],
+ missingLimit:['أدخل الحد الائتماني المعتمد.','Enter the approved credit limit.','منظور شدہ کریڈٹ حد درج کریں۔'],
+ missingNote:['راجع قيمة السند وأكّد المطابقة.','Check the document amount and confirm the match.','دستاویز کی رقم اور اس کی مطابقت کی تصدیق کریں۔'],
+ operations:['التشغيل والطلبات','Operations and orders','آپریشنز اور آرڈرز'],
+ catalogManager:['المنتجات والمحتوى','Catalog and content','کیٹلاگ اور مواد'],
+ integrations:['مركز التكاملات','Integration center','انضمام مرکز'],
+ controlCenter:['مركز التحكم','Control center','کنٹرول سینٹر'],
+ legacyDashboard:['لوحة الإدارة الرئيسية','Main admin dashboard','مرکزی انتظامی ڈیش بورڈ'],
+ bulkManager:['التحديثات بالجملة','Bulk management','بلک مینجمنٹ'],
+ mediaLibrary:['مكتبة الوسائط','Media library','میڈیا لائبریری'],
+ studio:['الاستوديو','Studio','اسٹوڈیو'],
+ translationCenter:['مركز الترجمة','Translation center','ترجمہ مرکز'],
+ language:['لغة اللوحة','Dashboard language','ڈیش بورڈ کی زبان'],
  staffPrivacy:['بيانات الطلبات متاحة للموظفين المصرح لهم. قرارات المراجعة محفوظة في السجل.','Application details are available to authorized staff. Review decisions are logged.','درخواست کی تفصیلات مجاز عملے کے لیے دستیاب ہیں۔ جائزے کے فیصلے ریکارڈ ہوتے ہیں۔'],
  staffDenied:['يلزم حساب موظف مصرح له.','An authorized staff account is required.','مجاز عملے کا اکاؤنٹ درکار ہے۔'],
  staffLoginCopy:['سجّل الدخول لمراجعة الطلب.','Sign in to review the application.','درخواست کا جائزہ لینے کے لیے سائن ان کریں۔'],
@@ -127,7 +163,7 @@ const labels={
  code:['كود العميل المحاسبي','Accounting customer code','اکاؤنٹنگ صارف کوڈ'],
  saveCode:['حفظ كود العميل','Save customer code','صارف کوڈ محفوظ کریں'],
  messages:['رسائل المتابعة','Follow-up messages','پیروی کے پیغامات'],
- publicMessage:['تظهر للعميل في صفحة الطلب وتُضاف إلى قائمة واتساب','Visible on the application and queued for WhatsApp','درخواست پر دکھائی دے گا اور واٹس ایپ کی قطار میں شامل ہوگا'],
+ publicMessage:['تظهر للعميل في صفحة الطلب. تُرسل عبر قنوات Bird المفعّلة.','Visible to the customer on the application page. Sent through enabled Bird channels.','صارف کو درخواست کے صفحے پر دکھائی دے گا اور فعال Bird چینلز سے بھیجا جائے گا۔'],
  send:['إرسال رسالة للعميل','Send customer message','صارف کو پیغام بھیجیں'],
  notes:['ملاحظات داخلية','Internal notes','اندرونی نوٹس'],
  privateNote:['تظهر للإدارة والموظف المكلّف داخل لوحة المراجعة','Visible to administrators and the assigned employee in this dashboard','منتظم اور متعلقہ ملازم کو ڈیش بورڈ میں دکھائی دے گا'],
@@ -144,13 +180,14 @@ const docText=key=>window.romaDocumentText?.(key,locale);
 for(const status of [...Object.keys(stateName),'waiting_customer'])stateName[status]=label(status);
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
 const localePicker=document.createElement('select');
-localePicker.setAttribute('aria-label','Dashboard language');
+localePicker.setAttribute('aria-label',label('language'));
 for(const [code,name] of options)localePicker.add(new Option(name,code));
 localePicker.value=locale;
 localePicker.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('lang',localePicker.value);location.href=url;});
 $('.header-actions')?.prepend(localePicker);
 function showError(message){statusError.textContent=message;statusError.classList.add('visible');statusError.scrollIntoView({block:'nearest'});}
 function clearError(){statusError.textContent='';statusError.classList.remove('visible');}
+function staffError(error){showError(labels[error.message]?label(error.message):label('staffError'));}
 async function api(action,body=null,file=null,slot=null,extra=''){
  const options={cache:'no-store',credentials:'same-origin',headers:{Accept:'application/json'}};
  if(body!==null||file){options.method='POST';options.headers['X-CSRF-Token']=csrf;
@@ -271,15 +308,20 @@ function modernPanels(app,staff=false,canFollowUp=false){
  const sections=panel(extra,label('sectionReview'));
  const rejectedSections=rejectedDocumentSections(app);
  for(const [key,section] of Object.entries(app.section_review)){
-  sections.append(row(label(key),label(section.status)));
-  if(section.note)sections.append(row(label('sectionNote'),section.note));
+  const card=staff?document.createElement('section'):sections;
+  if(staff){card.className='desk-section';sections.append(card);}
+  const heading=row(label(key),label(section.status));
+  if(staff){heading.lastElementChild.className='desk-status';heading.lastElementChild.dataset.status=section.status;}
+  card.append(heading);
+  if(section.note)card.append(row(label('sectionNote'),section.note));
   if(staff&&staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(app.status)&&section.status==='pending'){
-   const note=editor(sections,label('sectionNote'));
+   const note=editor(card,label('sectionNote'));
+   const actions=document.createElement('div');actions.className='desk-section-actions';card.append(actions);
    const save=async(accepted)=>{await api('decision',{id:app.id,decision:'review_section',section:key,accepted,reason:note.value.trim()});await list();await detail(app.id);};
    if(rejectedSections.includes(key)){
-    sections.append(row(label('staffDocuments'),docText('document_screening_failed')));
-   }else command(sections,label('approveSection'),()=>save(true));
-   command(sections,label('returnSection'),()=>save(false));
+    card.append(row(label('staffDocuments'),docText('document_screening_failed')));
+   }else command(actions,label('approveSection'),()=>save(true));
+   command(actions,label('returnSection'),()=>save(false));
   }
  }
  if(app.offer){
@@ -390,20 +432,66 @@ $('#submitSigned')?.addEventListener('click',async()=>{
  try{await api('upload',null,file,'electronic_promissory_note');await api('signed_submit',{});await showStatus();}
  catch(e){showError(docText(e.message)||('تعذر إرسال التوقيع: '+e.message));}finally{btn.disabled=false;}
 });
+const groupLabels={review:'reviewGroup',follow_up:'followUpGroup',accounting:'accountingGroup'};
+const groupStates={
+ review:['submitted','under_review','waiting_customer','changes_requested','signed_submitted'],
+ follow_up:['active'],
+ accounting:['accounting_pending','active']
+};
+const groupRecords=()=>records.filter(app=>staffGroup==='review'||groupStates[staffGroup]?.includes(app.status));
+const countFormat=new Intl.NumberFormat(locale);
 function renderRows(){
- const query=$('#reviewSearch').value.trim().toLowerCase(),status=$('#reviewFilter').value;
- const states={follow_up:['active'],accounting:['active','accounting_pending']};
- const shown=records.filter(x=>(!states[staffGroup]||states[staffGroup].includes(x.status))&&(!status||x.status===status)&&(!query||(x.company+' '+x.email+' '+x.id).toLowerCase().includes(query)));
- const target=$('#reviewRows');target.replaceChildren();
- if(!shown.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=label('noMatches');tr.append(td);target.append(tr);return;}
+ const search=$('#reviewSearch').value.trim().toLocaleLowerCase();
+ const status=$('#reviewFilter').value;
+ const available=groupRecords();
+ const shown=available.filter(app=>(!status||app.status===status)
+  && [app.company,app.email,app.id].some(value=>String(value??'').toLocaleLowerCase().includes(search)));
+ $('#reviewResult').textContent=label('deskResults')+' · '+countFormat.format(shown.length);
+ for(const metric of $$('[data-desk-metric]'))metric.setAttribute('aria-pressed',String(metric.dataset.deskMetric===status));
+ const target=$('#reviewRows');
+ target.replaceChildren();
+ if(!shown.length){
+  const tr=document.createElement('tr'),td=document.createElement('td');
+  td.colSpan=6;td.className='desk-empty';
+  td.textContent=label('noMatches');tr.append(td);target.append(tr);return;
+ }
  for(const app of shown){
   const tr=document.createElement('tr');
-  const cols=[app.id,app.company,label(app.type),label(app.status),fmtDate(app.updated_at)];
-  for(const txt of cols){const td=document.createElement('td');td.textContent=txt;tr.append(td);}
+  const columns=[
+   ['requestNumber',app.id],['staffCompany',app.company],['accountType',label(app.type)],
+   ['staffStatus',label(app.status)],['updatedAt',fmtDate(app.updated_at)]
+  ];
+  for(const [key,value] of columns){
+   const td=document.createElement('td'),content=document.createElement('span');
+   td.dataset.column=label(key);content.textContent=value;content.dir='auto';
+   if(key==='staffStatus'){content.className='desk-status';content.dataset.status=app.status;}
+   if(key==='staffCompany')content.className='desk-company';
+   td.append(content);tr.append(td);
+  }
   const td=document.createElement('td'),button=document.createElement('button');
-  button.className='flow-secondary';button.textContent=label('openRequest');button.addEventListener('click',()=>detail(app.id).catch(e=>showError(e.message)));
+  td.className='desk-table-action';button.type='button';button.className='flow-secondary';
+  button.textContent=label('openRequest');button.setAttribute('aria-label',label('openRequest')+' '+app.id);
+  button.addEventListener('click',()=>{openedFrom=button;detail(app.id).catch(staffError);});
   td.append(button);tr.append(td);target.append(tr);
  }
+}
+function renderMetrics(){
+ const available=groupRecords();
+ const choices=['',...(groupStates[staffGroup]||[]).slice(0,3)];
+ $('#deskMetrics').replaceChildren(...choices.map(status=>{
+  const card=document.createElement('button'),title=document.createElement('span'),count=document.createElement('strong');
+  card.className='desk-metric';card.type='button';card.dataset.deskMetric=status;
+  title.textContent=label(status||'deskAll');
+  count.textContent=countFormat.format(status?available.filter(app=>app.status===status).length:available.length);
+  card.append(title,count);
+  card.addEventListener('click',()=>{
+   $('#reviewFilter').value=status;
+   renderRows();
+  });
+  return card;
+ }));
+ const filter=$('#reviewFilter');
+ for(const option of filter.options)option.hidden=staffGroup!=='review'&&!!option.value&&!groupStates[staffGroup]?.includes(option.value);
 }
 async function showDeliverySettings(){
  const container=$('#deliveryRoutes'),message=$('#deliveryMessage');
@@ -437,71 +525,77 @@ async function showDeliverySettings(){
   message.textContent=label('deliveryUnavailable');
  }
 }
-const deliveryControl=$('#deliveryControl');
-deliveryControl?.addEventListener('toggle',()=>{
- if(deliveryControl.open&&staffRole==='admin')showDeliverySettings();
-});
-async function list(){
- clearError();const out=await api('staff_list');records=out.applications;staffRole=out.role;
- staffAccess=out.access;
- if(!hasGroup(staffGroup))staffGroup=staffAccess.groups[0]||'';
- $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
- if($('#staffGrantPanel'))$('#staffGrantPanel').hidden=staffRole!=='admin';
- deliveryControl.hidden=staffRole!=='admin';
- $('#staffProfileAccess').hidden=staffRole!=='admin';
- $('#staffProfileAccess fieldset').parentElement.hidden=!profileEmail;
- $('#staffQueue').hidden=!staffAccess.groups.length;
- const nav=$('#staffGroups');
- const groups=[
-  ['review',['الطلبات والمراجعة','Applications and review','درخواستیں اور جائزہ']],
-  ['follow_up',['الإحالة والمتابعة','Assignment and follow-up','تفویض اور فالو اپ']],
-  ['accounting',['الحسابات','Accounting','اکاؤنٹنگ']]
- ];
- const links=groups.filter(([key])=>hasGroup(key)).map(([key,names])=>[names,'#staffQueue',key]);
- if(staffRole==='admin')links.push(
-  [['الموظفون والصلاحيات','Staff and permissions','عملہ اور اختیارات'],'#staffGrantPanel'],
-  [['التشغيل والطلبات','Operations and orders','آپریشنز اور آرڈرز'],'/operations.php'],
-  [['المنتجات والمحتوى','Catalog and content','کیٹلاگ اور مواد'],'/catalog-manager.php'],
-  [['أدوات الإدارة','Administration tools','انتظامی ٹولز'],'/control-center.php'],
-  [['التكاملات','Integrations','انضمامات'],'/roma-integrations/']
- );
- nav.replaceChildren(...links.map(([names,href,key])=>{
-  const link=document.createElement('a');link.href=href.startsWith('#')?href:href+'?lang='+locale;
-  link.textContent=names[['ar','en','ur'].indexOf(locale)];
-  if(key){
-   if(staffGroup===key)link.setAttribute('aria-current','true');
-   link.addEventListener('click',()=>{
-    staffGroup=key;
-    $('#reviewDetail').hidden=true;
-    $('#reviewFilter').value='';
-    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    link.setAttribute('aria-current','true');
-    renderRows();
-   });
-  }
-  return link;
- }));
- if(staffRole==='admin'){
-  const tools=document.createElement('details'),title=document.createElement('summary'),toolsNav=document.createElement('div');
-  tools.className='roma-legacy-links';title.textContent={ar:'أدوات لوحة الإدارة الحالية',en:'Existing dashboard tools',ur:'موجودہ ڈیش بورڈ کے ٹولز'}[locale];
-  const legacyTools=[
-   ['/portal.php#admin',['لوحة الإدارة الرئيسية','Main admin dashboard','مرکزی انتظامی ڈیش بورڈ']],
-   ['/bulk-manager.php',['إدارة التحديثات بالجملة','Bulk management','بلک مینجمنٹ']],
-   ['/media-library.php',['مكتبة الوسائط','Media library','میڈیا لائبریری']],
-   ['/studio.php',['الاستوديو','Studio','اسٹوڈیو']],
-   ['/translation-center.php',['مركز الترجمة','Translation center','ترجمہ مرکز']]
-  ];
-  for(const [href,names] of legacyTools){
-   const link=document.createElement('a'),target=new URL(href,location.origin);
-   target.searchParams.set('lang',locale);
-   link.href=target.pathname+target.search+target.hash;
-   link.textContent=names[['ar','en','ur'].indexOf(locale)];toolsNav.append(link);
-  }
-  tools.append(title,toolsNav);nav.append(tools);
+const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl'};
+const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle'};
+function showStaffView(view){
+ detailRequest++;
+ const changed=staffView!==view;
+ staffView=view;
+ const isQueue=hasGroup(view);
+ staffGroup=isQueue?view:staffGroup;
+ $('#deskTitle').textContent=label(viewLabels[view]||'staffTitle');
+ $('#deskSubtitle').textContent=isQueue?label('staffPrivacy'):'';
+ $('#deskNoAccess').hidden=!!view;
+ $('#reviewDetail').hidden=true;
+ $('#staffQueue').hidden=!isQueue;
+ for(const [name,selector] of Object.entries(viewPanels))$(selector).hidden=name!==view||staffRole!=='admin';
+ for(const button of $$('[data-staff-view]')){
+  if(button.dataset.staffView===view)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
  }
- nav.hidden=!links.length;
- $('#notificationWarning').textContent=label('queued')+' · '+out.notifications_queued;
- renderRows();
+ if(isQueue){
+  if(changed){$('#reviewSearch').value='';$('#reviewFilter').value='';}
+  renderMetrics();
+  renderRows();
+ }
+ if(view==='delivery')showDeliverySettings();
+}
+function staffNavigation(){
+ const nav=$('#staffGroups');
+ nav.setAttribute('aria-label',label('deskNav'));
+ nav.replaceChildren();
+ const addGroup=(title,items)=>{
+  if(!items.length)return;
+  const group=document.createElement('section'),heading=document.createElement('h2');
+  heading.textContent=label(title);group.append(heading);
+  for(const [key,title,href] of items){
+   const item=document.createElement(href?'a':'button');
+   item.textContent=label(title);
+   if(href){
+    const url=new URL(href,location.origin);
+    url.searchParams.set('lang',locale);
+    item.href=url.pathname+url.search+url.hash;
+   }else{
+    item.type='button';item.dataset.staffView=key;
+    item.addEventListener('click',()=>{clearError();showStaffView(key);});
+   }
+   group.append(item);
+  }
+  nav.append(group);
+ };
+ addGroup('deskWork',Object.entries(groupLabels).filter(([key])=>hasGroup(key)));
+ if(staffRole!=='admin')return;
+ addGroup('deskManagement',[
+  ['people','staffPeople'],['delivery','deliveryTitle'],[null,'integrations','/roma-integrations/'],
+  [null,'operations','/operations.php'],[null,'catalogManager','/catalog-manager.php']
+ ]);
+ addGroup('deskTools',[
+  [null,'controlCenter','/control-center.php'],[null,'legacyDashboard','/portal.php#admin'],
+  [null,'bulkManager','/bulk-manager.php'],[null,'mediaLibrary','/media-library.php'],
+  [null,'studio','/studio.php'],[null,'translationCenter','/translation-center.php']
+ ]);
+}
+async function list(){
+ clearError();
+ const out=await api('staff_list');
+ records=out.applications;staffRole=out.role;staffAccess=out.access;
+ const initial=staffAccess.groups[0]||(staffRole==='admin'?'people':'');
+ if(!hasGroup(staffView)&&!(staffRole==='admin'&&Object.hasOwn(viewPanels,staffView)))staffView=initial;
+ $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
+ $('#deskRole').textContent=label({admin:'staffAdmin',reviewer:'reviewerRole',accountant:'accountantRole'}[staffRole]);
+ $('#notificationWarning').textContent=out.notifications_queued?label('queued')+' · '+countFormat.format(out.notifications_queued):'';
+ staffNavigation();
+ showStaffView(staffView);
 }
 function allowedButtons(status,role){
  const allowed={
@@ -514,9 +608,17 @@ function allowedButtons(status,role){
 }
 async function detail(id){
  clearError();
+ const request=++detailRequest;
  const response=await api('staff_detail',null,null,null,'&id='+encodeURIComponent(id));
+ if(request!==detailRequest)return;
  selected=response.application;
- $('#reviewDetail').hidden=false;$('#detailTitle').textContent=selected.data.legal.company+' · '+selected.id;
+ $('#staffQueue').hidden=true;
+ $('#reviewDetail').hidden=false;
+ $('#detailTitle').textContent=selected.data.legal.company;
+ $('#detailId').textContent=selected.id;
+ const statusBadge=$('#detailStatus');
+ statusBadge.textContent=label(selected.status);
+ statusBadge.dataset.status=selected.status;
  $('#detailOverview').replaceChildren(...miniSummary(selected).map(([a,b])=>row(a,b)));
  $('#detailData').replaceChildren(...flatten(selected.data).map(([a,b])=>row(a,b)));
  documents($('#detailDocuments'),selected.documents);timeline($('#detailTimeline'),selected.history);
@@ -550,38 +652,40 @@ async function detail(id){
  }
  if(days){days.parentElement.hidden=!modern;days.value=String(selected.data?.purchasing?.requested_credit_days||30);}
  modernPanels(selected,true,response.can_follow_up);
- $('#reviewDetail').scrollIntoView({block:'start',behavior:'smooth'});
+ $('#detailTitle').focus({preventScroll:true});
+ $('#reviewDetail').scrollIntoView({block:'start'});
 }
 $$('[data-decision]').forEach(button=>button.addEventListener('click',async()=>{
  clearError();if(!selected)return;
  const decision=button.dataset.decision,note=$('#decisionNote').value.trim();
  if(['request_changes','reject'].includes(decision)&&(!selected.section_review?note.length<8:decision==='reject'&&!note)){showError(label('reason_required'));return;}
- if(decision==='activate'&&(!$('input#accountCustomerCode').value.trim()||!$('#accountRepresentative').value.trim())){showError('أدخل كود العميل ومسؤول الحساب قبل التفعيل.');return;}
- if(!confirm('تأكيد الإجراء: '+button.textContent.trim()+'؟'))return;
+ if(decision==='activate'&&(!$('input#accountCustomerCode').value.trim()||!$('#accountRepresentative').value.trim())){showError(label('missingAccountFields'));return;}
+ if(!confirm(button.textContent.trim()+'\n'+label('staffConfirm')))return;
  const body={id:selected.id,decision,reason:note};
  if(decision==='approve'&&selected.account_type==='credit'){
    const limit=Number($('#approvedCreditLimit')?.value||0);
-   if(!Number.isFinite(limit)||limit<=0){showError('أدخل الحد الائتماني المعتمد أولًا.');return;}
+   if(!Number.isFinite(limit)||limit<=0){showError(label('missingLimit'));return;}
    body.approved_credit_limit=limit.toFixed(2);
    if(selected.section_review)body.approved_credit_days=$('#approvedCreditDays').value;
  }
  if(decision==='send_to_accounting'&&selected.account_type==='credit'){
    const amount=Number($('#verifiedPromissoryAmount')?.value||0);
-   if(!Number.isFinite(amount)||amount<=0||!$('#promissoryVerified')?.checked){showError('راجع قيمة السند الإلكتروني وأكّد المطابقة قبل الإرسال للحسابات.');return;}
+   if(!Number.isFinite(amount)||amount<=0||!$('#promissoryVerified')?.checked){showError(label('missingNote'));return;}
    body.promissory_amount=amount.toFixed(2);body.promissory_verified=true;
  }
  if(decision==='activate')body.accounting={customer_code:$('#accountCustomerCode').value.trim(),representative:$('#accountRepresentative').value.trim(),supplier:$('#accountSupplier').value.trim(),notes:$('#accountNotes').value.trim()};
  button.disabled=true;
- try{await api('decision',body);await list();await detail(selected.id);}catch(e){showError('تعذر حفظ القرار: '+e.message);}finally{button.disabled=false;}
+ try{await api('decision',body);await list();await detail(body.id);}catch(e){staffError(e);}finally{button.disabled=false;}
 }));
 $('#staffEmail')?.addEventListener('input',()=>{
  profileEmail='';
  $('#staffProfileName').textContent='';
  $('#staffProfileAccess fieldset').parentElement.hidden=true;
+ $('#grantStaff').hidden=true;
 });
 $('#loadStaffProfile')?.addEventListener('click',async()=>{
  clearError();const email=$('#staffEmail').value.trim().toLowerCase();
- if(!email){showError('أدخل البريد الإلكتروني لموظف روما.');return;}
+ if(!email){showError(label('missingStaffEmail'));return;}
  const button=$('#loadStaffProfile');button.disabled=true;
  try{
   const profile=await api('staff_profile',null,null,null,'&email='+encodeURIComponent(email));
@@ -592,7 +696,8 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
   $$('[data-staff-right]').forEach(input=>input.checked=profile.access.rights.includes(input.value));
   $$('[data-staff-group]').forEach(input=>input.checked=profile.access.groups.includes(input.value));
   $('#staffProfileAccess fieldset').parentElement.hidden=false;
- }catch(e){showError(e.message);}
+  $('#grantStaff').hidden=false;
+ }catch(e){staffError(e);}
  finally{button.disabled=false;}
 });
 $('#grantStaff')?.addEventListener('click',async()=>{
@@ -601,18 +706,26 @@ $('#grantStaff')?.addEventListener('click',async()=>{
  const access={rights:$$('[data-staff-right]:checked').map(x=>x.value),groups:$$('[data-staff-group]:checked').map(x=>x.value)};
  const button=$('#grantStaff');button.disabled=true;
  try{await api('staff_assign',{email,role,access});$('#staffProfileName').textContent=label('savedPermissions');}
- catch(e){showError('تعذر حفظ الصلاحية: '+e.message);}
+ catch(e){staffError(e);}
  finally{button.disabled=false;}
 });
-$('#reviewRefresh')?.addEventListener('click',()=>list().catch(e=>showError(e.message)));
+$('#reviewRefresh')?.addEventListener('click',()=>list().catch(staffError));
 $('#reviewSearch')?.addEventListener('input',renderRows);
 $('#reviewFilter')?.addEventListener('change',renderRows);
-$('#detailClose')?.addEventListener('click',()=>{$('#reviewDetail').hidden=true;});
+$('#detailClose')?.addEventListener('click',()=>{
+ const previous=openedFrom;
+ openedFrom=null;
+ showStaffView(staffView);
+ if(previous?.isConnected)previous.focus();
+ else $('#reviewSearch').focus();
+});
 if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError('متابعة الطلبات غير مفعّلة في نسخة المعاينة إلى حين نشر خدمة الحسابات الآمنة.');});
 if(page==='review'){
  $$('[data-staff-label]').forEach(el=>el.textContent=label(el.dataset.staffLabel));
  $$('#reviewFilter option[value]:not([value=""])').forEach(option=>option.textContent=label(option.value));
  $$('[data-decision]').forEach(button=>button.textContent=label(button.dataset.decision));
+ $('#reviewSignIn').href='/portal.php?lang='+(locale==='ur'?'en':locale)+'#login';
+ $('.desk-top a[href="status.html"]').href='status.html?lang='+locale;
  document.title=label('staffTitle');
 }
 if(page==='review')session().then(async s=>{
@@ -620,5 +733,5 @@ if(page==='review')session().then(async s=>{
  await list();
  const id=new URLSearchParams(location.search).get('id');
  if(id&&staffAccess.groups.length)await detail(id);
-}).catch(e=>{$('#reviewLoading').hidden=true;showError(e.message);});
+}).catch(e=>{$('#reviewLoading').hidden=true;staffError(e);});
 })();
