@@ -15,6 +15,7 @@ const hasRight=key=>staffAccess.rights.includes(key);
 const statusError=$('#statusError')||$('#reviewError');
 const locale=['ar','en','ur'].includes(document.documentElement.lang)?document.documentElement.lang:'ar';
 const labels={
+ whatsappLogin:['تسجيل الدخول برمز واتساب','Sign in with a WhatsApp code','واٹس ایپ کوڈ سے سائن ان'],
  staffTitle:['لوحة مراجعة حسابات روما B2B','Roma B2B account review','روما بی ٹو بی اکاؤنٹس کا جائزہ'],
  staffPrivacy:['بيانات الطلبات متاحة للموظفين المصرح لهم. قرارات المراجعة محفوظة في السجل.','Application details are available to authorized staff. Review decisions are logged.','درخواست کی تفصیلات مجاز عملے کے لیے دستیاب ہیں۔ جائزے کے فیصلے ریکارڈ ہوتے ہیں۔'],
  staffDenied:['يلزم حساب موظف مصرح له.','An authorized staff account is required.','مجاز عملے کا اکاؤنٹ درکار ہے۔'],
@@ -310,7 +311,16 @@ async function showStatus(){
  $('#statusLoading').hidden=false;$('#statusLogin').hidden=true;$('#statusEmpty').hidden=true;$('#statusApp').hidden=true;
  const who=await session();
  $('#statusLoading').hidden=true;
- if(!who.authenticated){$('#statusLogin').hidden=false;return;}
+ if(!who.authenticated){
+  $('#statusLogin').hidden=false;
+  if(who.whatsapp_login&&!$('#whatsappSignIn')){
+   const link=document.createElement('a');
+   link.id='whatsappSignIn';link.className='flow-secondary';
+   link.href='login.html?lang='+locale;link.textContent=label('whatsappLogin');
+   $('#statusLogin').append(link);
+  }
+  return;
+ }
  const response=await api('my');const app=response.application;
  if(!app){$('#statusEmpty').hidden=false;return;}
  $('#statusApp').hidden=false;

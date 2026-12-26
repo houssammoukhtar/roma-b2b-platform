@@ -16,6 +16,8 @@ $romaRoot=is_file(__DIR__.'/app/core.php')?__DIR__:dirname(__DIR__);
 require $romaRoot.'/app/core.php';
 require __DIR__.'/staff-permissions.php';
 require __DIR__.'/integration-runtime.php';
+require __DIR__.'/bird-routing.php';
+require __DIR__.'/bird-login.php';
 
 $secure=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||($_SERVER['SERVER_PORT']??'')==443;
 $dev=getenv('ROMA_DEV')==='1'&&in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);
@@ -217,12 +219,16 @@ function b2bRateLimit(array &$db,string $action,int $limit=15):void {
     requireThat($row['count']<$limit,'rate_limited',429);
     $row['count']++;$db['attempts'][$key]=$row;
 }
-function b2bQueueNotification(array &$db,string $appId,string $event,string $text):void {
+function b2bQueueNotification(array &$db,string $appId,string $event,string $text,?array $staff=null):void {
     $app=$db['b2b_applications'][$appId];
+    if($appId==='B2BA-9FC5D868E036'||!empty($app['qa_tag']))return;
+    $contact=$staff??$app['data']['owner'];
     $db['b2b_notifications'][]=[
       'id'=>uid('MSG'),'application'=>$appId,'event'=>$event,
-      'recipient'=>$app['data']['owner']['email'],'subject'=>'Roma B2B: '.$event,
-      'phone'=>$app['data']['owner']['phone'],'channels'=>['whatsapp'],
+      'recipient'=>$contact['email']??'','subject'=>'Roma B2B: '.$event,
+      'phone'=>$contact['phone']??'','channels'=>$event==='offer_accepted'?['email','whatsapp']:['whatsapp'],
+      'locale'=>$staff===null?($app['locale']??'ar'):($staff['locale']??'ar'),
+      'terms'=>$event==='waiting_customer'?array_intersect_key($app['offer']??[],array_flip(['credit_limit','credit_days'])):[],
       'message'=>$text,'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
     ];
 }
@@ -241,6 +247,7 @@ function b2bHandleStart(array &$db,array $in):array {
     b2bRateLimit($db,'start',8);
     requireThat(($in['consent']??false)===true,'consent_required');
     $raw=b2bObj($in['application']??[]);
+    $locale=in_array($in['locale']??null,['ar','en','ur'],true)?$in['locale']:'ar';
     $u=user($db);$newAccount=false;
     $existingId=$u?($db['b2b_application_by_user'][$u['id']]??null):null;
     $existing=$existingId?b2bRecord($db,$existingId):null;
@@ -294,6 +301,7 @@ function b2bHandleStart(array &$db,array $in):array {
     $appId=uid('B2BA');
     $db['b2b_applications'][$appId]=[
       'id'=>$appId,'user_id'=>$u['id'],'account_type'=>$data['account_type'],
+      'locale'=>$locale,
       'data'=>$data,'documents'=>[],'status'=>'draft_documents',
       'review_note'=>'','history'=>[], 'accounting'=>[],
       'section_review'=>b2bNewSections($data['account_type']),
@@ -590,13 +598,8 @@ function b2bAcceptOffer(array &$db,array $in):array {
     $db['users'][$user['id']]['decision_at']=now();
     b2bAudit($db,$id,$user['id'],'offer_accepted',$application['consent']);
     b2bQueueNotification($db,$id,'active','تم قبول الشروط وتفعيل حساب الأعمال.');
-    $reviewer=$db['users'][$offer['reviewer_id']]??[];
-    $db['b2b_notifications'][]=[
-       'id'=>uid('MSG'),'application'=>$id,'event'=>'offer_accepted',
-       'recipient'=>$reviewer['email']??'','phone'=>$reviewer['phone']??'','channels'=>['email','whatsapp'],
-       'subject'=>'Roma B2B: offer accepted','message'=>$record['data']['legal']['company'].' وافق على شروط الطلب '.$id.'.',
-       'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
-    ];
+    $reviewer=$db['users'][$offer['reviewer_id']]??null;
+    if($reviewer)b2bQueueNotification($db,$id,'offer_accepted','وافق العميل على شروط الطلب.',$reviewer);
     return ['ok'=>true,'application'=>b2bSummary($application)];
 }
 function b2bFollowUp(array &$db,array $in,string $action):array {
@@ -624,7 +627,9 @@ function b2bFollowUp(array &$db,array $in,string $action):array {
           }
        }
        requireThat($assignee!==null,'staff_user_not_found',404);
+       $changed=($record['assignment']['user_id']??null)!==$assignee['id'];
        $record['assignment']=['user_id'=>$assignee['id'],'name'=>$assignee['name'],'email'=>$email,'at'=>$at];
+       if($changed)b2bQueueNotification($db,$id,'assigned_to_staff','تم توجيه ملف الطلب إليك.',$assignee);
     }elseif($action==='set_customer_code'){
        $code=b2bValue($in['code']??'',100,true);
        foreach($db['b2b_applications'] as $existing){
@@ -713,7 +718,8 @@ try{
             $u=user($db);
             return ['ok'=>true,'csrf'=>$_SESSION['csrf'],'authenticated'=>$u!==null,
              'user'=>$u?['name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role'],'status'=>$u['status']]:null,
-             'staff_role'=>$u?b2bRole($db):null,'version'=>'b2b-flow-1.1-cash-credit-pdf'];
+             'staff_role'=>$u?b2bRole($db):null,'whatsapp_login'=>romaBirdLoginEnabled(romaIntegrationSettings()),
+             'version'=>'b2b-flow-1.2'];
         },false);
      }elseif($action==='my'){
         $result=transaction(function($db){$app=b2bGetMine($db);return ['ok'=>true,'application'=>$app?b2bVisibleApplication($app,false,false):null];},false);
@@ -784,6 +790,8 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
+        elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
+        elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));

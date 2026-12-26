@@ -389,7 +389,7 @@ form.addEventListener('submit',async event=>{
     if(file.size>5242880)throw new Error('file_too_large');
     if(!validFileExtension(file,slot)||!validFileType(file,slot)||!await validFileSignature(file,slot))throw new Error('invalid_file');
   }
-  const payload={application:applicationData(),password:value('password'),consent:true};
+  const payload={application:applicationData(),password:value('password'),consent:true,locale:localLang()};
   const started=await api('start',payload);
   existingApp={...(existingApp||{}),id:started.application.id,status:'draft_documents'};
   bar.style.width='15%';
