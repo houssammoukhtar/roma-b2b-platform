@@ -6,7 +6,7 @@
   const copy = {
     title:['دخول حساب الأعمال','Business account sign-in','کاروباری اکاؤنٹ میں سائن ان'],
     identifier:['البريد الإلكتروني أو رقم الجوال المسجّل','Registered email or mobile number','رجسٹرڈ ای میل یا موبائل نمبر'],
-    password:['كلمة المرور','Password','پاس ورڈ'],
+    password:['كلمة المرور (عند تفعيل دخول واتساب لأول مرة)','Password (first-time WhatsApp setup)','پاس ورڈ (واٹس ایپ کی پہلی مرتبہ ترتیب کے لیے)'],
     start:['إرسال رمز واتساب','Send WhatsApp code','واٹس ایپ کوڈ بھیجیں'],
     code:['رمز واتساب المكوّن من 6 أرقام','Six-digit WhatsApp code','چھ ہندسوں کا واٹس ایپ کوڈ'],
     verify:['تأكيد الرمز','Verify code','کوڈ کی تصدیق کریں'],
@@ -14,7 +14,7 @@
     regular:['الدخول بالطريقة الحالية','Use standard sign-in','معمول کے طریقے سے سائن ان کریں'],
     waiting:['جارٍ التحقق…','Checking…','جانچ ہو رہی ہے…'],
     otp_paused:['دخول واتساب متوقف حاليًا.','WhatsApp sign-in is currently paused.','واٹس ایپ سائن ان فی الحال موقوف ہے۔'],
-    sent:['تم طلب إرسال الرمز إلى الجوال المسجّل. الرمز صالح لمدة 5 دقائق.','The code was requested for your registered mobile number. It expires in five minutes.','رجسٹرڈ موبائل کے لیے کوڈ کی درخواست ہو گئی۔ کوڈ پانچ منٹ میں ختم ہو جائے گا۔'],
+    sent:['إذا كان دخول واتساب مفعّلًا لهذا الحساب، سيصلك رمز صالح لمدة 5 دقائق. لو دي أول مرة، ارجع وأدخل كلمة المرور.','If WhatsApp sign-in is set up for this account, you will receive a code valid for five minutes. For first-time setup, go back and enter your password.','اگر اس اکاؤنٹ کے لیے واٹس ایپ سائن ان فعال ہے تو پانچ منٹ کے لیے درست کوڈ موصول ہوگا۔ پہلی مرتبہ واپس جا کر پاس ورڈ درج کریں۔'],
     bad_credentials:['تحقق من بيانات تسجيل الدخول. لو الرقم مرتبط بأكثر من حساب، استخدم بريد الحساب.','Check your sign-in details. If the number is shared, enter the account email.','سائن ان کی تفصیلات چیک کریں۔ مشترکہ نمبر کی صورت میں اکاؤنٹ کی ای میل درج کریں۔'],
     otp_invalid:['الرمز غير صحيح.','The code is incorrect.','کوڈ درست نہیں ہے۔'],
     otp_expired:['انتهت صلاحية الرمز أو محاولاته. اطلب رمزًا جديدًا.','The code expired or its attempt limit was reached. Request a new code.','کوڈ یا کوششوں کی حد ختم ہو گئی۔ نیا کوڈ طلب کریں۔'],

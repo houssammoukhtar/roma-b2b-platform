@@ -9,12 +9,19 @@ function romaBirdLoginEnabled(array $settings): bool
         && romaBirdTemplate($route, 'otp', 'ar', ['otp'=>'']) !== null;
 }
 
+function romaBirdVerifiedPhone(array $account, string $phone): bool
+{
+    $verification = $account['b2b_whatsapp_verified'] ?? [];
+    return ($verification['phone']??null)===$phone
+        && ($verification['version']??null)===($account['auth_version']??1);
+}
+
 function romaBirdLoginStart(array $input): array
 {
     $settings = romaIntegrationSettings();
     requireThat(romaBirdLoginEnabled($settings), 'otp_paused', 503);
     $identifier = strtolower(b2bValue($input['identifier'] ?? '',200,true));
-    $password = b2bValue($input['password'] ?? '',72,true);
+    $password = b2bValue($input['password'] ?? '',72);
     $locale = b2bValue($input['locale'] ?? 'ar',2);
     $route = $settings['workflow']['whatsapp'];
     $connection = romaBirdConnection($settings);
@@ -41,10 +48,14 @@ function romaBirdLoginStart(array $input): array
     });
     requireThat($matches!==null,'rate_limited',429);
     $account = count($matches) === 1 ? $matches[0] : null;
-    $dummy = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
-    $validPassword = password_verify($password,$account['password'] ?? $dummy);
-    requireThat($validPassword&&$account!==null&&!in_array($account['status'],['suspended','rejected'],true),'bad_credentials',401);
     $phone = romaBirdPhone((string)($account['phone'] ?? ''));
+    $eligible = $account!==null && !in_array($account['status'],['suspended','rejected'],true);
+    $dummy = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+    $validPassword = $password!=='' && password_verify($password,$account['password'] ?? $dummy);
+    if ($password!=='') requireThat($validPassword&&$eligible,'bad_credentials',401);
+    if ($password==='' && (!$eligible||$phone===null||!romaBirdVerifiedPhone($account,$phone))) {
+        return ['ok'=>true,'expires_in'=>300];
+    }
     requireThat($phone!==null,'otp_phone_missing',422);
     $code = (string)random_int(100000,999999);
     $template = romaBirdTemplate($route,'otp',$locale,['otp'=>$code])
@@ -56,7 +67,7 @@ function romaBirdLoginStart(array $input): array
     $secret = random_bytes(32);
     $_SESSION['b2b_otp'] = ['uid'=>$account['id'],'version'=>$account['auth_version']??1,
         'phone'=>$phone,'secret'=>bin2hex($secret),'code'=>hash_hmac('sha256',$code,$secret),
-        'expires'=>time()+300,'remaining'=>5];
+        'expires'=>time()+300,'remaining'=>5,'enroll'=>$validPassword];
     return ['ok'=>true,'expires_in'=>300];
 }
 
@@ -81,6 +92,10 @@ function romaBirdLoginVerify(array $input): array
             && !in_array($account['status'],['suspended','rejected'],true)
             && ($account['auth_version']??1)===$challenge['version']
             && romaBirdPhone((string)($account['phone']??''))===$challenge['phone'],'bad_credentials',401);
+        if (!empty($challenge['enroll'])) {
+            $db['users'][$account['id']]['b2b_whatsapp_verified']=['phone'=>$challenge['phone'],
+                'version'=>$challenge['version'],'verified_at'=>gmdate(DATE_ATOM)];
+        }else requireThat(romaBirdVerifiedPhone($account,$challenge['phone']),'bad_credentials',401);
         audit($db,$account['id'],'whatsapp_login');
         return $account;
     });
