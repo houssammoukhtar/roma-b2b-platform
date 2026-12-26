@@ -6,8 +6,22 @@ const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root
 const apiURL='b2b-api.php?action=';
 const fmtDate=x=>{try{return new Date(x).toLocaleString(document.documentElement.lang||'ar',{dateStyle:'medium',timeStyle:'short'})}catch{return x||'—'}};
 const stateName={draft_documents:'مسودة / استكمال المستندات',submitted:'بانتظار المراجعة',under_review:'قيد مراجعة الإدارة',changes_requested:'مطلوب تعديل البيانات',approved_pending_signature:'انتظار السند الإلكتروني المعتمد',signed_submitted:'استلام السند الإلكتروني للمراجعة',accounting_pending:'مراجعة الحسابات',active:'حساب مفعل',rejected:'الطلب مرفوض'};
-const fieldNames={company:'اسم المنشأة',registration:'السجل التجاري',sector:'النشاط',activity_other:'نشاط آخر',issue_date:'تاريخ الإصدار',issue_region:'منطقة الإصدار',civil_number:'رقم السجل المدني',expiry_date:'انتهاء السجل',vat:'الرقم الضريبي',name:'الاسم',phone:'الجوال',email:'البريد الإلكتروني',identity_number:'رقم الهوية',city:'المدينة',address:'العنوان',street:'الشارع',postal_code:'الرمز البريدي',building_number:'رقم المبنى',unified_national_number:'الرقم الوطني الموحد',latitude:'خط العرض',longitude:'خط الطول',categories:'المنتجات المطلوبة',estimated_value:'قيمة المشتريات',requested_credit_limit:'الحد الائتماني المطلوب',notes:'ملاحظات',account_holder:'صاحب الحساب',purchasers:'مفوّضو الشراء',receivers:'مفوّضو الاستلام',accountants:'مسؤولو الحسابات',branches:'الفروع'};
-Object.assign(fieldNames,{company_phone:'جوال المنشأة',company_email:'بريد المنشأة',applicant:'مقدّم الطلب',requested_credit_days:'مدة السداد المطلوبة (يوم)',intake_version:'إصدار نموذج الطلب'});
+const fieldNames={
+ company:['اسم المنشأة','Company name','کمپنی کا نام'], registration:['السجل التجاري','Commercial registration','تجارتی رجسٹریشن'],
+ sector:['النشاط','Business activity','کاروباری سرگرمی'], activity_other:['نشاط آخر','Other business activity','دیگر کاروباری سرگرمی'],
+ issue_date:['تاريخ الإصدار','Issue date','اجرا کی تاریخ'], issue_region:['منطقة الإصدار','Issue region','اجرا کا علاقہ'],
+ civil_number:['رقم السجل المدني','Civil registration number','سول رجسٹریشن نمبر'], expiry_date:['انتهاء السجل','Registration expiry','رجسٹریشن کی میعاد'],
+ vat:['الرقم الضريبي','VAT number','وی اے ٹی نمبر'], name:['الاسم','Name','نام'], phone:['الجوال','Mobile','موبائل'],
+ identity_number:['رقم الهوية','Identity number','شناختی نمبر'], address:['العنوان','Address','پتہ'], street:['الشارع','Street','گلی'],
+ postal_code:['الرمز البريدي','Postal code','پوسٹل کوڈ'], building_number:['رقم المبنى','Building number','عمارت نمبر'],
+ unified_national_number:['الرقم الوطني الموحد','Unified national number','متحدہ قومی نمبر'],
+ latitude:['خط العرض','Latitude','عرض بلد'], longitude:['خط الطول','Longitude','طول بلد'],
+ categories:['المنتجات المطلوبة','Requested products','مطلوبہ مصنوعات'], account_holder:['صاحب الحساب','Account holder','اکاؤنٹ ہولڈر'],
+ purchasers:['مفوّضو الشراء','Authorized purchasers','مجاز خریدار'], receivers:['مفوّضو الاستلام','Authorized receivers','مجاز وصول کنندگان'],
+ accountants:['مسؤولو الحسابات','Account contacts','اکاؤنٹ رابطے'], branches:['الفروع','Branches','شاخیں'],
+ company_phone:['جوال المنشأة','Company mobile','کمپنی کا موبائل'], company_email:['بريد المنشأة','Company email','کمپنی کی ای میل'],
+ applicant:['مقدّم الطلب','Applicant','درخواست گزار'], intake_version:['إصدار نموذج الطلب','Application form version','درخواست فارم کا ورژن']
+};
 let csrf='',viewer=null,selected=null,records=[],staffRole=null;
 let staffAccess={groups:[],rights:[]},profileEmail='',staffGroup='',staffView='',openedFrom=null,detailRequest=0;
 const hasGroup=key=>staffAccess.groups.includes(key);
@@ -65,6 +79,20 @@ const labels={
  studio:['الاستوديو','Studio','اسٹوڈیو'],
  translationCenter:['مركز الترجمة','Translation center','ترجمہ مرکز'],
  language:['لغة اللوحة','Dashboard language','ڈیش بورڈ کی زبان'],
+ downloadDocument:['تحميل المستند','Download document','دستاویز ڈاؤن لوڈ کریں'],
+ documentsEmpty:['لم تُرفع مستندات لهذا الطلب بعد.','No documents have been uploaded.','ابھی کوئی دستاویز اپ لوڈ نہیں ہوئی۔'],
+ historyEmpty:['لا توجد إجراءات حتى الآن.','No activity yet.','ابھی کوئی کارروائی نہیں ہوئی۔'],
+ draft_created:['إنشاء مسودة','Draft created','مسودہ بنایا گیا'],
+ application_edited:['تعديل الطلب','Application edited','درخواست میں ترمیم کی گئی'],
+ application_submitted:['إرسال الطلب','Application submitted','درخواست جمع کرائی گئی'],
+ document_uploaded:['رفع مستند','Document uploaded','دستاویز اپ لوڈ ہوئی'],
+ section_reviewed:['مراجعة قسم','Section reviewed','حصے کا جائزہ لیا گیا'],
+ offer_accepted:['وافق العميل على الشروط','Customer accepted the terms','صارف نے شرائط قبول کیں'],
+ signed_documents_submitted:['إرسال المستندات الموقّعة','Signed documents submitted','دستخط شدہ دستاویزات جمع ہوئیں'],
+ assign_application:['إحالة الطلب','Application assigned','درخواست تفویض ہوئی'],
+ set_customer_code:['حفظ كود العميل','Customer code saved','صارف کوڈ محفوظ ہوا'],
+ customer_message:['رسالة للعميل','Customer message','صارف کو پیغام'],
+ internal_note:['ملاحظة داخلية','Internal note','اندرونی نوٹ'],
  staffPrivacy:['بيانات الطلبات متاحة للموظفين المصرح لهم. قرارات المراجعة محفوظة في السجل.','Application details are available to authorized staff. Review decisions are logged.','درخواست کی تفصیلات مجاز عملے کے لیے دستیاب ہیں۔ جائزے کے فیصلے ریکارڈ ہوتے ہیں۔'],
  staffDenied:['يلزم حساب موظف مصرح له.','An authorized staff account is required.','مجاز عملے کا اکاؤنٹ درکار ہے۔'],
  staffLoginCopy:['سجّل الدخول لمراجعة الطلب.','Sign in to review the application.','درخواست کا جائزہ لینے کے لیے سائن ان کریں۔'],
@@ -175,7 +203,8 @@ const labels={
  duplicate_customer_code:['كود العميل مرتبط بطلب آخر.','The customer code is linked to another application.','یہ صارف کوڈ دوسری درخواست سے منسلک ہے۔'],
  staff_user_not_found:['راجع بريد الموظف وصلاحية دخوله للمراجعة أو الحسابات.','Check the employee email and existing review or accounting role.','ملازم کا ای میل اور اس کا مجاز کردار چیک کریں۔'],
 };
-const label=(key)=>labels[key]?.[{ar:0,en:1,ur:2}[locale]]||key;
+const copyIndex={ar:0,en:1,ur:2}[locale];
+const label=(key)=>labels[key]?.[copyIndex]||key;
 const docText=key=>window.romaDocumentText?.(key,locale);
 for(const status of [...Object.keys(stateName),'waiting_customer'])stateName[status]=label(status);
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
@@ -207,7 +236,7 @@ function row(label,text){
 function docLink(doc){
  const a=document.createElement('a');
  a.href='b2b-api.php?action=download&doc='+encodeURIComponent(doc.id);
- a.textContent='تحميل المستند';a.target='_blank';a.rel='noopener noreferrer';return a;
+ a.textContent=label('downloadDocument');a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 const rejectedDocumentSections=app=>Object.entries(app.documents||{})
  .filter(([,doc])=>doc.review?.status==='rejected')
@@ -217,14 +246,22 @@ const rejectedDocumentSections=app=>Object.entries(app.documents||{})
   if(/^(account_holder|purchaser|receiver|accountant)_identity_/.test(slot))return 'people';
   return 'legal';
  });
-const docNames={commercial_register:'السجل التجاري',civil_register:'السجل المدني',vat_registration:'الشهادة الضريبية',municipal_license:'رخصة البلدية',national_address:'العنوان الوطني',store_sign:'صورة الواجهة',owner_identity:'هوية صاحب الحساب',owner_authorization:'تفويض المالك بالتعامل',electronic_promissory_note:'السند الإلكتروني',signed_agreement:'الاتفاق الموقّع'};
+const docNames={
+ commercial_register:fieldNames.registration,civil_register:['السجل المدني','Civil register','سول رجسٹر'],
+ vat_registration:['الشهادة الضريبية','VAT certificate','ٹیکس سرٹیفکیٹ'],municipal_license:['رخصة البلدية','Municipal license','بلدیاتی لائسنس'],
+ national_address:['العنوان الوطني','National address','قومی پتہ'],store_sign:['صورة الواجهة','Storefront photo','دکان کی تصویر'],
+ owner_identity:['هوية صاحب الحساب','Account holder ID','اکاؤنٹ ہولڈر کی شناخت'],
+ owner_authorization:['تفويض المالك بالتعامل','Owner authorization','مالک کی اجازت'],
+ electronic_promissory_note:['السند الإلكتروني','Electronic promissory note','الیکٹرانک وعدہ نامہ'],
+ signed_agreement:['الاتفاق الموقّع','Signed agreement','دستخط شدہ معاہدہ']
+};
 function documents(container,docs){
  const items=Object.entries(docs||{});
  container.replaceChildren();
- if(!items.length){container.textContent='لم تُرفع مستندات لهذا الطلب بعد.';return;}
+ if(!items.length){container.textContent=label('documentsEmpty');return;}
  for(const [slot,doc] of items){
    const div=document.createElement('div');div.className='flow-doc';
-   const s=document.createElement('span');s.textContent=(docNames[slot]||slot.replace(/_/g,' '))+' · '+(doc.name||'ملف')+(doc.customer_code?' · كود العميل '+doc.customer_code:'');
+   const s=document.createElement('span');s.textContent=(docNames[slot]?.[copyIndex]||slot.replace(/_/g,' '))+(doc.name?' · '+doc.name:'')+(doc.customer_code?' · '+label('code')+' '+doc.customer_code:'');
    if(doc.review?.status){
     const review=document.createElement('small');
     review.textContent=docText(doc.review.status);
@@ -236,10 +273,10 @@ function documents(container,docs){
 }
 function timeline(container,events){
  container.replaceChildren();
- if(!(events||[]).length){container.textContent='لا توجد إجراءات حتى الآن.';return;}
+ if(!(events||[]).length){container.textContent=label('historyEmpty');return;}
  for(const event of [...events].reverse()){
   const div=document.createElement('div');div.className='flow-event';
-  const title=document.createElement('strong');title.textContent=event.action.replace(/_/g,' ');
+  const title=document.createElement('strong');title.textContent=labels[event.action]?label(event.action):event.action.replace(/_/g,' ');
   const meta=document.createElement('small');meta.textContent=fmtDate(event.at);
   div.append(title,meta);
   const note=event.detail?.reason;
@@ -250,7 +287,8 @@ function timeline(container,events){
 function flatten(data,prefix='',out=[]){
  if(!data||typeof data!=='object')return out;
  for(const [key,v] of Object.entries(data)){
-  const title=(prefix?prefix+' / ':'')+(fieldNames[key]||key);
+  const common={estimated_value:'productValue',requested_credit_limit:'requestedLimit',requested_credit_days:'requestedDays'};
+  const title=(prefix?prefix+' / ':'')+(fieldNames[key]?.[copyIndex]||label(common[key]||key));
   if(v===null||v==='')continue;
   if(Array.isArray(v)){
    if(!v.length)continue;
@@ -682,6 +720,7 @@ $('#staffEmail')?.addEventListener('input',()=>{
  $('#staffProfileName').textContent='';
  $('#staffProfileAccess fieldset').parentElement.hidden=true;
  $('#grantStaff').hidden=true;
+ $('#staffRole').disabled=true;
 });
 $('#loadStaffProfile')?.addEventListener('click',async()=>{
  clearError();const email=$('#staffEmail').value.trim().toLowerCase();
@@ -697,6 +736,7 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
   $$('[data-staff-group]').forEach(input=>input.checked=profile.access.groups.includes(input.value));
   $('#staffProfileAccess fieldset').parentElement.hidden=false;
   $('#grantStaff').hidden=false;
+  $('#staffRole').disabled=false;
  }catch(e){staffError(e);}
  finally{button.disabled=false;}
 });

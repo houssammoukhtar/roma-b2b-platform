@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
   <link rel="stylesheet" href="assets/roma-review.css?v=1">
   <script src="assets/document-screening.js?v=2" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261226-desk" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261226-desk-v2" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -37,11 +37,11 @@
       </header>
       <div id="reviewError" class="form-error" role="alert"></div>
       <p id="deskNoAccess" class="desk-surface desk-panel-body" data-staff-label="staffNoSections" hidden></p>
-<section id="staffGrantPanel" class="desk-surface" hidden><header class="desk-panel-head"><h2 data-staff-label="staffPeople">الموظفون والصلاحيات</h2><p data-staff-label="staffSetup"></p></header><div class="desk-panel-body"><div class="form-fields"><div class="field"><label for="staffEmail" data-staff-label="staffEmail">البريد الإلكتروني لموظف روما</label><input id="staffEmail" type="email" placeholder="employee@company.com"></div><div class="field"><label for="staffRole" data-staff-label="staffRole">الصلاحية</label><select id="staffRole"><option value="reviewer" data-staff-label="reviewerRole">مراجعة واعتماد الطلبات</option><option value="accountant" data-staff-label="accountantRole">استكمال بيانات الحسابات والتفعيل</option><option value="none" data-staff-label="removeRole">إلغاء التفويض</option></select></div></div><section class="flow-panel" id="staffProfileAccess" hidden>
+<section id="staffGrantPanel" class="desk-surface" hidden><header class="desk-panel-head"><h2 data-staff-label="staffPeople">الموظفون والصلاحيات</h2><p data-staff-label="staffSetup"></p></header><div class="desk-panel-body"><div class="form-fields"><div class="field"><label for="staffEmail" data-staff-label="staffEmail">البريد الإلكتروني لموظف روما</label><input id="staffEmail" type="email" placeholder="employee@company.com" dir="ltr"></div><div class="field"><label for="staffRole" data-staff-label="staffRole">الصلاحية</label><select id="staffRole" disabled><option value="reviewer" data-staff-label="reviewerRole">مراجعة واعتماد الطلبات</option><option value="accountant" data-staff-label="accountantRole">استكمال بيانات الحسابات والتفعيل</option><option value="none" data-staff-label="removeRole">إلغاء التفويض</option></select></div></div><section class="flow-panel" id="staffProfileAccess">
 
 
 <button type="button" class="flow-secondary" id="loadStaffProfile" data-staff-label="staffLoad">تحميل صلاحيات الموظف</button><p id="staffProfileName" role="status"></p>
-<div class="roma-permission-grid">
+<div class="roma-permission-grid" hidden>
 <fieldset><legend data-staff-label="staffActions">صلاحيات التنفيذ</legend>
 <label><input type="checkbox" value="queue" data-staff-right> <span data-staff-label="queueRight">عرض قائمة الطلبات</span></label>
 <label><input type="checkbox" value="review" data-staff-right> <span data-staff-label="reviewRight">مراجعة الطلبات القديمة</span></label>
