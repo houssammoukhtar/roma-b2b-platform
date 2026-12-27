@@ -3,6 +3,7 @@
 
   const navigation = document.querySelector('#cc-navigation');
   if (!navigation) return;
+  const sidebar = navigation.closest('#cc-sidebar');
 
   const locales = ['ar', 'en', 'ur'];
   const selected = new URLSearchParams(location.search).get('lang') || document.documentElement.lang;
@@ -100,10 +101,26 @@
     }
     ordered.append(...items.values());
     navigation.replaceChildren(ordered);
-    navigation.closest('#cc-sidebar').classList.add('roma-control-sidebar');
+    sidebar.classList.add('roma-control-sidebar');
     observer.observe(navigation, {childList: true});
   }
 
   observer.observe(navigation, {childList: true});
   updateNavigation();
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || !sidebar.classList.contains('open')) return;
+    const controls = [...sidebar.querySelectorAll('a[href], button:not(:disabled), summary')]
+      .filter((control) => control.getClientRects().length && getComputedStyle(control).visibility === 'visible');
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first) return;
+
+    event.stopImmediatePropagation();
+    const focused = document.activeElement;
+    if (!sidebar.contains(focused) || (event.shiftKey ? focused === first : focused === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }, true);
 })();

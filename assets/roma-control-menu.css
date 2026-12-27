@@ -87,3 +87,20 @@
   outline: 2px solid #cfedda;
   outline-offset: -2px;
 }
+
+@media (max-width: 1050px) {
+  .roma-control-sidebar {
+    width: min(300px, calc(100vw - 2.75rem));
+    padding: max(.5rem, env(safe-area-inset-top)) .8rem 0;
+    visibility: hidden;
+  }
+
+  .roma-control-sidebar.open { visibility: visible; }
+  .roma-control-sidebar .cc-brand { margin-block: .4rem .65rem; }
+  .roma-control-sidebar .cc-navigation { margin-inline: 0; padding-inline: .3rem; }
+  .roma-control-sidebar .cc-side-bottom { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
+
+  .roma-control-sidebar :is(summary, .cc-nav-item, .roma-control-link) {
+    min-height: 44px;
+  }
+}
