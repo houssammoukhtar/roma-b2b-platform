@@ -51,7 +51,7 @@ function applyTranslations(){
  $$("[data-portal-link]").forEach(a=>{
   const h=a.getAttribute("href")?.split("#")[1]||"login";
   if(h==="login"){
-   a.href="/business/login.html?lang="+lang+(page==="home"?"&next=portal":"");
+   a.href="/business/login.html?lang="+lang;
    return;
   }
   a.href="/portal.php?lang="+(lang==="ur"?"en":lang)+"#"+h;

@@ -202,7 +202,7 @@ function b2bStaff(array $db,array $allowed=['admin','reviewer','accountant']):ar
     return $u;
 }
 function b2bGetMine(array $db):?array {
-    $u=auth($db);$id=$db['b2b_application_by_user'][$u['id']]??null;
+    $u=auth($db,['customer']);$id=$db['b2b_application_by_user'][$u['id']]??null;
     return $id?($db['b2b_applications'][$id]??null):null;
 }
 function b2bRecord(array $db,string $id):array {
@@ -675,6 +675,16 @@ function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
     }
     if(!$staff){
        unset($record['assignment'],$record['offer']['reviewer_id']);
+       if(isset($record['accounting']))$record['accounting']=array_intersect_key($record['accounting'],['customer_code'=>1]);
+       unset($record['promissory_verified_by']);
+       $record['history']=array_values(array_map(
+          static fn($entry)=>['at'=>$entry['at'],'action'=>$entry['action'],
+             'detail'=>array_intersect_key($entry['detail']??[],['reason'=>1])],
+          array_filter($record['history'],static fn($entry)=>!in_array($entry['action'],
+             ['assign_application','set_customer_code','customer_message'],true))
+       ));
+       $record['demo']=($record['qa_tag']??null)==='customer_dashboard_preview';
+       unset($record['qa_tag']);
        foreach($record['documents']??[] as $slot=>$document){
           unset($record['documents'][$slot]['review']['provider'],$record['documents'][$slot]['review']['model']);
        }
@@ -784,7 +794,8 @@ function b2bAssignStaff(array &$db,array $in):array {
 }
 function b2bStaffList(array $db,bool $approvalsOnly=false):array {
     $actor=b2bStaff($db);
-    $visible=array_filter($db['b2b_applications']??[],fn($app)=>empty($app['approval_link_test'])&&b2bCanViewApplication($db,$app,$actor));
+    $visible=array_filter($db['b2b_applications']??[],fn($app)=>empty($app['approval_link_test'])
+        &&($app['qa_tag']??null)!=='customer_dashboard_preview'&&b2bCanViewApplication($db,$app,$actor));
     if($approvalsOnly)$visible=array_filter($visible,fn($app)=>in_array($app['status'],['submitted','under_review','signed_submitted','accounting_pending'],true));
     $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
@@ -949,6 +960,15 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
+        elseif($action==='customer_dashboard_demo'){
+           require __DIR__.'/customer-dashboard-demo.php';
+           $result=transaction(fn(&$db)=>b2bCreateDashboardDemo($db,$payload));
+        }
+        elseif($action==='logout'){
+           $_SESSION=[];
+           session_regenerate_id(true);
+           $result=['ok'=>true];
+        }
         elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
         elseif($action==='recovery_start'){romaBirdRecoveryStart($payload);return;}

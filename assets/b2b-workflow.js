@@ -5,7 +5,6 @@ if(!['status','review'].includes(page))return;
 const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
 const apiURL='b2b-api.php?action=';
 const fmtDate=x=>{try{return new Date(x).toLocaleString(document.documentElement.lang||'ar',{dateStyle:'medium',timeStyle:'short'})}catch{return x||'—'}};
-const stateName={draft_documents:'مسودة / استكمال المستندات',submitted:'بانتظار المراجعة',under_review:'قيد مراجعة الإدارة',changes_requested:'مطلوب تعديل البيانات',approved_pending_signature:'انتظار السند الإلكتروني المعتمد',signed_submitted:'استلام السند الإلكتروني للمراجعة',accounting_pending:'مراجعة الحسابات',active:'حساب مفعل',rejected:'الطلب مرفوض'};
 const fieldNames={
  company:['اسم المنشأة','Company name','کمپنی کا نام'], registration:['السجل التجاري','Commercial registration','تجارتی رجسٹریشن'],
  sector:['النشاط','Business activity','کاروباری سرگرمی'], activity_other:['نشاط آخر','Other business activity','دیگر کاروباری سرگرمی'],
@@ -459,38 +458,109 @@ function modernPanels(app,staff=false,canFollowUp=false){
 async function session(){
  const s=await api('session');csrf=s.csrf;viewer=s.user;staffRole=s.staff_role;if($('#workflowPreview'))$('#workflowPreview').hidden=true;return s;
 }
+const customerLabels={
+ title:['حسابي','My account','میرا اکاؤنٹ'],
+ support:['تواصل مع روما','Contact Roma','روما سے رابطہ کریں'],
+ signOut:['تسجيل الخروج','Sign out','سائن آؤٹ'],
+ loading:['جارٍ تحميل حسابك…','Loading your account…','آپ کا اکاؤنٹ لوڈ ہو رہا ہے…'],
+ loginTitle:['سجّل الدخول لعرض حسابك','Sign in to view your account','اپنا اکاؤنٹ دیکھنے کے لیے سائن ان کریں'],
+ signIn:['تسجيل الدخول','Sign in','سائن ان'],
+ empty:['لا يوجد طلب فتح حساب حتى الآن.','You have no business application yet.','ابھی کوئی درخواست موجود نہیں۔'],
+ apply:['فتح حساب أعمال','Apply for a business account','کاروباری اکاؤنٹ کی درخواست'],
+ reference:['رقم الطلب','Application number','درخواست نمبر'],
+ demo:['حساب تجريبي','Demo account','آزمائشی اکاؤنٹ'],
+ action:['الإجراء المطلوب','Action required','مطلوبہ کارروائی'],
+ edit:['تعديل البيانات وإعادة الإرسال','Edit and resubmit','ترمیم کریں اور دوبارہ بھیجیں'],
+ screening:['نراجع المستندات آليًا للتحقق من نوعها ووضوحها.','We screen uploads for document type and readability.','دستاویزات کی قسم اور پڑھنے کی اہلیت جانچی جاتی ہے۔'],
+ documentType:['نوع المستند','Document type','دستاویز کی قسم'],
+ chooseFile:['اختيار الملف','Choose a file','فائل منتخب کریں'],
+ upload:['رفع المستند','Upload document','دستاویز اپ لوڈ کریں'],
+ resubmit:['إعادة إرسال الطلب','Resubmit application','درخواست دوبارہ بھیجیں'],
+ signedFile:['السند الإلكتروني بقيمة الحد المعتمد (PDF)','Electronic note for the approved limit (PDF)','منظور شدہ حد کا الیکٹرانک وعدہ نامہ (PDF)'],
+ submitSigned:['رفع السند وإرساله','Upload and submit note','وعدہ نامہ اپ لوڈ کرکے بھیجیں'],
+ docs:['المستندات','Documents','دستاویزات'],
+ print:['طباعة ملخص الطلب','Print application summary','درخواست کا خلاصہ پرنٹ کریں'],
+ sections:['نتيجة مراجعة البيانات','Section review results','حصوں کے جائزے کے نتائج'],
+ messages:['رسائل روما','Messages from Roma','روما کے پیغامات'],
+ timeline:['سجل الطلب','Application history','درخواست کی تاریخ'],
+ home:['الرئيسية','Home','مرکزی صفحہ'],
+ approvedDays:['مدة السداد المعتمدة','Approved payment term','منظور شدہ ادائیگی کی مدت'],
+ days:['يومًا','days','دن'],
+ noMessages:['لا توجد رسائل حتى الآن.','No messages yet.','ابھی کوئی پیغام نہیں ہے۔'],
+ unavailable:['تعذّر تحميل حسابك. حاول مرة أخرى.','Your account could not be loaded. Please try again.','اکاؤنٹ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'],
+ imageHint:['صورة أو PDF، بحد أقصى 5 ميجابايت.','Image or PDF, up to 5 MB.','تصویر یا PDF، زیادہ سے زیادہ 5 MB۔'],
+ pdfHint:['PDF فقط، بحد أقصى 5 ميجابايت.','PDF only, up to 5 MB.','صرف PDF، زیادہ سے زیادہ 5 MB۔'],
+};
+const customerText=key=>customerLabels[key][copyIndex];
+if(page==='status'){
+ document.title=customerText('title')+' | Roma B2B';
+ $$('[data-customer-text]').forEach(node=>{node.textContent=customerText(node.dataset.customerText);});
+ const langSelect=$('#customerLanguage');
+ langSelect.value=locale;
+ langSelect.addEventListener('change',()=>location.assign('status.html?lang='+langSelect.value));
+ $('#customerLoginLink').href='login.html?lang='+locale;
+ $('#customerApplyLink').href='apply.html?lang='+locale;
+ $('#statusEdit').href='apply.html?lang='+locale;
+ $('#customerSignOut').addEventListener('click',async event=>{
+  event.preventDefault();
+  try{await api('logout',{});location.assign('login.html?lang='+locale);}
+  catch{showError(customerText('unavailable'));}
+ });
+}
 async function showStatus(){
  $('#statusLoading').hidden=false;$('#statusLogin').hidden=true;$('#statusEmpty').hidden=true;$('#statusApp').hidden=true;
  const who=await session();
  $('#statusLoading').hidden=true;
- if(!who.authenticated){
-  $('#statusLogin').hidden=false;
-  if((who.whatsapp_login||who.email_login)&&!$('#codeSignIn')){
-   const link=document.createElement('a');
-   link.id='codeSignIn';link.className='flow-secondary';
-   link.href='login.html?mode=code&lang='+locale;link.textContent=label('codeLogin');
-   $('#statusLogin').append(link);
-  }
-  return;
- }
- const response=await api('my');const app=response.application;
+ if(!who.authenticated){$('#statusLogin').hidden=false;return;}
+ if(who.user.role!=='customer'){location.replace('review.html?lang='+locale);return;}
+ $('#customerSignOut').hidden=false;
+ const {application:app}=await api('my');
  if(!app){$('#statusEmpty').hidden=false;return;}
  $('#statusApp').hidden=false;
  $('#statusCompany').textContent=app.data.legal.company;
- $('#statusPill').textContent=stateName[app.status]||app.status;
+ $('#statusPill').textContent=label(app.status);
  $('#statusCode').textContent=app.id;
+ $('#customerDemoBadge').hidden=!app.demo;
  const note=$('#statusNote');note.hidden=!app.review_note;note.textContent=app.review_note||'';
- const info=$('#statusMainFields');info.replaceChildren(...miniSummary(app).map(r=>row(r[0],r[1])));
+ const purchased=app.data.purchasing||{};
+ const money=value=>new Intl.NumberFormat(locale,{style:'currency',currency:'SAR',maximumFractionDigits:2}).format(value);
+ const info=[
+  [label('accountType'),label(app.account_type)],
+  [label('code'),app.accounting?.customer_code],
+  [label('approvedLimit'),app.approved_credit_limit?money(app.approved_credit_limit):null],
+  [customerText('approvedDays'),app.approved_credit_days?app.approved_credit_days+' '+customerText('days'):null],
+  [label('productValue'),purchased.estimated_value?money(purchased.estimated_value):null],
+  [label('city'),app.data.location?.city],
+ ];
+ if(!app.approved_credit_limit&&purchased.requested_credit_limit)info.push([label('requestedLimit'),money(purchased.requested_credit_limit)]);
+ if(!app.approved_credit_days&&purchased.requested_credit_days)info.push([label('requestedDays'),purchased.requested_credit_days+' '+customerText('days')]);
+ $('#statusMainFields').replaceChildren(...info.filter(([,value])=>value).map(([key,value])=>row(key,value)));
  documents($('#statusDocs'),app.documents);
+ const messages=$('#customerMessages');
+ messages.replaceChildren();
+ if(app.customer_messages?.length)messageLog(messages,app.customer_messages);
+ else messages.textContent=customerText('noMessages');
+ const sections=Object.entries(app.section_review||{});
+ $('#customerSections').hidden=!sections.length;
+ $('#customerSections').open=app.status==='changes_requested';
+ $('#customerSectionsList').replaceChildren(...sections.flatMap(([key,section])=>
+  [row(label(key),label(section.status)),...(section.note?[row(label('sectionNote'),section.note)]:[])]));
  timeline($('#statusTimeline'),app.history);
  const canEdit=['draft_documents','changes_requested'].includes(app.status);
  $('#statusEdit').hidden=!canEdit;
  $('#docUploadPanel').hidden=!canEdit;
  $('#signPanel').hidden=app.status!=='approved_pending_signature';
  $('#screeningNotice').hidden=!canEdit&&$('#signPanel').hidden;
- if($('#approvedCreditNote'))$('#approvedCreditNote').textContent=app.approved_credit_limit?'الحد المعتمد: '+app.approved_credit_limit+' ريال. يجب أن يساوي مبلغ السند هذا الحد.':'يرجى التواصل مع الإدارة لتحديد الحد المعتمد قبل إصدار السند.';
+ $('#approvedCreditNote').textContent=app.approved_credit_limit?label('approvedLimit')+' · '+money(app.approved_credit_limit):'';
  $('#statusResubmit').hidden=!canEdit;
- modernPanels(app);
+ const offer=$('#customerOffer');
+ offer.hidden=app.status!=='waiting_customer'||!app.offer;
+ offer.replaceChildren();
+ if(!offer.hidden){
+  offer.append(row(label('newLimit'),money(app.offer.credit_limit)),row(label('newDays'),app.offer.credit_days+' '+customerText('days')));
+  command(offer,label('accept'),async()=>{await api('accept_offer',{version:app.offer.version});await showStatus();});
+ }
+ $('#customerAction').hidden=!canEdit&&offer.hidden&&$('#signPanel').hidden;
 }
 function syncDocFormat(){
  const select=$('#statusDocSlot'),file=$('#statusDocFile'),hint=$('#statusDocHelp');
@@ -1025,21 +1095,30 @@ $('#detailClose')?.addEventListener('click',()=>{
  if(previous?.isConnected)previous.focus();
  else $('#reviewSearch').focus();
 });
-if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError('متابعة الطلبات غير مفعّلة في نسخة المعاينة إلى حين نشر خدمة الحسابات الآمنة.');});
+if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError(customerText('unavailable'));});
 if(page==='review'){
  $$('[data-staff-label]').forEach(el=>el.textContent=label(el.dataset.staffLabel));
  $$('#reviewFilter option[value]:not([value=""])').forEach(option=>option.textContent=label(option.value));
  $$('[data-decision]').forEach(button=>button.textContent=label(button.dataset.decision));
  const signInParams=new URLSearchParams({lang:locale,next:'review'});
  if(pageQuery.has('id'))signInParams.set('review',pageQuery.get('id'));
- $('#reviewSignIn').href='login.html?'+signInParams;
+ $('#reviewSignIn').href='staff-login.php?'+signInParams;
  $('#deskTitle').tabIndex=-1;
- $('.desk-top a[href="status.html"]').href='status.html?lang='+locale;
+ const staffSignOut=$('#staffSignOut');
+ staffSignOut.href='staff-login.php?lang='+locale;
+ staffSignOut.textContent=customerText('signOut');
+ staffSignOut.addEventListener('click',async event=>{
+  event.preventDefault();
+  try{await api('logout',{});location.assign(staffSignOut.href);}
+  catch(error){staffError(error);}
+ });
  document.title=label('staffTitle');
 }
 if(page==='review')session().then(async s=>{
+ if(s.authenticated&&s.user?.role==='customer'){location.replace('status.html?lang='+locale);return;}
  const id=pageQuery.get('id');
  const canEditProfile=s.authenticated&&['admin','rep','staff'].includes(s.user?.role);
+ $('#staffSignOut').hidden=!canEditProfile;
  if(canEditProfile){
   const link=$('#ownStaffProfileLink');
   link.href='review.html?view=profile&lang='+locale;

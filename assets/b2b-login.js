@@ -4,8 +4,15 @@
   const requested = query.get('lang');
   const lang = ['ar','en','ur'].includes(requested) ? requested : 'ar';
   const index = {ar:0,en:1,ur:2}[lang];
+  const employeeEntrance = location.pathname.endsWith('/staff-login.php');
+  if (!employeeEntrance && (query.has('review') || query.get('next') === 'review')) {
+    location.replace('staff-login.php'+location.search);
+    return;
+  }
+  document.body.dataset.loginAudience = employeeEntrance ? 'staff' : 'customer';
   const copy = {
-    title:['دخول حساب الأعمال','Business account sign-in','کاروباری اکاؤنٹ میں سائن ان'],
+    title:employeeEntrance?['دخول الموظفين','Employee sign-in','ملازمین کا سائن ان']:['دخول العملاء','Customer sign-in','صارفین کا سائن ان'],
+    apply:['فتح حساب أعمال','Apply for a business account','کاروباری اکاؤنٹ کے لیے درخواست دیں'],
     identifier:['البريد الإلكتروني أو رقم الجوال المسجّل','Registered email or mobile number','رجسٹرڈ ای میل یا موبائل نمبر'],
     channel:['طريقة استلام الرمز','Receive the code by','کوڈ وصول کرنے کا طریقہ'],
     whatsapp:['واتساب','WhatsApp','واٹس ایپ'],
@@ -16,7 +23,7 @@
     verify:['تأكيد الرمز','Verify code','کوڈ کی تصدیق کریں'],
     back:['رجوع','Back','واپس'],
     regular:['الدخول بكلمة المرور','Sign in with a password','پاس ورڈ سے سائن ان کریں'],
-    loginIdentifier:['البريد الإلكتروني أو اسم المستخدم','Email or username','ای میل یا صارف نام'],
+    loginIdentifier:employeeEntrance?['البريد الوظيفي أو اسم المستخدم','Work email or username','دفتری ای میل یا صارف نام']:['البريد الإلكتروني المسجّل','Registered email','رجسٹرڈ ای میل'],
     currentPassword:['كلمة المرور','Password','پاس ورڈ'],
     signIn:['تسجيل الدخول','Sign in','سائن ان کریں'],
     codeLogin:['الدخول برمز التحقق','Sign in with a code','کوڈ سے سائن ان کریں'],
@@ -50,6 +57,8 @@
   document.title = text('title') + ' | Roma B2B';
   document.querySelectorAll('[data-login-text]').forEach(node => { node.textContent = text(node.dataset.loginText); });
   const $ = id => document.getElementById(id);
+  $('customerApplyLink').href = 'apply.html?lang='+lang;
+  $('customerApplyLink').hidden = employeeEntrance;
   const start = $('loginStart'), verify = $('loginVerify'), status = $('loginStatus');
   const signIn = $('passwordSignIn'), recoveryStart = $('recoveryStart'), recoveryFinish = $('recoveryFinish');
   const mode = query.get('mode');
@@ -60,16 +69,13 @@
     const params = new URLSearchParams({lang});
     if (value) params.set('mode',value);
     if (hasReview) params.set('review',reviewId);
-    if (query.get('next') === 'review') params.set('next','review');
-    if (query.get('next') === 'portal') params.set('next','portal');
     $(id).href = '?' + params;
   }
   let csrf = '';
   const destination = session => {
     const staff = ['admin','rep','staff'].includes(session.user?.role);
     if (staff && hasReview) location.assign('review.html?lang='+lang+'&id='+encodeURIComponent(reviewId));
-    else if (staff || query.get('next') === 'review') location.assign('review.html?lang='+lang);
-    else if (query.get('next') === 'portal') location.assign('/portal.php?lang='+(lang==='ur'?'en':lang));
+    else if (staff) location.assign('review.html?lang='+lang);
     else location.assign('status.html?lang='+lang);
   };
   async function api(action, fields, endpoint='b2b-api.php') {
@@ -87,7 +93,8 @@
     button.disabled = true;
     status.textContent = text('waiting');
     try {
-      const result = await api(action,{...fields,action,channel:$('channel').value,locale:lang},endpoint);
+      const result = await api(action,{...fields,action,channel:$('channel').value,locale:lang,
+        audience:employeeEntrance?'staff':'customer'},endpoint);
       await onSuccess(result);
     }
     catch (error) {
@@ -126,7 +133,7 @@
     csrf = session.csrf;
     const channel = $('channel');
     for (const option of channel.options) option.disabled = !session[option.value+'_login'];
-    const firstAvailable = [...channel.options].find(option => !option.disabled);
+    const firstAvailable = !employeeEntrance && [...channel.options].find(option => !option.disabled);
     if (firstAvailable) channel.value = firstAvailable.value;
     const recovery = mode === 'recovery' || mode === 'setup';
     if (recovery) $('loginTitle').textContent = text(mode === 'setup' ? 'setup' : 'forgot');

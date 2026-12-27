@@ -1,0 +1,63 @@
+.roma-customer-page { min-height: 100vh; display: flex; flex-direction: column; }
+.customer-header { background: var(--roma-surface); border-block-end: 1px solid var(--roma-line); }
+.customer-header .container, .customer-footer .container {
+  min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.customer-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+.customer-header-actions a, .customer-footer a { color: var(--roma-action); font-weight: 700; }
+.customer-header-actions select {
+  min-height: 40px; padding: 5px 10px; border: 1px solid var(--roma-line); border-radius: 10px;
+  background: var(--roma-surface); color: var(--roma-ink); font: inherit;
+}
+.customer-main { max-width: 1160px; flex: 1; padding-block: clamp(24px, 5vw, 72px); }
+.customer-account {
+  padding: clamp(24px, 4vw, 44px); background: var(--roma-forest); color: var(--roma-surface);
+  border-radius: 24px; overflow-wrap: anywhere; box-shadow: var(--roma-shadow);
+}
+.customer-account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.customer-eyebrow { margin: 0 0 8px; color: var(--roma-leaf); font-weight: 800; }
+.customer-account h1 { margin: 0; font-size: clamp(28px, 4vw, 45px); line-height: 1.22; }
+.customer-account-reference { margin: 15px 0 0; color: #deeadf; display: flex; flex-wrap: wrap; gap: 8px; }
+.customer-account-state { display: grid; justify-items: start; gap: 8px; flex-shrink: 0; }
+.customer-account-state .flow-pill { background: var(--roma-leaf); color: var(--roma-ink); border: 0; }
+.customer-account-state small { color: #deeadf; }
+.customer-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-block-start: 28px; }
+.customer-metrics .flow-review-row {
+  min-width: 0; display: grid; gap: 5px; padding: 14px; border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 12px; background: rgb(255 255 255 / 6%); color: white;
+}
+.customer-metrics .flow-review-row b { color: #deeadf; font-size: 0.82rem; font-weight: 600; }
+.customer-metrics .flow-review-row span { font-size: 1.08rem; font-weight: 800; }
+.customer-content { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-block-start: 20px; }
+.customer-content .flow-panel, #customerAction, #statusNote {
+  margin: 0; padding: clamp(16px, 2.5vw, 26px); border: 1px solid var(--roma-line);
+  background: var(--roma-surface); border-radius: var(--roma-radius); overflow-wrap: anywhere;
+}
+.customer-content h2, #customerAction h2 { font-size: 1.3rem; margin: 0 0 16px; }
+.customer-updates { display: grid; gap: 20px; }
+.customer-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-block-end: 12px; }
+.customer-panel-head h2 { margin: 0; }
+.customer-documents details { margin-block-start: 20px; }
+.customer-documents summary { color: var(--roma-action); cursor: pointer; font-weight: 700; }
+.customer-documents details > div { margin-block-start: 10px; }
+#customerAction, #statusNote { margin-block-start: 20px; }
+.customer-empty { max-width: 580px; margin-inline: auto; }
+.customer-footer { border-block-start: 1px solid var(--roma-line); color: var(--roma-muted); }
+.customer-footer .container { min-height: 60px; }
+.roma-login-page .apply-background { min-height: 100dvh; display: grid; align-content: center; }
+.roma-login-page .flow-card { max-width: 580px; margin: 0 auto; }
+.roma-login-page .flow-card h1 { margin-block: 22px 12px; }
+.roma-login-page form > button { margin-block: 16px 8px; }
+.roma-login-page .flow-actions-inline { flex-wrap: wrap; gap: 14px 20px; }
+.roma-login-page .flow-actions-inline a, .roma-customer-login-foot a { color: var(--roma-action); font-weight: 700; }
+.roma-login-page[data-login-audience="staff"] .flow-card { border-block-start: 6px solid var(--roma-forest); }
+@media (max-width: 800px) {
+  .customer-content { grid-template-columns: 1fr; }
+  .customer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .customer-header .container { flex-wrap: wrap; padding-block: 10px; }
+  .customer-header-actions { gap: 8px 12px; font-size: .85rem; }
+  .customer-account-head { flex-direction: column; }
+  .customer-account-state { justify-items: start; }
+}

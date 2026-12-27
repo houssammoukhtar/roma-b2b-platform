@@ -12,16 +12,16 @@
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-recovery" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-customer" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
   <a class="desk-brand" href="/"><img src="/assets.7903/branding/roma-group-logo.png" width="118" alt="Roma Trading Group"><span dir="ltr">B2B</span></a>
   <div class="header-actions desk-top-actions">
     <a href="/" data-staff-label="staffHome">الرئيسية</a>
-    <a href="status.html" data-staff-label="staffTracking">متابعة طلب عميل</a>
     <a id="deskMode" hidden></a>
     <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" hidden>بيانات حسابي</a>
+    <a href="staff-login.php" id="staffSignOut" hidden>تسجيل الخروج</a>
   </div>
 </header>
 <main class="desk-main">
@@ -29,7 +29,7 @@
   <section id="reviewDenied" class="desk-access desk-surface" hidden>
     <h1 data-staff-label="staffTitle">لوحة إدارة روما B2B</h1>
     <p data-staff-label="staffDenied">يلزم حساب موظف مصرح له.</p>
-    <a href="login.html?lang=ar&amp;next=review" id="reviewSignIn" class="btn btn-main" data-staff-label="staffLogin">تسجيل الدخول</a>
+    <a href="staff-login.php?lang=ar" id="reviewSignIn" class="btn btn-main" data-staff-label="staffLogin">تسجيل الدخول</a>
   </section>
   <section class="desk-surface" id="ownStaffProfilePanel" hidden>
     <header class="desk-panel-head"><h1 data-staff-label="ownStaffProfile">بيانات حسابي</h1><p id="ownStaffDepartment"></p></header>

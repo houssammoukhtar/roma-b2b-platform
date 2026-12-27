@@ -58,19 +58,22 @@ function romaBirdRecoveryStart(array $input):void
     requireThat(romaBirdLoginEnabled($settings),'otp_paused',503);
     $identifier=strtolower(b2bValue($input['identifier']??'',200,true));
     $locale=b2bValue($input['locale']??'ar',2);
+    $audience=$input['audience']??null;
+    requireThat(in_array($audience,[null,'customer','staff'],true),'invalid_input',422);
     $number=romaBirdPhone($identifier);
     if($number===null&&preg_match('/^01[0125]\d{8}$/D',$identifier))$number='+20'.substr($identifier,1);
     requireThat($number!==null||filter_var($identifier,FILTER_VALIDATE_EMAIL)!==false,'invalid_identifier',422);
     requireThat(($_SESSION['b2b_otp_requested_at']??0)<=time()-60,'otp_wait',429);
     $_SESSION['b2b_otp_requested_at']=time();
     unset($_SESSION['b2b_recovery']);
-    [$account,$destination]=transaction(function(&$db)use($identifier,$number){
+    [$account,$destination]=transaction(function(&$db)use($identifier,$number,$audience){
         b2bRateLimit($db,'bird_recovery',12);
         $matches=array_filter($db['users']??[],static fn($user)=>$number!==null
             ? romaBirdPhone((string)($user['phone']??''))===$number
             : strtolower((string)($user['email']??''))===$identifier);
         if(count($matches)!==1)return [null,null];
         $account=reset($matches);
+        if($audience!==null&&($audience==='customer')!==($account['role']==='customer'))return [null,null];
         $phone=romaBirdRecoveryPhone($account);
         if($phone===null)return [null,null];
         // A number shared by multiple accounts cannot prove who owns an individual account.
