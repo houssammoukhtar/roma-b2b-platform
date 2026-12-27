@@ -735,10 +735,11 @@ function b2bSaveOwnStaffProfile(array &$db,array $input):array {
 
 function b2bSaveStaffPhone(array &$db,array $input):array {
     $actor=auth($db,['admin']);
-    $email=b2bContactEmail($input['email']??'',true);
+    $login=strtolower(b2bValue($input['email']??'',200,true));
     $phone=b2bStaffPhone($input['phone']??'');
     foreach($db['users'] as $id=>$user){
-        if(in_array($user['role'],['rep','admin'],true)&&strtolower($user['email']??'')===$email){
+        if(in_array($user['role'],['rep','admin','staff'],true)
+            &&in_array($login,[strtolower($user['email']??''),strtolower($user['username']??'')],true)){
             $db['users'][$id]['phone']=$phone;
             audit($db,$actor['id'],'b2b_staff_phone_updated',['user'=>$id]);
             return ['ok'=>true];
@@ -849,10 +850,13 @@ try{
      }elseif($action==='staff_profile'){
         $result=transaction(function($db){
            auth($db,['admin']);
-           $email=b2bContactEmail($_GET['email']??'',true);
+           $login=strtolower(b2bValue($_GET['email']??'',200,true));
            foreach($db['users']??[] as $person){
-              if(!in_array($person['role'],['rep','admin'],true)||strtolower($person['email'])!==$email)continue;
-              $role=$person['role']==='admin'?'admin':($db['b2b_staff_roles'][$person['id']]??'none');
+              if(!in_array($person['role'],['rep','admin','staff'],true)
+                 ||!in_array($login,[strtolower($person['email']??''),strtolower($person['username']??'')],true))continue;
+              $role=match($person['role']){
+                 'admin'=>'admin','staff'=>'profile',default=>$db['b2b_staff_roles'][$person['id']]??'none',
+              };
               return ['ok'=>true,'name'=>$person['name'],'phone'=>$person['phone']??'','role'=>$role,'access'=>b2bStaffAccess($db,$person)];
            }
            throw new AppError('staff_user_not_found',404);

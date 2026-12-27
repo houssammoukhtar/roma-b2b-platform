@@ -83,6 +83,7 @@ const labels={
  ownStaffSaved:['تم حفظ بيانات حسابك.','Your profile was saved.','آپ کی پروفائل محفوظ ہو گئی۔'],
  staffOptionalEmail:['البريد الوظيفي (اختياري مع اسم مستخدم)','Work email (optional with a username)','دفتری ای میل (صارف نام کے ساتھ اختیاری)'],
  staffUsername:['اسم المستخدم','Username','صارف نام'],
+ staffLookup:['البريد الوظيفي أو اسم المستخدم','Work email or username','دفتری ای میل یا صارف نام'],
  staffDepartment:['الإدارة','Department','شعبہ'],
  staffProfileOnly:['حساب موظف','Employee profile','ملازم پروفائل'],
  staff_login_required:['أدخل بريدًا وظيفيًا أو اسم مستخدم صالحًا.','Enter a work email or a valid username.','دفتری ای میل یا درست صارف نام درج کریں۔'],
@@ -931,10 +932,10 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
   $('#staffRole').value=profile.role==='none'?'reviewer':profile.role;
   $$('[data-staff-right]').forEach(input=>input.checked=profile.access.rights.includes(input.value));
   $$('[data-staff-group]').forEach(input=>input.checked=profile.access.groups.includes(input.value));
-  const isAdmin=profile.role==='admin';
-  $('#staffProfileAccess fieldset').parentElement.hidden=isAdmin;
-  $('#grantStaff').hidden=isAdmin;
-  $('#staffRole').disabled=isAdmin;
+  const canEditPermissions=!['admin','profile'].includes(profile.role);
+  $('#staffProfileAccess fieldset').parentElement.hidden=!canEditPermissions;
+  $('#grantStaff').hidden=!canEditPermissions;
+  $('#staffRole').disabled=!canEditPermissions;
  }catch(e){staffError(e);}
  finally{button.disabled=false;}
 });
