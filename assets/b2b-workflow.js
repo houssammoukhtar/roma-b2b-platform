@@ -65,6 +65,19 @@ const labels={
  approval_test_send_failed:['Bird لم يقبل رسالة الاختبار.','Bird did not accept the test message.','Bird نے آزمائشی پیغام قبول نہیں کیا۔'],
  approval_recipient_required:['احفظ المستلم أولًا.','Save the recipient first.','پہلے وصول کنندہ محفوظ کریں۔'],
  approval_recipient_changed:['تغيّر المستلم. أعد الاختبار بالرقم الجديد.','The recipient changed. Repeat the test using the new number.','وصول کنندہ بدل گیا۔ نئے نمبر پر دوبارہ آزمائیں۔'],
+ staffCreate:['إضافة موظف','Add employee','ملازم شامل کریں'],
+ staffName:['الاسم الكامل','Full name','پورا نام'],
+ staffCountry:['الدولة ورمز الاتصال','Country and calling code','ملک اور ڈائلنگ کوڈ'],
+ staffChooseCountry:['اختَر الدولة','Choose a country','ملک منتخب کریں'],
+ staffPhone:['رقم واتساب','WhatsApp number','واٹس ایپ نمبر'],
+ staffSavePhone:['حفظ الرقم','Save number','نمبر محفوظ کریں'],
+ staffPhoneSaved:['تم حفظ رقم واتساب.','WhatsApp number saved.','واٹس ایپ نمبر محفوظ ہو گیا۔'],
+ staffChooseRole:['اختَر الدور','Choose a role','کردار منتخب کریں'],
+ staffPassword:['كلمة المرور (12 حرفًا على الأقل)','Password (at least 12 characters)','پاس ورڈ (کم از کم 12 حروف)'],
+ staffCreated:['تم إنشاء حساب الموظف.','Employee account created.','ملازم کا اکاؤنٹ بن گیا۔'],
+ staff_email_exists:['البريد مرتبط بحساب موجود. حمّل الحساب لتعديل رقمه.','This email has an account. Load it to update its number.','یہ ای میل موجودہ اکاؤنٹ سے منسلک ہے۔'],
+ invalid_contact_phone:['راجع الرقم ورمز الدولة المختار.','Check the number and selected country code.','نمبر اور منتخب ملکی کوڈ دیکھیں۔'],
+ staffAdminConfirm:['إنشاء حساب بصلاحيات مدير المنصة؟','Create an account with platform administrator access?','پلیٹ فارم منتظم کی رسائی کے ساتھ اکاؤنٹ بنائیں؟'],
  approval_user_required:['اختَر بريد حساب أدمن نشط في روما B2B.','Use an active Roma B2B administrator email.','فعال روما بی ٹو بی منتظم کی ای میل درج کریں۔'],
  approvalReady:['إشعار الاعتماد مفعّل للرقم المحدد.','Approval alerts are on for the selected number.','منتخب نمبر کے لیے منظوری کی اطلاعات فعال ہیں۔'],
  approvalPaused:['إشعار الاعتماد موقوف.','Approval alerts are paused.','منظوری کی اطلاعات موقوف ہیں۔'],
@@ -801,12 +814,69 @@ $$('[data-decision]').forEach(button=>button.addEventListener('click',async()=>{
  button.disabled=true;
  try{await api('decision',body);await list();await detail(body.id);}catch(e){staffError(e);}finally{button.disabled=false;}
 }));
+let staffCountries=[];
+if(page==='review'){
+ const names=new Intl.DisplayNames([locale],{type:'region'});
+ const byName=new Intl.Collator(locale);
+ const codes=window.romaDialingCodes||{};
+ staffCountries=['EG','SA',...Object.keys(codes).filter(iso=>iso!=='EG'&&iso!=='SA')
+  .sort((a,b)=>byName.compare(names.of(a),names.of(b)))];
+ for(const id of ['staffContactCountry','staffCreateCountry']){
+  const select=$('#'+id);
+  select.add(new Option(label('staffChooseCountry'),''));
+  for(const iso of staffCountries)select.add(new Option(names.of(iso)+' (+'+codes[iso][0]+')',iso));
+ }
+}
+function staffPhoneNumber(country,value){
+ const [code,trunk]=window.romaDialingCodes?.[country]||[];
+ if(!code)throw new Error('invalid_contact_phone');
+ let number=value.trim().replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16)).replace(/[\s().-]/g,'');
+ if(number.startsWith('00'))number='+'+number.slice(2);
+ if(number.startsWith('+')){
+  if(!number.startsWith('+'+code))throw new Error('invalid_contact_phone');
+  number=number.slice(code.length+1);
+ }else if(typeof trunk==='string'&&trunk&&number.startsWith(trunk)){
+  number=number.slice(trunk.length);
+ }
+ const full='+'+code+number;
+ if(!/^\+[1-9]\d{7,14}$/.test(full)||(country==='EG'&&!/^1[0125]\d{8}$/.test(number))
+  ||(country==='SA'&&!/^5\d{8}$/.test(number)))throw new Error('invalid_contact_phone');
+ return full;
+}
+$('#staffCreateForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ clearError();
+ const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+ const input=Object.fromEntries(new FormData(form));
+ if(input.role==='admin'&&!confirm(label('staffAdminConfirm')))return;
+ button.disabled=true;
+ try{
+  input.phone=staffPhoneNumber($('#staffCreateCountry').value,$('#staffCreatePhone').value);
+  await api('staff_create',input);
+  form.reset();
+  $('#staffCreatedStatus').textContent=label('staffCreated');
+ }catch(error){staffError(error);}
+ finally{button.disabled=false;}
+});
+$('#staffContactForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ clearError();
+ const button=event.currentTarget.querySelector('button[type="submit"]');
+ button.disabled=true;
+ try{
+  const phone=staffPhoneNumber($('#staffContactCountry').value,$('#staffContactPhone').value);
+  await api('staff_phone',{email:profileEmail,phone});
+  $('#staffProfileName').textContent=label('staffPhoneSaved');
+ }catch(error){staffError(error);}
+ finally{button.disabled=false;}
+});
 $('#staffEmail')?.addEventListener('input',()=>{
  profileEmail='';
  $('#staffProfileName').textContent='';
  $('#staffProfileAccess fieldset').parentElement.hidden=true;
  $('#grantStaff').hidden=true;
  $('#staffRole').disabled=true;
+ $('#staffContactForm').hidden=true;
 });
 $('#loadStaffProfile')?.addEventListener('click',async()=>{
  clearError();const email=$('#staffEmail').value.trim().toLowerCase();
@@ -816,13 +886,22 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
   const profile=await api('staff_profile',null,null,null,'&email='+encodeURIComponent(email));
   if($('#staffEmail').value.trim().toLowerCase()!==email)return;
   profileEmail=email;
+  const phone=profile.phone||'';
+  const codes=window.romaDialingCodes||{};
+  const international=phone.replace(/[\s().-]/g,'');
+  const iso=[...staffCountries].sort((a,b)=>codes[b][0].length-codes[a][0].length)
+   .find(code=>international.startsWith('+'+codes[code][0]));
+  $('#staffContactCountry').value=iso||'';
+  $('#staffContactPhone').value=phone;
+  $('#staffContactForm').hidden=false;
   $('#staffProfileName').textContent=profile.name;
   $('#staffRole').value=profile.role==='none'?'reviewer':profile.role;
   $$('[data-staff-right]').forEach(input=>input.checked=profile.access.rights.includes(input.value));
   $$('[data-staff-group]').forEach(input=>input.checked=profile.access.groups.includes(input.value));
-  $('#staffProfileAccess fieldset').parentElement.hidden=false;
-  $('#grantStaff').hidden=false;
-  $('#staffRole').disabled=false;
+  const isAdmin=profile.role==='admin';
+  $('#staffProfileAccess fieldset').parentElement.hidden=isAdmin;
+  $('#grantStaff').hidden=isAdmin;
+  $('#staffRole').disabled=isAdmin;
  }catch(e){staffError(e);}
  finally{button.disabled=false;}
 });

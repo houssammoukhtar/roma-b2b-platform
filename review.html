@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-approval-test" defer></script>
+  <script src="assets/roma-dialing-codes.js?v=1" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-staff-phone" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -42,6 +43,13 @@
 
 
 <button type="button" class="flow-secondary" id="loadStaffProfile" data-staff-label="staffLoad">تحميل صلاحيات الموظف</button><p id="staffProfileName" role="status"></p>
+<form id="staffContactForm" hidden>
+  <div class="form-fields">
+    <label class="field"><span data-staff-label="staffCountry">الدولة ورمز الاتصال</span><select id="staffContactCountry" required></select></label>
+    <label class="field"><span data-staff-label="staffPhone">رقم واتساب</span><input id="staffContactPhone" type="tel" dir="ltr" maxlength="40" required></label>
+  </div>
+  <button type="submit" class="flow-secondary" data-staff-label="staffSavePhone">حفظ الرقم</button>
+</form>
 <div class="roma-permission-grid" hidden>
 <fieldset><legend data-staff-label="staffActions">صلاحيات التنفيذ</legend>
 <label><input type="checkbox" value="queue" data-staff-right> <span data-staff-label="queueRight">عرض قائمة الطلبات</span></label>
@@ -59,7 +67,23 @@
 </fieldset>
 </div>
 </section>
-<button type="button" id="grantStaff" class="btn btn-main" data-staff-label="savePermissions" hidden>حفظ الصلاحية</button></div></section>
+<button type="button" id="grantStaff" class="btn btn-main" data-staff-label="savePermissions" hidden>حفظ الصلاحية</button>
+<details class="flow-panel">
+  <summary data-staff-label="staffCreate">إضافة موظف</summary>
+  <form id="staffCreateForm">
+    <div class="form-fields">
+      <label class="field"><span data-staff-label="staffName">الاسم الكامل</span><input name="name" maxlength="150" required></label>
+      <label class="field"><span data-staff-label="staffEmail">البريد الإلكتروني</span><input name="email" type="email" maxlength="200" dir="ltr" required></label>
+      <label class="field"><span data-staff-label="staffCountry">الدولة ورمز الاتصال</span><select id="staffCreateCountry" required></select></label>
+      <label class="field"><span data-staff-label="staffPhone">رقم واتساب</span><input id="staffCreatePhone" type="tel" dir="ltr" maxlength="40" required></label>
+      <label class="field"><span data-staff-label="staffRole">الدور الوظيفي</span><select name="role" required><option value="" data-staff-label="staffChooseRole">اختر الدور</option><option value="reviewer" data-staff-label="reviewerRole">مراجع</option><option value="accountant" data-staff-label="accountantRole">محاسب</option><option value="admin" data-staff-label="staffAdmin">مدير المنصة</option></select></label>
+      <label class="field"><span data-staff-label="staffPassword">كلمة المرور (12 حرفًا على الأقل)</span><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+    </div>
+    <button type="submit" class="btn btn-main" data-staff-label="staffCreate">إضافة موظف</button>
+    <p id="staffCreatedStatus" role="status"></p>
+  </form>
+</details>
+</div></section>
 <section id="deliveryControl" class="desk-surface" hidden>
   <header class="desk-panel-head"><h2 data-staff-label="deliveryTitle">إرسال الرسائل عبر Bird</h2></header>
   <div class="desk-panel-body"><div id="notificationWarning"></div><p id="deliveryMessage" role="status"></p><div id="deliveryRoutes" class="desk-delivery-grid"></div>

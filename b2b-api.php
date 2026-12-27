@@ -679,6 +679,48 @@ function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
     }
     return $record;
 }
+function b2bCreateStaff(array &$db,array $input):array {
+    $actor=auth($db,['admin']);
+    $name=b2bValue($input['name']??'',150,true);
+    $email=b2bContactEmail($input['email']??'',true);
+    $password=b2bValue($input['password']??'',72,true);
+    requireThat(strlen($password)>=12,'password_too_short',422);
+    $phone=b2bStaffPhone($input['phone']??'');
+    $role=$input['role']??null;
+    requireThat(in_array($role,['admin','reviewer','accountant'],true),'invalid_input',422);
+    foreach($db['users'] as $user){
+        requireThat(strtolower($user['email']??'')!==$email&&strtolower($user['username']??'')!==$email,'staff_email_exists',409);
+    }
+    $id=uid('USR');
+    $db['users'][$id]=['id'=>$id,'name'=>$name,'email'=>$email,'phone'=>$phone,
+        'password'=>password_hash($password,PASSWORD_DEFAULT),'role'=>$role==='admin'?'admin':'rep',
+        'status'=>'approved','created_at'=>now()];
+    if($role!=='admin')$db['b2b_staff_roles'][$id]=$role;
+    audit($db,$actor['id'],'b2b_staff_created',['user'=>$id,'role'=>$role]);
+    return ['ok'=>true];
+}
+
+function b2bStaffPhone(mixed $value):string {
+    $raw=b2bValue($value,40,true);
+    $phone=romaBirdPhone($raw);
+    requireThat(str_starts_with($raw,'+')&&$phone!==null,'invalid_contact_phone',422);
+    return $phone;
+}
+
+function b2bSaveStaffPhone(array &$db,array $input):array {
+    $actor=auth($db,['admin']);
+    $email=b2bContactEmail($input['email']??'',true);
+    $phone=b2bStaffPhone($input['phone']??'');
+    foreach($db['users'] as $id=>$user){
+        if(in_array($user['role'],['rep','admin'],true)&&strtolower($user['email']??'')===$email){
+            $db['users'][$id]['phone']=$phone;
+            audit($db,$actor['id'],'b2b_staff_phone_updated',['user'=>$id]);
+            return ['ok'=>true];
+        }
+    }
+    throw new AppError('staff_user_not_found',404);
+}
+
 function b2bAssignStaff(array &$db,array $in):array {
     $actor=auth($db,['admin']);
     $email=strtolower(b2bValue($in['email']??'',200,true));
@@ -781,8 +823,9 @@ try{
            auth($db,['admin']);
            $email=b2bContactEmail($_GET['email']??'',true);
            foreach($db['users']??[] as $person){
-              if($person['role']!=='rep'||strtolower($person['email'])!==$email)continue;
-              return ['ok'=>true,'name'=>$person['name'],'role'=>$db['b2b_staff_roles'][$person['id']]??'none','access'=>b2bStaffAccess($db,$person)];
+              if(!in_array($person['role'],['rep','admin'],true)||strtolower($person['email'])!==$email)continue;
+              $role=$person['role']==='admin'?'admin':($db['b2b_staff_roles'][$person['id']]??'none');
+              return ['ok'=>true,'name'=>$person['name'],'phone'=>$person['phone']??'','role'=>$role,'access'=>b2bStaffAccess($db,$person)];
            }
            throw new AppError('staff_user_not_found',404);
         },false);
@@ -845,6 +888,8 @@ try{
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));
+        elseif($action==='staff_create')$result=transaction(fn(&$db)=>b2bCreateStaff($db,$payload));
+        elseif($action==='staff_phone')$result=transaction(fn(&$db)=>b2bSaveStaffPhone($db,$payload));
         elseif($action==='accept_offer')$result=transaction(fn(&$db)=>b2bAcceptOffer($db,$payload));
         elseif(in_array($action,['assign_application','set_customer_code','customer_message','internal_note'],true))
            $result=transaction(fn(&$db)=>b2bFollowUp($db,$payload,$action));
