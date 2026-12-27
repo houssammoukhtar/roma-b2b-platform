@@ -100,7 +100,8 @@
   .roma-control-sidebar .cc-navigation { margin-inline: 0; padding-inline: .3rem; }
   .roma-control-sidebar .cc-side-bottom { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
 
-  .roma-control-sidebar :is(summary, .cc-nav-item, .roma-control-link) {
+  .roma-control-sidebar .roma-control-group summary,
+  .roma-control-sidebar :is(.cc-nav-item, .roma-control-link) {
     min-height: 44px;
   }
 }

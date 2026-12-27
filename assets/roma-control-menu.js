@@ -111,7 +111,11 @@
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab' || !sidebar.classList.contains('open')) return;
     const controls = [...sidebar.querySelectorAll('a[href], button:not(:disabled), summary')]
-      .filter((control) => control.getClientRects().length && getComputedStyle(control).visibility === 'visible');
+      .filter((control) => {
+        const closedGroup = control.closest('details:not([open])');
+        return (!closedGroup || control === closedGroup.firstElementChild)
+          && control.getClientRects().length && getComputedStyle(control).visibility === 'visible';
+      });
     const first = controls[0];
     const last = controls.at(-1);
     if (!first) return;
