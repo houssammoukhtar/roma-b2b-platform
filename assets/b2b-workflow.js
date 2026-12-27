@@ -698,7 +698,7 @@ async function showDepartments(){
   const list=document.createElement('ul');
   for(const person of people){
    const item=document.createElement('li');
-   item.textContent=person.name;
+   item.textContent=person.name+(person.username?' · '+person.username:'');
    list.append(item);
   }
   section.append(list);

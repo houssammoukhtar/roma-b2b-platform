@@ -853,7 +853,13 @@ try{
            $departments=['المبيعات'=>[],'التسويق'=>[]];
            foreach($db['users'] as $person){
               if(!in_array($person['role'],['admin','rep','staff'],true)||empty($person['department']))continue;
-              $departments[$person['department']][]=['name'=>$person['name'],'status'=>$person['status']??''];
+              $department=trim($person['department']);
+              $department=match(strtolower($department)){
+                 'sales','قسم المبيعات','إدارة المبيعات'=>'المبيعات',
+                 'marketing','قسم التسويق','إدارة التسويق'=>'التسويق',
+                 default=>$department,
+              };
+              $departments[$department][]=['name'=>$person['name'],'username'=>$person['username']??''];
            }
            return ['ok'=>true,'departments'=>$departments];
         },false);
