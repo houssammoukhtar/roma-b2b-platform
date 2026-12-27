@@ -30,6 +30,7 @@ function romaDocumentPolicy(array $settings): array
         'provider' => $stored['provider'] ?? 'openai',
         'model' => $stored['model'] ?? 'gpt-4.1-mini',
         'rules' => array_replace(romaDocumentRules(), $stored['rules'] ?? []),
+        'examples' => $stored['examples'] ?? [],
     ];
 }
 
@@ -50,15 +51,39 @@ function romaDocumentPolicyInput(array $input, array $settings): array
     $provider = $input['provider'] ?? null;
     $model = $input['model'] ?? null;
     $rules = $input['rules'] ?? [];
+    $examples = $input['examples'] ?? [];
     requireThat(in_array($provider, ['openai', 'claude'], true)
         && is_string($model) && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/D', $model)
-        && is_array($rules) && !array_diff_key($rules, romaDocumentRules()), 'invalid_input', 422);
+        && is_array($rules) && !array_diff_key($rules, romaDocumentRules())
+        && is_array($examples) && !array_diff_key($examples, romaDocumentRules()), 'invalid_input', 422);
     requireThat(!empty($settings['providers'][$provider]['api_key']), 'provider_not_configured', 422);
-    foreach ($rules as $slot => $rule) {
-        requireThat(is_string($rule) && strlen($rule) <= 2400 && preg_match('//u', $rule), 'invalid_input', 422);
-        $rules[$slot] = trim($rule);
+    foreach ([$rules,$examples] as $texts) {
+        foreach ($texts as $text) {
+            requireThat(is_string($text) && strlen($text) <= 2400 && preg_match('//u', $text), 'invalid_input', 422);
+        }
     }
-    return ['provider' => $provider, 'model' => $model, 'rules' => array_filter($rules, fn($rule) => $rule !== '')];
+    return ['provider'=>$provider,'model'=>$model,
+        'rules'=>array_filter(array_map('trim',$rules),fn($text)=>$text!==''),
+        'examples'=>array_filter(array_map('trim',$examples),fn($text)=>$text!=='')];
+}
+
+function romaDocumentFields(string $slot):array
+{
+    return match($slot){
+        'commercial_register'=>[
+            'company'=>'Registered company name','registration'=>'Commercial registration number, exactly 10 digits',
+            'issue_date'=>'Gregorian issue date, YYYY-MM-DD','expiry_date'=>'Gregorian expiration date, YYYY-MM-DD',
+            'issue_region'=>'Place or region of issue',
+        ],
+        'vat_registration'=>['vat'=>'VAT registration number, exactly 15 digits'],
+        'national_address'=>[
+            'city'=>'City','street'=>'Street','address'=>'Full address as shown',
+            'building_number'=>'Building number, 4 digits','postal_code'=>'Postal code, 5 digits',
+        ],
+        'owner_identity'=>['owner_name'=>'Full name on ID','owner_identity_number'=>'Identity number as shown'],
+        'civil_register'=>['civil_number'=>'Civil registration number as shown'],
+        default=>[],
+    };
 }
 
 function romaSaveDocumentPolicy(array $input): array

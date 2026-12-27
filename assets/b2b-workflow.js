@@ -85,6 +85,16 @@ const labels={
  staffUsername:['اسم المستخدم','Username','صارف نام'],
  staffLookup:['البريد الوظيفي أو اسم المستخدم','Work email or username','دفتری ای میل یا صارف نام'],
  staffDepartment:['الإدارة','Department','شعبہ'],
+ departments:['الإدارات','Departments','شعبے'],
+ salesDepartment:['المبيعات','Sales','فروخت'],
+ marketingDepartment:['التسويق','Marketing','مارکیٹنگ'],
+ departmentEmpty:['لا توجد حسابات مسجّلة في هذه الإدارة بعد.','No accounts are registered in this department yet.','اس شعبے میں ابھی کوئی اکاؤنٹ رجسٹرڈ نہیں ہے۔'],
+ documentExamples:['أمثلة المستندات وفحصها','Document examples and screening','دستاویزات کی مثالیں اور جانچ'],
+ approvalGuide:['إجراءات اعتماد الطلب','Approval process','درخواست کی منظوری کا عمل'],
+ approvalGuideReceive:['افتح الطلب الجديد من القائمة أو من زر إشعار واتساب. راجع بيانات المنشأة والمستندات.','Open a new request from the queue or the WhatsApp button. Review the company information and documents.','فہرست یا واٹس ایپ بٹن سے درخواست کھولیں۔ کمپنی کی معلومات اور دستاویزات دیکھیں۔'],
+ approvalGuideDecide:['اعتمد الأقسام الصحيحة. لو قسم محتاج تعديل، رجّعه للعميل بملاحظة. بعد مراجعة الأقسام اعتمد الطلب أو ارفضه مع السبب.','Approve valid sections. Return any section that needs changes with a note. After reviewing the sections, approve or decline the request with a reason.','درست حصے منظور کریں۔ ترمیم درکار ہو تو نوٹ کے ساتھ واپس بھیجیں۔ جائزے کے بعد درخواست منظور کریں یا وجہ کے ساتھ مسترد کریں۔'],
+ approvalGuideTerms:['لو اتغيّر الحد الائتماني أو مدة السداد، الطلب يستنى موافقة العميل على الشروط الجديدة.','If you change the credit limit or payment term, the request waits for the customer to accept the new terms.','کریڈٹ حد یا ادائیگی کی مدت بدلنے پر صارف کی رضامندی کا انتظار ہوگا۔'],
+ approvalGuideFollow:['بعد التفعيل، وجّه الملف للموظف المختص من «إحالة الملفات والمتابعة». كود العميل يتسجل من «الحسابات».','After activation, assign the case from Assignment and follow-up. Save the customer code in Accounting.','فعال ہونے کے بعد فالو اپ سے فائل تفویض کریں۔ اکاؤنٹنگ میں صارف کوڈ محفوظ کریں۔'],
  staffProfileOnly:['حساب موظف','Employee profile','ملازم پروفائل'],
  staff_login_required:['أدخل بريدًا وظيفيًا أو اسم مستخدم صالحًا.','Enter a work email or a valid username.','دفتری ای میل یا درست صارف نام درج کریں۔'],
  approval_user_required:['اختَر بريد حساب أدمن نشط في روما B2B.','Use an active Roma B2B administrator email.','فعال روما بی ٹو بی منتظم کی ای میل درج کریں۔'],
@@ -644,8 +654,8 @@ $('#approvalAlertForm')?.addEventListener('submit',event=>{event.preventDefault(
 $('#testApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('test'));
 $('#enableApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('enable'));
 $('#pauseApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('pause'));
-const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl'};
-const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle'};
+const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl',departments:'#staffDepartments'};
+const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle',departments:'departments'};
 function showStaffView(view){
  detailRequest++;
  const changed=staffView!==view;
@@ -657,6 +667,7 @@ function showStaffView(view){
  $('#deskNoAccess').hidden=!!view;
  $('#reviewDetail').hidden=true;
  $('#staffQueue').hidden=!isQueue;
+ $('#approvalGuide').hidden=view!=='review';
  for(const [name,selector] of Object.entries(viewPanels))$(selector).hidden=name!==view||staffRole!=='admin';
  for(const button of $$('[data-staff-view]')){
   if(button.dataset.staffView===view)button.setAttribute('aria-current','page');
@@ -668,6 +679,30 @@ function showStaffView(view){
   renderRows();
  }
  if(view==='delivery')showDeliverySettings();
+ if(view==='departments')showDepartments().catch(staffError);
+}
+async function showDepartments(){
+ const container=$('#staffDepartmentsList');
+ container.textContent=label('staffLoading');
+ const {departments}=await api('staff_departments');
+ container.replaceChildren();
+ const translations={'المبيعات':'salesDepartment','التسويق':'marketingDepartment'};
+ for(const [name,people] of Object.entries(departments)){
+  const section=panel(container,translations[name]?label(translations[name]):name);
+  if(!people.length){
+   const empty=document.createElement('p');
+   empty.textContent=label('departmentEmpty');
+   section.append(empty);
+   continue;
+  }
+  const list=document.createElement('ul');
+  for(const person of people){
+   const item=document.createElement('li');
+   item.textContent=person.name;
+   list.append(item);
+  }
+  section.append(list);
+ }
 }
 function staffNavigation(){
  const nav=$('#staffGroups');
@@ -706,7 +741,8 @@ function staffNavigation(){
  addGroup('deskWork',Object.entries(groupLabels).filter(([key])=>hasGroup(key)));
  if(staffRole!=='admin')return;
  addGroup('deskManagement',[
-  ['people','staffPeople'],['delivery','deliveryTitle'],[null,'integrations','/roma-integrations/'],
+  ['people','staffPeople'],['departments','departments'],['delivery','deliveryTitle'],
+  [null,'documentExamples','/business/document-review.html'],[null,'integrations','/roma-integrations/'],
   [null,'operations','/operations.php'],[null,'catalogManager','/catalog-manager.php']
  ],'staffManagement');
  addGroup('deskTools',[

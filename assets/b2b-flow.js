@@ -169,12 +169,12 @@ function validateCurrent(){
  return true;
 }
 function nextStep(){
- if(busy||!validateCurrent())return;
+ if(busy||documentPreviewBusy||!validateCurrent())return;
  const at=activeSequence.indexOf(current);
  if(at<activeSequence.length-1){current=activeSequence[at+1];renderStep();$('.flow-card')?.scrollIntoView({block:'start',behavior:'smooth'});}
 }
 next.addEventListener('click',nextStep);
-back.addEventListener('click',()=>{if(busy)return;const idx=activeSequence.indexOf(current);if(idx>0){current=activeSequence[idx-1];renderStep();$('.flow-card')?.scrollIntoView({block:'start',behavior:'smooth'});}});
+back.addEventListener('click',()=>{if(busy||documentPreviewBusy)return;const idx=activeSequence.indexOf(current);if(idx>0){current=activeSequence[idx-1];renderStep();$('.flow-card')?.scrollIntoView({block:'start',behavior:'smooth'});}});
 $$('input[name=account_type]').forEach(input=>input.addEventListener('change',setType));
 fields('sector')?.addEventListener('change',setType);
 function buildBranch(data={}){
@@ -305,13 +305,69 @@ async function api(action,body=null,uploadFile=null,slot=null){
  const options={credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}};
  if(body!==null||uploadFile){
   options.method='POST';options.headers['X-CSRF-Token']=csrf;
-  if(uploadFile){const fd=new FormData();fd.append('slot',slot);fd.append('file',uploadFile,uploadFile.name);options.body=fd;}
+  if(uploadFile){const fd=new FormData();fd.append('slot',slot);fd.append('file',uploadFile,uploadFile.name);if(action==='document_preview')fd.append('consent','1');options.body=fd;}
   else{options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
  }
  const response=await fetch('b2b-api.php?action='+encodeURIComponent(action),options);
  let data;try{data=await response.json()}catch{throw new Error('server_error')}
  if(!response.ok||!data.ok)throw new Error(data.error||'server_error');
  return data;
+}
+const extractableSlots=['commercial_register','vat_registration','national_address','owner_identity','civil_register'];
+let documentPreviewBusy=false;
+const previewCopy={
+ ar:['اقرأ الملف واملأ الخانات','عند الضغط، يُرسل هذا الملف لمزوّد الذكاء الاصطناعي لفحصه واقتراح القيم.','جارٍ قراءة المستند…','تم ملء الخانات المتاحة. راجع القيم قبل المتابعة.','راجع القيم الموجودة وأكمل الخانات المتبقية.','اختَر ملفًا أولًا.'],
+ en:['Read file and fill fields','This sends the selected file to the AI provider to check it and suggest values.','Reading document…','Available fields were filled. Review them before continuing.','Review existing values and complete any remaining fields.','Select a file first.'],
+ ur:['فائل پڑھیں اور خانے بھریں','فائل جانچ اور اقدار کی تجویز کے لیے اے آئی فراہم کنندہ کو بھیجی جائے گی۔','دستاویز پڑھی جا رہی ہے…','دستیاب خانے بھر دیے گئے۔ آگے بڑھنے سے پہلے جائزہ لیں۔','موجودہ اقدار دیکھیں اور باقی خانے بھریں۔','پہلے فائل منتخب کریں۔'],
+};
+for(const slot of extractableSlots){
+ const input=$('[data-upload-slot="'+slot+'"]');
+ if(!input)continue;
+ const controls=document.createElement('div');
+ const uploadLabel=input.closest('label');
+ const wrapper=document.createElement('div');
+ const button=document.createElement('button'),hint=document.createElement('p'),status=document.createElement('p');
+ button.type='button';button.className='flow-secondary';
+ hint.className=status.className='field-help';
+ status.setAttribute('role','status');
+ const translate=()=>{const copy=previewCopy[localLang()]||previewCopy.en;button.textContent=copy[0];hint.textContent=copy[1];};
+ translate();
+ $('#langSelect')?.addEventListener('change',()=>queueMicrotask(translate));
+ input.addEventListener('change',()=>{status.textContent='';});
+ button.addEventListener('click',async()=>{
+  const copy=previewCopy[localLang()]||previewCopy.en;
+  const file=input.files?.[0];
+  if(!file){status.textContent=copy[5];return;}
+  if(busy||documentPreviewBusy)return;
+  if(!validFileExtension(file,slot)||!validFileType(file,slot)||!await validFileSignature(file,slot)){
+   status.textContent=currentError('invalid_file');return;
+  }
+  if(busy||documentPreviewBusy||input.files?.[0]!==file)return;
+  documentPreviewBusy=true;
+  button.disabled=true;
+  status.textContent=copy[2];
+  try{
+   await loadSessionRefresh();
+   const {review}=await api('document_preview',null,file,slot);
+   if(input.files?.[0]!==file)return;
+   if(review.status!=='accepted'){status.textContent=currentError('document_'+review.reason);return;}
+   let filled=0;
+   for(const [name,suggestion] of Object.entries(review.fields||{})){
+    const target=fields(name);
+    if(!target||value(name)||typeof suggestion!=='string'||(target.maxLength>=0&&suggestion.length>target.maxLength))continue;
+    if(target.closest('[data-credit-only]')&&!isCredit())continue;
+    target.value=suggestion;
+    if(!target.checkValidity()){target.value='';continue;}
+    filled++;
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   status.textContent=copy[filled?3:4];
+  }catch(error){if(input.files?.[0]===file)status.textContent=currentError(error.message);}
+  finally{documentPreviewBusy=false;button.disabled=false;}
+ });
+ controls.append(button,hint,status);
+ uploadLabel.before(wrapper);
+ wrapper.append(uploadLabel,controls);
 }
 async function loadSession(){
  const state=await api('session');

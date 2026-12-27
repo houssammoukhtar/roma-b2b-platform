@@ -16,6 +16,8 @@
     model: ['معرّف النموذج', 'Model ID', 'ماڈل آئی ڈی'],
     slot: ['نوع المستند', 'Document type', 'دستاویز کی قسم'],
     rule: ['معايير قبول المستند', 'Acceptance criteria', 'قبولیت کا معیار'],
+    example: ['مثال مرجعي للذكاء الاصطناعي', 'AI reference example', 'اے آئی کے لیے حوالہ مثال'],
+    exampleHint: ['اكتب مثالًا ببيانات وهمية يوضح أسماء الحقول وشكلها. جرّب ملف PDF منفصلًا لمراجعة الخانات التي قرأها النموذج.', 'Use fictitious values to show the labels and formats. Test a separate PDF to review the fields the model read.', 'فرضی ڈیٹا سے خانوں کے نام اور فارمیٹ دکھائیں۔ ماڈل کے پڑھے ہوئے خانے جانچنے کے لیے الگ پی ڈی ایف آزمائیں۔'],
     save: ['حفظ قواعد الفحص', 'Save screening rules', 'جانچ کے قواعد محفوظ کریں'],
     testTitle: ['تجربة مستند', 'Test a document', 'دستاویز آزمائیں'],
     testHelp: ['الاختبار يستخدم الإعدادات المعروضة. ارفع ملفًا تجريبيًا بدون بيانات حقيقية.', 'The test uses the settings on this page. Use a synthetic file with no real personal data.', 'آزمائش اس صفحے کی ترتیبات استعمال کرتی ہے۔ حقیقی معلومات کے بغیر فرضی فائل دیں۔'],
@@ -58,7 +60,8 @@
   const $ = id => document.getElementById(id);
   const form = $('policyForm');
   const provider = $('provider'), model = $('model'), slot = $('slot'), rule = $('rule'), sample = $('sample');
-  let csrf = '', configured = {}, rules = {}, busy = false;
+  const example = $('example');
+  let csrf = '', configured = {}, rules = {}, examples = {}, busy = false;
   const models = {openai: 'gpt-4.1-mini', claude: ''};
   const report = message => { $('outcome').textContent = message; };
   document.documentElement.lang = locale;
@@ -96,6 +99,9 @@
   }
   function showSlot() {
     rule.value = rules[slot.value] || '';
+    example.value = examples[slot.value] || '';
+    $('testResult').textContent='';
+    $('testFields').replaceChildren();
     sample.value = '';
     sample.accept = slot.value.startsWith('store_') ? '.pdf,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif' : '.pdf';
   }
@@ -103,7 +109,8 @@
   model.addEventListener('input', () => { models[provider.value] = model.value; });
   slot.addEventListener('change', showSlot);
   rule.addEventListener('input', () => { rules[slot.value] = rule.value; });
-  const payload = () => ({provider: provider.value, model: model.value.trim(), rules});
+  example.addEventListener('input', () => { examples[slot.value] = example.value; });
+  const payload = () => ({provider: provider.value, model: model.value.trim(), rules, examples});
 
   async function run(operation) {
     if (busy || !form.reportValidity()) return;
@@ -122,7 +129,7 @@
     event.preventDefault();
     run(async () => {
       const data = await api('document_policy', payload());
-      rules = data.policy.rules;
+      ({rules,examples}=data.policy);
       rule.value = rules[slot.value] || '';
       report(text('saved'));
     });
@@ -136,7 +143,14 @@
       body.set('policy', JSON.stringify(payload()));
       body.set('file', file);
       const result = await api('document_test', body);
-      report(text(result.review.reason) + ' · ' + result.review.model);
+      report('');
+      $('testResult').textContent=text(result.review.reason) + ' · ' + result.review.model;
+      $('testFields').replaceChildren(...Object.entries(result.review.fields||{}).flatMap(([key,value])=>{
+        const label=document.createElement('dt'),content=document.createElement('dd');
+        label.textContent=key;
+        content.textContent=value;
+        return [label,content];
+      }));
     });
   });
 
@@ -152,7 +166,7 @@
       csrf = session.csrf;
       const data = await api('document_policy');
       ({configured} = data);
-      ({rules} = data.policy);
+      ({rules,examples={}} = data.policy);
       provider.value = data.policy.provider;
       model.value = models[provider.value] = data.policy.model;
       for (const key of Object.keys(rules)) {
