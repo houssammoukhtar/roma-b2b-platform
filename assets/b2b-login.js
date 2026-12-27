@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const requested = new URLSearchParams(location.search).get('lang');
+  const query = new URLSearchParams(location.search);
+  const requested = query.get('lang');
   const lang = ['ar','en','ur'].includes(requested) ? requested : 'ar';
   const index = {ar:0,en:1,ur:2}[lang];
   const copy = {
@@ -14,7 +15,22 @@
     code:['رمز الدخول المكوّن من 6 أرقام','Six-digit sign-in code','چھ ہندسوں کا سائن ان کوڈ'],
     verify:['تأكيد الرمز','Verify code','کوڈ کی تصدیق کریں'],
     back:['رجوع','Back','واپس'],
-    regular:['الدخول بالطريقة الحالية','Use standard sign-in','معمول کے طریقے سے سائن ان کریں'],
+    regular:['الدخول بكلمة المرور','Sign in with a password','پاس ورڈ سے سائن ان کریں'],
+    loginIdentifier:['البريد الإلكتروني أو اسم المستخدم','Email or username','ای میل یا صارف نام'],
+    currentPassword:['كلمة المرور','Password','پاس ورڈ'],
+    signIn:['تسجيل الدخول','Sign in','سائن ان کریں'],
+    codeLogin:['الدخول برمز التحقق','Sign in with a code','کوڈ سے سائن ان کریں'],
+    setup:['تعيين كلمة المرور لأول مرة','Set your password for the first time','پہلی بار پاس ورڈ بنائیں'],
+    forgot:['نسيت كلمة المرور','Forgot your password?','پاس ورڈ بھول گئے؟'],
+    recoveryHelp:['أدخل رقم الجوال مع رمز الدولة أو البريد المسجّل. سنرسل الرمز على واتساب إلى رقم الجوال المسجّل في الحساب.','Enter your registered mobile number with its country code, or your registered email. We will send a WhatsApp code to the mobile number on your account.','ملکی کوڈ کے ساتھ اپنا رجسٹرڈ موبائل نمبر یا رجسٹرڈ ای میل درج کریں۔ کوڈ آپ کے اکاؤنٹ کے رجسٹرڈ نمبر پر واٹس ایپ سے بھیجا جائے گا۔'],
+    recoverySent:['إذا كان رقم الحساب مفعّلًا للاستعادة، سيصلك رمز واتساب صالح لمدة 5 دقائق. إذا لم يصلك الرمز، تواصل مع إدارة روما لتأكيد الرقم.','If your account has a mobile number enabled for recovery, you will receive a WhatsApp code valid for five minutes. If it does not arrive, contact Roma to confirm the number.','اگر اکاؤنٹ پر بازیابی کے لیے موبائل نمبر فعال ہے تو پانچ منٹ کے لیے کارآمد واٹس ایپ کوڈ ملے گا۔ کوڈ نہ ملے تو نمبر کی تصدیق کے لیے روما سے رابطہ کریں۔'],
+    newPassword:['كلمة المرور الجديدة (12 حرفًا على الأقل)','New password (at least 12 characters)','نیا پاس ورڈ (کم از کم 12 حروف)'],
+    confirmPassword:['تأكيد كلمة المرور الجديدة','Confirm the new password','نئے پاس ورڈ کی تصدیق کریں'],
+    savePassword:['حفظ كلمة المرور','Save password','پاس ورڈ محفوظ کریں'],
+    passwordSaved:['تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.','Password saved. Sign in with your new password.','پاس ورڈ محفوظ ہو گیا۔ نئے پاس ورڈ سے سائن ان کریں۔'],
+    password_mismatch:['كلمتا المرور غير متطابقتين.','The passwords do not match.','دونوں پاس ورڈ ایک جیسے نہیں ہیں۔'],
+    invalid_password:['استخدم كلمة مرور من 12 إلى 72 بايت دون مسافات في البداية أو النهاية.','Use a password of 12 to 72 bytes without leading or trailing spaces.','شروع یا آخر میں خالی جگہ کے بغیر 12 سے 72 بائٹس کا پاس ورڈ استعمال کریں۔'],
+    invalid_identifier:['أدخل البريد المسجّل أو رقم الجوال مع رمز الدولة.','Enter your registered email or mobile number with its country code.','رجسٹرڈ ای میل یا ملکی کوڈ کے ساتھ موبائل نمبر درج کریں۔'],
     waiting:['جارٍ التحقق…','Checking…','جانچ ہو رہی ہے…'],
     otp_paused:['الدخول برمز متوقف حاليًا.','Code sign-in is currently paused.','کوڈ کے ذریعے سائن ان فی الحال موقوف ہے۔'],
     sent:['لو طريقة الدخول مفعّلة لحسابك، هيوصلك رمز صالح لمدة 5 دقائق. لو دي أول مرة، ارجع وأدخل كلمة المرور.','If this method is set up for your account, you will receive a code valid for five minutes. For first-time setup, go back and enter your password.','اگر یہ طریقہ آپ کے اکاؤنٹ کے لیے فعال ہے تو پانچ منٹ کے لیے درست کوڈ موصول ہوگا۔ پہلی مرتبہ واپس جا کر پاس ورڈ درج کریں۔'],
@@ -34,46 +50,94 @@
   document.title = text('title') + ' | Roma B2B';
   document.querySelectorAll('[data-login-text]').forEach(node => { node.textContent = text(node.dataset.loginText); });
   const $ = id => document.getElementById(id);
-  $('passwordLink').href = '/portal.php?lang='+(lang === 'ur' ? 'en' : lang)+'#login';
   const start = $('loginStart'), verify = $('loginVerify'), status = $('loginStatus');
+  const signIn = $('passwordSignIn'), recoveryStart = $('recoveryStart'), recoveryFinish = $('recoveryFinish');
+  const mode = query.get('mode');
+  const reviewId = query.get('review');
+  const hasReview = /^B2BA-[A-Z0-9]+$/.test(reviewId ?? '');
+  const links = {passwordLink:'',codeLink:'code',setupLink:'setup',recoveryLink:'recovery'};
+  for (const [id, value] of Object.entries(links)) {
+    const params = new URLSearchParams({lang});
+    if (value) params.set('mode',value);
+    if (hasReview) params.set('review',reviewId);
+    if (query.get('next') === 'review') params.set('next','review');
+    if (query.get('next') === 'portal') params.set('next','portal');
+    $(id).href = '?' + params;
+  }
   let csrf = '';
-  const destination = () => location.assign('status.html?lang='+lang);
-  async function api(action, fields) {
+  const destination = session => {
+    const staff = ['admin','rep','staff'].includes(session.user?.role);
+    if (staff && hasReview) location.assign('review.html?lang='+lang+'&id='+encodeURIComponent(reviewId));
+    else if (staff || query.get('next') === 'review') location.assign('review.html?lang='+lang);
+    else if (query.get('next') === 'portal') location.assign('/portal.php?lang='+(lang==='ur'?'en':lang));
+    else location.assign('status.html?lang='+lang);
+  };
+  async function api(action, fields, endpoint='b2b-api.php') {
     const options = {credentials:'same-origin',cache:'no-store'};
     if (fields) Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(fields)});
-    const response = await fetch('b2b-api.php?action='+action,options);
+    const response = await fetch((endpoint.startsWith('/') ? endpoint : './'+endpoint)+'?action='+action,options);
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.error || 'generic');
     return result;
   }
-  async function submit(event, action, onSuccess) {
+  async function submit(event, action, onSuccess, endpoint) {
     event.preventDefault();
     const form = event.currentTarget, button = form.querySelector('[type=submit]');
     const fields = Object.fromEntries(new FormData(form));
     button.disabled = true;
     status.textContent = text('waiting');
-    try { await api(action,{...fields,channel:$('channel').value,locale:lang}); onSuccess(); }
+    try {
+      const result = await api(action,{...fields,action,channel:$('channel').value,locale:lang},endpoint);
+      await onSuccess(result);
+    }
     catch (error) {
       status.textContent = text(error.message);
-      if (error.message === 'otp_expired') { verify.hidden = true; start.hidden = false; }
+      if (error.message === 'otp_expired' && form === verify) { verify.hidden = true; start.hidden = false; }
+      if (error.message === 'otp_expired' && form === recoveryFinish) {
+        recoveryFinish.hidden = true; recoveryFinish.reset(); recoveryStart.hidden = false;
+      }
     } finally { button.disabled = false; $('password').value = ''; }
   }
+  const goToAccount = async () => destination(await api('session'));
+  signIn.addEventListener('submit',event => submit(event,'login',goToAccount,'/api.php'));
   start.addEventListener('submit',event => submit(event,'otp_start',() => {
     start.hidden = true; verify.hidden = false; status.textContent = text('sent'); $('code').focus();
   }));
-  verify.addEventListener('submit',event => submit(event,'otp_verify',destination));
+  verify.addEventListener('submit',event => submit(event,'otp_verify',goToAccount));
+  recoveryStart.addEventListener('submit',event => submit(event,'recovery_start',() => {
+    recoveryStart.hidden = true; recoveryFinish.hidden = false; status.textContent = text('recoverySent'); $('recoveryCode').focus();
+  }));
+  recoveryFinish.addEventListener('submit',event => submit(event,'recovery_finish',result => {
+    csrf = result.csrf;
+    recoveryFinish.reset(); recoveryFinish.hidden = true; signIn.hidden = false;
+    const identifier = $('recoveryIdentifier').value;
+    if (identifier.includes('@')) $('loginIdentifier').value = identifier;
+    status.textContent = text('passwordSaved'); $('loginIdentifier').focus();
+  }));
+  $('recoveryBack').addEventListener('click',() => {
+    recoveryFinish.hidden = true; recoveryFinish.reset(); recoveryStart.hidden = false; status.textContent = ''; $('recoveryIdentifier').focus();
+  });
   $('loginBack').addEventListener('click',() => {
     verify.hidden = true; start.hidden = false; $('code').value = ''; status.textContent = '';
   });
   status.textContent = text('waiting');
   api('session').then(session => {
-    if (session.authenticated) { destination(); return; }
+    if (session.authenticated) { destination(session); return; }
     csrf = session.csrf;
     const channel = $('channel');
     for (const option of channel.options) option.disabled = !session[option.value+'_login'];
     const firstAvailable = [...channel.options].find(option => !option.disabled);
     if (firstAvailable) channel.value = firstAvailable.value;
-    start.hidden = !firstAvailable;
-    status.textContent = firstAvailable ? '' : text('otp_paused');
+    const recovery = mode === 'recovery' || mode === 'setup';
+    if (recovery) $('loginTitle').textContent = text(mode === 'setup' ? 'setup' : 'forgot');
+    signIn.hidden = Boolean((mode === 'code' && firstAvailable) || (recovery && session.whatsapp_login));
+    start.hidden = mode !== 'code' || !firstAvailable;
+    recoveryStart.hidden = !recovery || !session.whatsapp_login;
+    $('passwordLink').hidden = !signIn.hidden;
+    $('codeLink').hidden = !firstAvailable || mode === 'code';
+    $('setupLink').hidden = !session.whatsapp_login || recovery;
+    $('recoveryLink').hidden = !session.whatsapp_login || recovery;
+    if ([...channel.options].filter(option => !option.disabled).length===1) channel.closest('.field').hidden=true;
+    status.textContent = (mode==='code'&&!firstAvailable)||(recovery&&!session.whatsapp_login) ? text('otp_paused') : '';
   }).catch(() => { status.textContent = text('generic'); });
 })();

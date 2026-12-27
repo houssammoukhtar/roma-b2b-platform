@@ -50,6 +50,10 @@ function applyTranslations(){
  });
  $$("[data-portal-link]").forEach(a=>{
   const h=a.getAttribute("href")?.split("#")[1]||"login";
+  if(h==="login"){
+   a.href="/business/login.html?lang="+lang+(page==="home"?"&next=portal":"");
+   return;
+  }
   a.href="/portal.php?lang="+(lang==="ur"?"en":lang)+"#"+h;
  });
  $$("a[href$='/catalog'],[data-catalog-link]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/catalog");

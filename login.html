@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261224-login">
-  <script defer src="assets/b2b-login.js?v=3"></script>
+  <script defer src="assets/b2b-login.js?v=4"></script>
 </head>
 <body class="application-page">
   <main class="apply-background">
@@ -17,6 +17,15 @@
         <a href="/" class="brand-home"><img width="145" src="/assets.7903/branding/roma-group-logo.png" alt="Roma Trading Group"></a>
         <h1 id="loginTitle" data-login-text="title">دخول حساب الأعمال</h1>
         <p role="status" id="loginStatus"></p>
+        <form id="passwordSignIn" hidden>
+          <div class="form-fields">
+            <label class="field"><span data-login-text="loginIdentifier">البريد الإلكتروني أو اسم المستخدم</span>
+              <input id="loginIdentifier" name="email" autocomplete="username" maxlength="200" dir="ltr" required></label>
+            <label class="field"><span data-login-text="currentPassword">كلمة المرور</span>
+              <input name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+          </div>
+          <button type="submit" class="btn btn-main" data-login-text="signIn">تسجيل الدخول</button>
+        </form>
         <form id="loginStart" hidden>
           <div class="form-fields">
             <div class="field"><label for="channel" data-login-text="channel">طريقة استلام الرمز</label>
@@ -34,8 +43,29 @@
           <button class="btn btn-main" type="submit" data-login-text="verify">تأكيد الرمز</button>
           <button class="flow-secondary" type="button" id="loginBack" data-login-text="back">رجوع</button>
         </form>
+        <form id="recoveryStart" hidden>
+          <p data-login-text="recoveryHelp">أدخل رقم الجوال أو البريد المسجّل. سنرسل الرمز إلى واتساب على رقم الحساب.</p>
+          <label class="field"><span data-login-text="identifier">البريد الإلكتروني أو رقم الجوال المسجّل</span>
+            <input id="recoveryIdentifier" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></label>
+          <button type="submit" class="btn btn-main" data-login-text="start">إرسال الرمز</button>
+        </form>
+        <form id="recoveryFinish" hidden>
+          <div class="form-fields">
+            <label class="field"><span data-login-text="code">رمز الدخول المكوّن من 6 أرقام</span>
+              <input id="recoveryCode" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label>
+            <label class="field"><span data-login-text="newPassword">كلمة المرور الجديدة</span>
+              <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+            <label class="field"><span data-login-text="confirmPassword">تأكيد كلمة المرور الجديدة</span>
+              <input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+          </div>
+          <button type="submit" class="btn btn-main" data-login-text="savePassword">حفظ كلمة المرور</button>
+          <button type="button" id="recoveryBack" class="flow-secondary" data-login-text="back">رجوع</button>
+        </form>
         <div class="flow-actions-inline">
-          <a href="/portal.php?lang=ar#login" id="passwordLink" data-login-text="regular">الدخول بالطريقة الحالية</a>
+          <a href="?lang=ar" id="passwordLink" data-login-text="regular">الدخول بكلمة المرور</a>
+          <a href="?lang=ar&mode=code" id="codeLink" data-login-text="codeLogin" hidden>الدخول برمز واتساب</a>
+          <a href="?lang=ar&mode=setup" id="setupLink" data-login-text="setup" hidden>تعيين كلمة المرور لأول مرة</a>
+          <a href="?lang=ar&mode=recovery" id="recoveryLink" data-login-text="forgot" hidden>نسيت كلمة المرور</a>
         </div>
       </section>
     </div>

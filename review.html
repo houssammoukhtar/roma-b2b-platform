@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-staff-message-test" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-recovery" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -29,7 +29,7 @@
   <section id="reviewDenied" class="desk-access desk-surface" hidden>
     <h1 data-staff-label="staffTitle">لوحة إدارة روما B2B</h1>
     <p data-staff-label="staffDenied">يلزم حساب موظف مصرح له.</p>
-    <a href="/portal.php?lang=ar#login" id="reviewSignIn" class="btn btn-main" data-staff-label="staffLogin">تسجيل الدخول</a>
+    <a href="login.html?lang=ar&amp;next=review" id="reviewSignIn" class="btn btn-main" data-staff-label="staffLogin">تسجيل الدخول</a>
   </section>
   <section class="desk-surface" id="ownStaffProfilePanel" hidden>
     <header class="desk-panel-head"><h1 data-staff-label="ownStaffProfile">بيانات حسابي</h1><p id="ownStaffDepartment"></p></header>
@@ -97,7 +97,7 @@
       <label class="field"><span data-staff-label="staffCountry">الدولة ورمز الاتصال</span><select id="staffCreateCountry" required></select></label>
       <label class="field"><span data-staff-label="staffPhone">رقم واتساب</span><input id="staffCreatePhone" type="tel" dir="ltr" maxlength="40" required></label>
       <label class="field"><span data-staff-label="staffRole">الدور الوظيفي</span><select name="role" required><option value="" data-staff-label="staffChooseRole">اختر الدور</option><option value="profile" data-staff-label="staffProfileOnly">حساب موظف</option><option value="reviewer" data-staff-label="reviewerRole">مراجع</option><option value="accountant" data-staff-label="accountantRole">محاسب</option><option value="admin" data-staff-label="staffAdmin">مدير المنصة</option></select></label>
-      <label class="field"><span data-staff-label="staffPassword">كلمة المرور (12 حرفًا على الأقل)</span><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+      <label class="field"><span data-staff-label="staffPassword">كلمة المرور (اختيارية)</span><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password"></label>
     </div>
     <button type="submit" class="btn btn-main" data-staff-label="staffCreate">إضافة موظف</button>
     <p id="staffCreatedStatus" role="status"></p>

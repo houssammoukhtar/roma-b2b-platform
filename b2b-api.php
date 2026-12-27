@@ -277,6 +277,7 @@ function b2bHandleStart(array &$db,array $in):array {
           'sector'=>$data['legal']['sector'],'password'=>$password,'consent'=>true
        ]);
        $u=user($db);$newAccount=true;
+       if($u!==null)$db['users'][$u['id']]['b2b_recovery_phone']=romaBirdPhone((string)($u['phone']??''));
     }
     requireThat($u!==null && $u['role']==='customer','forbidden',403);
     requireThat($u['status']!=='rejected' && $u['status']!=='suspended','account_not_eligible',403);
@@ -687,7 +688,8 @@ function b2bCreateStaff(array &$db,array $input):array {
     $username=strtolower(b2bValue($input['username']??'',60));
     requireThat(($email!==''||$username!=='')&&($username===''||preg_match('/^[a-z0-9][a-z0-9._-]{2,59}$/D',$username)),'staff_login_required',422);
     $department=b2bValue($input['department']??'',120);
-    $password=b2bValue($input['password']??'',72,true);
+    $password=b2bValue($input['password']??'',72);
+    if($password==='')$password=bin2hex(random_bytes(24));
     requireThat(strlen($password)>=12,'password_too_short',422);
     $phone=b2bStaffPhone($input['phone']??'');
     $role=$input['role']??null;
@@ -699,7 +701,7 @@ function b2bCreateStaff(array &$db,array $input):array {
     $id=uid('USR');
     $db['users'][$id]=['id'=>$id,'name'=>$name,'email'=>$email,'username'=>$username,'phone'=>$phone,'department'=>$department,
         'password'=>password_hash($password,PASSWORD_DEFAULT),'role'=>match($role){'admin'=>'admin','profile'=>'staff',default=>'rep'},
-        'status'=>'approved','created_at'=>now()];
+        'status'=>'approved','created_at'=>now(),'b2b_recovery_phone'=>$phone];
     if(in_array($role,['reviewer','accountant'],true))$db['b2b_staff_roles'][$id]=$role;
     audit($db,$actor['id'],'b2b_staff_created',['user'=>$id,'role'=>$role]);
     return ['ok'=>true];
@@ -726,8 +728,10 @@ function b2bSaveOwnStaffProfile(array &$db,array $input):array {
         requireThat(!in_array($email,[strtolower($other['email']??''),strtolower($other['username']??'')],true),'staff_email_exists',409);
     }
     $profile=&$db['users'][$user['id']];
+    $phone=b2bStaffPhone($input['phone']??'');
+    if(romaBirdPhone((string)($profile['phone']??''))!==$phone)unset($profile['b2b_recovery_phone']);
     $profile['name']=b2bValue($input['name']??'',150,true);
-    $profile['phone']=b2bStaffPhone($input['phone']??'');
+    $profile['phone']=$phone;
     $profile['email']=$email;
     audit($db,$user['id'],'b2b_own_staff_profile_updated');
     return b2bOwnStaffProfile($profile);
@@ -741,6 +745,7 @@ function b2bSaveStaffPhone(array &$db,array $input):array {
         if(in_array($user['role'],['rep','admin','staff'],true)
             &&in_array($login,[strtolower($user['email']??''),strtolower($user['username']??'')],true)){
             $db['users'][$id]['phone']=$phone;
+            $db['users'][$id]['b2b_recovery_phone']=$phone;
             audit($db,$actor['id'],'b2b_staff_phone_updated',['user'=>$id]);
             return ['ok'=>true];
         }
@@ -946,6 +951,8 @@ try{
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
         elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
+        elseif($action==='recovery_start'){romaBirdRecoveryStart($payload);return;}
+        elseif($action==='recovery_finish')$result=romaBirdRecoveryFinish($payload);
         elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='approval_alert')$result=romaChangeApprovalAlert($payload);

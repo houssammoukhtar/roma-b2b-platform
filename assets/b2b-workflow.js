@@ -77,7 +77,7 @@ const labels={
  staffSavePhone:['حفظ الرقم','Save number','نمبر محفوظ کریں'],
  staffPhoneSaved:['تم حفظ رقم واتساب.','WhatsApp number saved.','واٹس ایپ نمبر محفوظ ہو گیا۔'],
  staffChooseRole:['اختَر الدور','Choose a role','کردار منتخب کریں'],
- staffPassword:['كلمة المرور (12 حرفًا على الأقل)','Password (at least 12 characters)','پاس ورڈ (کم از کم 12 حروف)'],
+ staffPassword:['كلمة المرور (اختيارية، يعيّنها الموظف عبر واتساب عند تركها فارغة)','Password (optional; leave blank for WhatsApp setup)','پاس ورڈ (اختیاری، واٹس ایپ سے ترتیب کے لیے خالی چھوڑیں)'],
  staffCreated:['تم إنشاء حساب الموظف.','Employee account created.','ملازم کا اکاؤنٹ بن گیا۔'],
  staff_email_exists:['البريد مرتبط بحساب موجود. حمّل الحساب لتعديل رقمه.','This email has an account. Load it to update its number.','یہ ای میل موجودہ اکاؤنٹ سے منسلک ہے۔'],
  invalid_contact_phone:['راجع الرقم ورمز الدولة المختار.','Check the number and selected country code.','نمبر اور منتخب ملکی کوڈ دیکھیں۔'],
@@ -468,7 +468,7 @@ async function showStatus(){
   if((who.whatsapp_login||who.email_login)&&!$('#codeSignIn')){
    const link=document.createElement('a');
    link.id='codeSignIn';link.className='flow-secondary';
-   link.href='login.html?lang='+locale;link.textContent=label('codeLogin');
+   link.href='login.html?mode=code&lang='+locale;link.textContent=label('codeLogin');
    $('#statusLogin').append(link);
   }
   return;
@@ -1030,7 +1030,9 @@ if(page==='review'){
  $$('[data-staff-label]').forEach(el=>el.textContent=label(el.dataset.staffLabel));
  $$('#reviewFilter option[value]:not([value=""])').forEach(option=>option.textContent=label(option.value));
  $$('[data-decision]').forEach(button=>button.textContent=label(button.dataset.decision));
- $('#reviewSignIn').href='/portal.php?lang='+(locale==='ur'?'en':locale)+'#login';
+ const signInParams=new URLSearchParams({lang:locale,next:'review'});
+ if(pageQuery.has('id'))signInParams.set('review',pageQuery.get('id'));
+ $('#reviewSignIn').href='login.html?'+signInParams;
  $('#deskTitle').tabIndex=-1;
  $('.desk-top a[href="status.html"]').href='status.html?lang='+locale;
  document.title=label('staffTitle');
