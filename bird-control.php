@@ -99,7 +99,7 @@ function romaChangeApprovalAlert(array $input):array
     return romaDeliveryStatus($settings);
 }
 
-function romaTestApprovalAlert():array
+function romaTestApprovalAlert(array $input=[]):array
 {
     $actor=transaction(function(&$db){
         $actor=auth($db,['admin']);
@@ -109,6 +109,18 @@ function romaTestApprovalAlert():array
     $settings=romaIntegrationSettings();
     $route=$settings['workflow']['whatsapp']??[];
     $target=$route['approval_alert']??[];
+    $login=strtolower(b2bValue($input['test_login']??'',200));
+    if($login!==''){
+        $target=transaction(function($db)use($login){
+            foreach($db['users'] as $user){
+                if(in_array($user['role']??'',['admin','rep','staff'],true)&&($user['status']??'')==='approved'
+                    &&in_array($login,[strtolower($user['username']??''),strtolower($user['email']??'')],true)){
+                    return ['user_id'=>$user['id'],'phone'=>$user['phone']??''];
+                }
+            }
+            throw new AppError('staff_user_not_found',404);
+        },false);
+    }
     $phone=romaBirdPhone($target['phone']??'');
     requireThat($phone!==null,'approval_recipient_required',409);
     $connection=romaBirdConnection($settings);
@@ -116,15 +128,17 @@ function romaTestApprovalAlert():array
     $id=uid('B2BA');
     $template=romaBirdNotice(['event'=>'approval_test','application'=>$id,'locale'=>'ar'],$route);
     requireThat($template!==null,'bird_channel_unavailable',409);
-    transaction(function(&$db)use($id,$target,$actor){
+    transaction(function(&$db)use($id,$target,$actor,$login){
         $approver=$db['users'][$target['user_id']??'']??null;
-        requireThat(($approver['role']??'')==='admin'&&($approver['status']??'')==='approved','approval_user_required',422);
+        requireThat(($approver['status']??'')==='approved'&&in_array($approver['role']??'',
+            $login===''?['admin']:['admin','rep','staff'],true),'approval_user_required',422);
         $now=gmdate(DATE_ATOM);
         $db['b2b_applications'][$id]=[
             'id'=>$id,'user_id'=>'','account_type'=>'cash','status'=>'submitted','locale'=>'ar',
             'data'=>['legal'=>['company'=>'ROMA QA · اختبار رابط اعتماد واتساب'],'owner'=>['name'=>'اختبار روما','email'=>'']],
             'documents'=>[],'accounting'=>[],'history'=>[],'section_review'=>b2bNewSections('cash'),
             'created_at'=>$now,'updated_at'=>$now,'qa_tag'=>'bird_approval_test','approval_link_test'=>true,
+            'approval_test_recipient'=>$target['user_id'],
         ];
         audit($db,$actor['id'],'bird_approval_alert_test_created',['application'=>$id]);
     });
@@ -132,6 +146,10 @@ function romaTestApprovalAlert():array
     [$status,$reply]=romaIntegrationRequest($connection['url'],$connection['authorization'],
         romaBirdMessage($connection,$phone,uid('MSG'),$template));
     requireThat($status>=200&&$status<300&&!empty($reply['id']),'approval_test_send_failed',502);
+    transaction(function(&$db)use($id,$reply){
+        $db['b2b_applications'][$id]['approval_test_message']=$reply['id'];
+    });
+    if($login!=='')return ['ok'=>true,'test_id'=>$id,'delivery'=>'accepted'];
     $current=romaUpdateBirdSettings(function(array $current)use($id,$target){
         $saved=$current['workflow']['whatsapp']['approval_alert']??[];
         requireThat(($saved['user_id']??null)===$target['user_id']&&($saved['phone']??null)===$target['phone'],
@@ -140,6 +158,22 @@ function romaTestApprovalAlert():array
         return $current;
     });
     return romaDeliveryStatus($current);
+}
+
+function romaApprovalTestDelivery(string $id):array
+{
+    $message=transaction(function($db)use($id){
+        auth($db,['admin']);
+        $test=b2bRecord($db,$id);
+        requireThat(!empty($test['approval_link_test'])&&!empty($test['approval_test_message']),'not_found',404);
+        return $test['approval_test_message'];
+    },false);
+    $connection=romaBirdConnection(romaIntegrationSettings());
+    requireThat($connection!==null,'bird_channel_unavailable',409);
+    session_write_close();
+    [$status,$result]=romaIntegrationRequest($connection['url'].'/'.rawurlencode($message),$connection['authorization']);
+    requireThat($status===200&&is_string($result['status']??null),'approval_test_status_unavailable',502);
+    return ['ok'=>true,'delivery'=>$result['status']];
 }
 
 function romaUpdateBirdSettings(callable $change):array

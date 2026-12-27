@@ -877,10 +877,18 @@ try{
            }
            throw new AppError('staff_user_not_found',404);
         },false);
+     }elseif($action==='approval_test_delivery'){
+        $result=romaApprovalTestDelivery(b2bValue($_GET['id']??'',100,true));
      }elseif($action==='staff_detail'){
         $result=transaction(function($db){
-           $actor=b2bStaff($db);
+           $actor=auth($db);
            $app=b2bRecord($db,b2bValue($_GET['id']??'',100,true));
+           if(!empty($app['approval_link_test'])){
+              requireThat($actor['role']==='admin'||($app['approval_test_recipient']??null)===$actor['id'],'forbidden',403);
+              unset($app['approval_test_message'],$app['approval_test_recipient']);
+              return ['ok'=>true,'application'=>$app,'can_follow_up'=>false];
+           }
+           b2bStaff($db);
            $canFollowUp=b2bCanFollowUp($db,$app,$actor);
            requireThat(b2bCanViewApplication($db,$app,$actor),'forbidden',403);
            return ['ok'=>true,'application'=>b2bVisibleApplication($app,true,$canFollowUp&&b2bHasStaffRight($db,$actor,'notes')),'can_follow_up'=>$canFollowUp];
@@ -941,7 +949,7 @@ try{
         elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='approval_alert')$result=romaChangeApprovalAlert($payload);
-        elseif($action==='approval_alert_test')$result=romaTestApprovalAlert();
+        elseif($action==='approval_alert_test')$result=romaTestApprovalAlert($payload);
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));

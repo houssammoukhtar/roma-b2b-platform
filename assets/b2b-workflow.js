@@ -56,6 +56,10 @@ const labels={
  approvalPhone:['واتساب المسؤول مع رمز الدولة','Approver’s WhatsApp number with country code','ملکی کوڈ کے ساتھ منتظم کا واٹس ایپ نمبر'],
  saveApprovalAlert:['حفظ المستلم','Save recipient','وصول کنندہ محفوظ کریں'],
  testApprovalAlert:['إرسال اختبار واتساب','Send WhatsApp test','واٹس ایپ آزمائش بھیجیں'],
+ staffWhatsappTest:['اختبار واتساب لموظف','Employee WhatsApp test','ملازم کے واٹس ایپ کی آزمائش'],
+ staffWhatsappCheck:['تحقق من حالة التسليم','Check delivery status','ترسیل کی حالت دیکھیں'],
+ staffWhatsappStatus:['حالة التسليم في Bird','Delivery status in Bird','Bird میں ترسیل کی حالت'],
+ staffWhatsappConfirm:['إرسال اختبار واحد لرقم واتساب الموظف المسجل؟','Send one test to the employee’s saved WhatsApp number?','ملازم کے محفوظ واٹس ایپ نمبر پر ایک آزمائش بھیجیں؟'],
  enableApprovalAlert:['تشغيل تنبيهات الاعتماد','Enable approval alerts','منظوری کی اطلاعات فعال کریں'],
  openApprovalTest:['فتح طلب الاختبار','Open test application','آزمائشی درخواست کھولیں'],
  approvalTestConfirm:['إرسال رسالة واتساب واحدة للمستلم المحفوظ؟','Send one WhatsApp message to the saved recipient?','محفوظ وصول کنندہ کو ایک واٹس ایپ پیغام بھیجیں؟'],
@@ -616,6 +620,7 @@ async function showDeliverySettings(){
   }
   const alert=state.approval_alert;
   if(alert){
+   $('#staffWhatsappTestForm').hidden=false;
    $('#approvalAlertForm').hidden=false;
    $('#approvalEmail').value=alert.email;
    $('#approvalPhone').value=alert.phone;
@@ -654,6 +659,32 @@ $('#approvalAlertForm')?.addEventListener('submit',event=>{event.preventDefault(
 $('#testApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('test'));
 $('#enableApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('enable'));
 $('#pauseApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('pause'));
+let staffTestId='';
+$('#staffWhatsappTestForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!window.confirm(label('staffWhatsappConfirm')))return;
+ const button=event.currentTarget.querySelector('button[type="submit"]');
+ button.disabled=true;
+ try{
+  const data=await api('approval_alert_test',{test_login:$('#staffTestLogin').value.trim()});
+  staffTestId=data.test_id;
+  const link=$('#staffTestLink');
+  link.href='review.html?lang='+locale+'&id='+encodeURIComponent(staffTestId);
+  link.hidden=false;
+  $('#checkStaffTest').hidden=false;
+  $('#staffTestStatus').textContent=label('staffWhatsappStatus')+' · '+data.delivery;
+ }catch(error){staffError(error);}
+ finally{button.disabled=false;}
+});
+$('#checkStaffTest')?.addEventListener('click',async event=>{
+ const button=event.currentTarget;
+ button.disabled=true;
+ try{
+  const data=await api('approval_test_delivery',null,null,null,'&id='+encodeURIComponent(staffTestId));
+  $('#staffTestStatus').textContent=label('staffWhatsappStatus')+' · '+data.delivery;
+ }catch(error){staffError(error);}
+ finally{button.disabled=false;}
+});
 const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl',departments:'#staffDepartments'};
 const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle',departments:'departments'};
 function showStaffView(view){
@@ -1005,16 +1036,25 @@ if(page==='review'){
  document.title=label('staffTitle');
 }
 if(page==='review')session().then(async s=>{
+ const id=pageQuery.get('id');
  const canEditProfile=s.authenticated&&['admin','rep','staff'].includes(s.user?.role);
  if(canEditProfile){
   const link=$('#ownStaffProfileLink');
   link.href='review.html?view=profile&lang='+locale;
   link.hidden=false;
-  if(pageQuery.get('view')==='profile'||!s.staff_role){await showOwnStaffProfile();return;}
+  if(pageQuery.get('view')==='profile'||(!s.staff_role&&!id)){await showOwnStaffProfile();return;}
+  if(!s.staff_role&&id){
+   $('#reviewMain').hidden=false;
+   $('#reviewLoading').hidden=true;
+   document.body.setAttribute('data-approval-desk','');
+   $('#deskTitle').textContent=label('openApprovalTest');
+   $('#detailClose').hidden=true;
+   await detail(id);
+   return;
+  }
  }
  if(!s.authenticated||!['admin','reviewer','accountant'].includes(s.staff_role)){ $('#reviewLoading').hidden=true;$('#reviewDenied').hidden=false;return;}
  await list();
- const id=new URLSearchParams(location.search).get('id');
  if(id&&staffAccess.groups.length)await detail(id);
 }).catch(e=>{$('#reviewLoading').hidden=true;staffError(e);});
 })();

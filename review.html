@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-workflow-guide-v2" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-staff-message-test" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -121,6 +121,16 @@
         <button type="button" id="pauseApprovalAlert" class="flow-secondary" data-staff-label="deliveryDisable">إيقاف</button>
         <a id="openApprovalTest" class="flow-secondary" data-staff-label="openApprovalTest" hidden>فتح طلب الاختبار</a>
       </div>
+    </form>
+    <form id="staffWhatsappTestForm" class="flow-panel" hidden>
+      <h3 data-staff-label="staffWhatsappTest">اختبار واتساب لموظف</h3>
+      <label class="field"><span data-staff-label="staffLookup">البريد الوظيفي أو اسم المستخدم</span><input id="staffTestLogin" required maxlength="200" dir="ltr"></label>
+      <div class="flow-actions-inline">
+        <button type="submit" class="flow-secondary" data-staff-label="testApprovalAlert">إرسال اختبار واتساب</button>
+        <button type="button" id="checkStaffTest" class="flow-secondary" data-staff-label="staffWhatsappCheck" hidden>تحقق من حالة التسليم</button>
+        <a id="staffTestLink" class="flow-secondary" data-staff-label="openApprovalTest" hidden>فتح طلب الاختبار</a>
+      </div>
+      <p id="staffTestStatus" role="status"></p>
     </form>
   </div>
 </section>
