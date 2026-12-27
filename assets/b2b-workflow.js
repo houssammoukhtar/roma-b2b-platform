@@ -265,7 +265,6 @@ const labels={
 const copyIndex={ar:0,en:1,ur:2}[locale];
 const label=(key)=>labels[key]?.[copyIndex]||key;
 const docText=key=>window.romaDocumentText?.(key,locale);
-for(const status of [...Object.keys(stateName),'waiting_customer'])stateName[status]=label(status);
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
 const localePicker=document.createElement('select');
 localePicker.setAttribute('aria-label',label('language'));

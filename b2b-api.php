@@ -960,10 +960,6 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
-        elseif($action==='customer_dashboard_demo'){
-           require __DIR__.'/customer-dashboard-demo.php';
-           $result=transaction(fn(&$db)=>b2bCreateDashboardDemo($db,$payload));
-        }
         elseif($action==='logout'){
            $_SESSION=[];
            session_regenerate_id(true);
