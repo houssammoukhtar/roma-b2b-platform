@@ -63,17 +63,17 @@ function romaChangeApprovalAlert(array $input):array
     requireThat(in_array($mode,['save','enable','pause'],true),'invalid_input',422);
     $target=[];
     if($mode==='save'){
-        $email=b2bContactEmail($input['email']??'',true);
+        $login=strtolower(b2bValue($input['email']??'',200,true));
         $phone=romaBirdPhone(b2bValue($input['phone']??'',40,true));
         requireThat($phone!==null,'invalid_input',422);
-        $userId=transaction(function($db)use($email){
+        $userId=transaction(function($db)use($login){
             foreach($db['users']??[] as $person){
                 if($person['role']==='admin'&&$person['status']==='approved'
-                    &&strtolower($person['email']??'')===$email)return $person['id'];
+                    &&in_array($login,[strtolower($person['email']??''),strtolower($person['username']??'')],true))return $person['id'];
             }
             throw new AppError('approval_user_required',422);
         },false);
-        $target=['email'=>$email,'phone'=>$phone,'user_id'=>$userId,'enabled_at'=>null];
+        $target=['email'=>$login,'phone'=>$phone,'user_id'=>$userId,'enabled_at'=>null];
     }
     $settings=romaUpdateBirdSettings(function(array $settings)use($mode,$target){
         $route=$settings['workflow']['whatsapp']??[];

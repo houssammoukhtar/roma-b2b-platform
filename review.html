@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-staff-phone" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-staff-profile" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -21,6 +21,7 @@
     <a href="/" data-staff-label="staffHome">الرئيسية</a>
     <a href="status.html" data-staff-label="staffTracking">متابعة طلب عميل</a>
     <a id="deskMode" hidden></a>
+    <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" hidden>بيانات حسابي</a>
   </div>
 </header>
 <main class="desk-main">
@@ -29,6 +30,19 @@
     <h1 data-staff-label="staffTitle">لوحة إدارة روما B2B</h1>
     <p data-staff-label="staffDenied">يلزم حساب موظف مصرح له.</p>
     <a href="/portal.php?lang=ar#login" id="reviewSignIn" class="btn btn-main" data-staff-label="staffLogin">تسجيل الدخول</a>
+  </section>
+  <section class="desk-surface" id="ownStaffProfilePanel" hidden>
+    <header class="desk-panel-head"><h1 data-staff-label="ownStaffProfile">بيانات حسابي</h1><p id="ownStaffDepartment"></p></header>
+    <form class="desk-panel-body" id="ownStaffProfileForm">
+      <div class="form-fields">
+        <label class="field"><span data-staff-label="staffName">الاسم الكامل</span><input name="name" maxlength="150" required></label>
+        <label class="field"><span data-staff-label="staffOptionalEmail">البريد الوظيفي (اختياري مع اسم مستخدم)</span><input name="email" type="email" maxlength="200" dir="ltr"></label>
+        <label class="field"><span data-staff-label="staffCountry">الدولة ورمز الاتصال</span><select id="ownStaffCountry" required></select></label>
+        <label class="field"><span data-staff-label="staffPhone">رقم واتساب</span><input id="ownStaffPhone" type="tel" dir="ltr" maxlength="40" required></label>
+      </div>
+      <button type="submit" class="btn btn-main" data-staff-label="saveOwnStaffProfile">حفظ البيانات</button>
+      <p id="ownStaffStatus" role="status"></p>
+    </form>
   </section>
   <div id="reviewMain" class="desk-layout" hidden>
     <aside class="desk-sidebar"><span class="desk-sidebar-title" data-staff-label="staffTitle">لوحة إدارة روما B2B</span><nav id="staffGroups" aria-label="أقسام الإدارة"></nav><button type="button" id="deskMore" aria-controls="staffManagement staffTools" aria-expanded="false" data-staff-label="deskMore" hidden>أقسام الإدارة</button></aside>
@@ -73,10 +87,12 @@
   <form id="staffCreateForm">
     <div class="form-fields">
       <label class="field"><span data-staff-label="staffName">الاسم الكامل</span><input name="name" maxlength="150" required></label>
-      <label class="field"><span data-staff-label="staffEmail">البريد الإلكتروني</span><input name="email" type="email" maxlength="200" dir="ltr" required></label>
+      <label class="field"><span data-staff-label="staffOptionalEmail">البريد الوظيفي (اختياري مع اسم مستخدم)</span><input name="email" type="email" maxlength="200" dir="ltr"></label>
+      <label class="field"><span data-staff-label="staffUsername">اسم المستخدم</span><input name="username" maxlength="60" dir="ltr" autocomplete="off"></label>
+      <label class="field"><span data-staff-label="staffDepartment">الإدارة</span><input name="department" maxlength="120"></label>
       <label class="field"><span data-staff-label="staffCountry">الدولة ورمز الاتصال</span><select id="staffCreateCountry" required></select></label>
       <label class="field"><span data-staff-label="staffPhone">رقم واتساب</span><input id="staffCreatePhone" type="tel" dir="ltr" maxlength="40" required></label>
-      <label class="field"><span data-staff-label="staffRole">الدور الوظيفي</span><select name="role" required><option value="" data-staff-label="staffChooseRole">اختر الدور</option><option value="reviewer" data-staff-label="reviewerRole">مراجع</option><option value="accountant" data-staff-label="accountantRole">محاسب</option><option value="admin" data-staff-label="staffAdmin">مدير المنصة</option></select></label>
+      <label class="field"><span data-staff-label="staffRole">الدور الوظيفي</span><select name="role" required><option value="" data-staff-label="staffChooseRole">اختر الدور</option><option value="profile" data-staff-label="staffProfileOnly">حساب موظف</option><option value="reviewer" data-staff-label="reviewerRole">مراجع</option><option value="accountant" data-staff-label="accountantRole">محاسب</option><option value="admin" data-staff-label="staffAdmin">مدير المنصة</option></select></label>
       <label class="field"><span data-staff-label="staffPassword">كلمة المرور (12 حرفًا على الأقل)</span><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
     </div>
     <button type="submit" class="btn btn-main" data-staff-label="staffCreate">إضافة موظف</button>
@@ -91,7 +107,7 @@
       <h3 data-staff-label="approvalAlert">إشعار طلب اعتماد جديد</h3>
       <p id="approvalAlertStatus" role="status"></p>
       <div class="form-fields">
-        <label class="field"><span data-staff-label="approvalEmail">بريد حساب الأدمن المسؤول</span><input id="approvalEmail" type="email" dir="ltr" required maxlength="200"></label>
+        <label class="field"><span data-staff-label="approvalEmail">بريد أو اسم مستخدم الأدمن المسؤول</span><input id="approvalEmail" type="text" dir="ltr" required maxlength="200"></label>
         <label class="field"><span data-staff-label="approvalPhone">واتساب المسؤول مع رمز الدولة</span><input id="approvalPhone" type="tel" dir="ltr" required maxlength="40"></label>
       </div>
       <div class="flow-actions-inline">

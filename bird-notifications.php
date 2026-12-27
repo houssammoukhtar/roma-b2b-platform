@@ -27,7 +27,8 @@ function romaPendingNotifications(string $channel,?int $enabledAt,?int $approval
             if($since===null||($approval&&$channel!=='whatsapp')||!romaNotificationEligible($db,$notice,$channel,$since))continue;
             if($approval&&(($approver['role']??'')!=='admin'||($approver['status']??'')!=='approved'
                 ||($target['phone']??null)!==($notice['phone']??null)
-                ||strcasecmp($approver['email']??'',$notice['recipient']??'')!==0))continue;
+                ||(isset($notice['staff_id'])?$notice['staff_id']!==$approver['id']
+                    :strcasecmp($approver['email']??'',$notice['recipient']??'')!==0)))continue;
             $status=$notice[$channel]['status']??'queued';
             if($status==='template_required'&&strtotime($notice[$channel]['updated_at']??'')>time()-900)continue;
             if(!in_array($status,['queued','template_required','accepted','sent','sending_accepted','processing'],true))continue;

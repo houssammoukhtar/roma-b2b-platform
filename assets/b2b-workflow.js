@@ -52,7 +52,7 @@ const labels={
  openManagement:['إدارة المنصة','Manage platform','پلیٹ فارم کا انتظام'],
  openApprovals:['قائمة الاعتماد','Approval queue','منظوری کی فہرست'],
  approvalAlert:['إشعار طلب اعتماد جديد','New approval alerts','نئی منظوری کی اطلاع'],
- approvalEmail:['بريد حساب الأدمن المسؤول','Approving administrator email','منظوری دینے والے منتظم کی ای میل'],
+ approvalEmail:['بريد أو اسم مستخدم الأدمن المسؤول','Approving administrator email or username','منتظم کی ای میل یا صارف نام'],
  approvalPhone:['واتساب المسؤول مع رمز الدولة','Approver’s WhatsApp number with country code','ملکی کوڈ کے ساتھ منتظم کا واٹس ایپ نمبر'],
  saveApprovalAlert:['حفظ المستلم','Save recipient','وصول کنندہ محفوظ کریں'],
  testApprovalAlert:['إرسال اختبار واتساب','Send WhatsApp test','واٹس ایپ آزمائش بھیجیں'],
@@ -78,6 +78,14 @@ const labels={
  staff_email_exists:['البريد مرتبط بحساب موجود. حمّل الحساب لتعديل رقمه.','This email has an account. Load it to update its number.','یہ ای میل موجودہ اکاؤنٹ سے منسلک ہے۔'],
  invalid_contact_phone:['راجع الرقم ورمز الدولة المختار.','Check the number and selected country code.','نمبر اور منتخب ملکی کوڈ دیکھیں۔'],
  staffAdminConfirm:['إنشاء حساب بصلاحيات مدير المنصة؟','Create an account with platform administrator access?','پلیٹ فارم منتظم کی رسائی کے ساتھ اکاؤنٹ بنائیں؟'],
+ ownStaffProfile:['بيانات حسابي','My profile','میری پروفائل'],
+ saveOwnStaffProfile:['حفظ البيانات','Save profile','پروفائل محفوظ کریں'],
+ ownStaffSaved:['تم حفظ بيانات حسابك.','Your profile was saved.','آپ کی پروفائل محفوظ ہو گئی۔'],
+ staffOptionalEmail:['البريد الوظيفي (اختياري مع اسم مستخدم)','Work email (optional with a username)','دفتری ای میل (صارف نام کے ساتھ اختیاری)'],
+ staffUsername:['اسم المستخدم','Username','صارف نام'],
+ staffDepartment:['الإدارة','Department','شعبہ'],
+ staffProfileOnly:['حساب موظف','Employee profile','ملازم پروفائل'],
+ staff_login_required:['أدخل بريدًا وظيفيًا أو اسم مستخدم صالحًا.','Enter a work email or a valid username.','دفتری ای میل یا درست صارف نام درج کریں۔'],
  approval_user_required:['اختَر بريد حساب أدمن نشط في روما B2B.','Use an active Roma B2B administrator email.','فعال روما بی ٹو بی منتظم کی ای میل درج کریں۔'],
  approvalReady:['إشعار الاعتماد مفعّل للرقم المحدد.','Approval alerts are on for the selected number.','منتخب نمبر کے لیے منظوری کی اطلاعات فعال ہیں۔'],
  approvalPaused:['إشعار الاعتماد موقوف.','Approval alerts are paused.','منظوری کی اطلاعات موقوف ہیں۔'],
@@ -821,12 +829,43 @@ if(page==='review'){
  const codes=window.romaDialingCodes||{};
  staffCountries=['EG','SA',...Object.keys(codes).filter(iso=>iso!=='EG'&&iso!=='SA')
   .sort((a,b)=>byName.compare(names.of(a),names.of(b)))];
- for(const id of ['staffContactCountry','staffCreateCountry']){
+ for(const id of ['staffContactCountry','staffCreateCountry','ownStaffCountry']){
   const select=$('#'+id);
   select.add(new Option(label('staffChooseCountry'),''));
   for(const iso of staffCountries)select.add(new Option(names.of(iso)+' (+'+codes[iso][0]+')',iso));
  }
 }
+function setStaffPhoneFields(country,field,phone){
+ const codes=window.romaDialingCodes||{};
+ const international=phone.replace(/[\s().-]/g,'');
+ const iso=[...staffCountries].sort((a,b)=>codes[b][0].length-codes[a][0].length)
+  .find(code=>international.startsWith('+'+codes[code][0]));
+ country.value=iso||'';
+ field.value=phone;
+}
+async function showOwnStaffProfile(){
+ const profile=await api('own_staff_profile');
+ const form=$('#ownStaffProfileForm');
+ form.elements.name.value=profile.name;
+ form.elements.email.value=profile.email;
+ $('#ownStaffDepartment').textContent=profile.department;
+ setStaffPhoneFields($('#ownStaffCountry'),$('#ownStaffPhone'),profile.phone);
+ $('#ownStaffProfilePanel').hidden=false;
+ $('#reviewLoading').hidden=true;
+}
+$('#ownStaffProfileForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=form.querySelector('button');
+ button.disabled=true;
+ const status=$('#ownStaffStatus');
+ status.textContent='';
+ try{
+  const phone=staffPhoneNumber($('#ownStaffCountry').value,$('#ownStaffPhone').value);
+  await api('own_staff_profile',{...Object.fromEntries(new FormData(form)),phone});
+  status.textContent=label('ownStaffSaved');
+ }catch(error){status.textContent=label(labels[error.message]?error.message:'staffError');}
+ finally{button.disabled=false;}
+});
 function staffPhoneNumber(country,value){
  const [code,trunk]=window.romaDialingCodes?.[country]||[];
  if(!code)throw new Error('invalid_contact_phone');
@@ -886,13 +925,7 @@ $('#loadStaffProfile')?.addEventListener('click',async()=>{
   const profile=await api('staff_profile',null,null,null,'&email='+encodeURIComponent(email));
   if($('#staffEmail').value.trim().toLowerCase()!==email)return;
   profileEmail=email;
-  const phone=profile.phone||'';
-  const codes=window.romaDialingCodes||{};
-  const international=phone.replace(/[\s().-]/g,'');
-  const iso=[...staffCountries].sort((a,b)=>codes[b][0].length-codes[a][0].length)
-   .find(code=>international.startsWith('+'+codes[code][0]));
-  $('#staffContactCountry').value=iso||'';
-  $('#staffContactPhone').value=phone;
+  setStaffPhoneFields($('#staffContactCountry'),$('#staffContactPhone'),profile.phone||'');
   $('#staffContactForm').hidden=false;
   $('#staffProfileName').textContent=profile.name;
   $('#staffRole').value=profile.role==='none'?'reviewer':profile.role;
@@ -935,6 +968,13 @@ if(page==='review'){
  document.title=label('staffTitle');
 }
 if(page==='review')session().then(async s=>{
+ const canEditProfile=s.authenticated&&['admin','rep','staff'].includes(s.user?.role);
+ if(canEditProfile){
+  const link=$('#ownStaffProfileLink');
+  link.href='review.html?view=profile&lang='+locale;
+  link.hidden=false;
+  if(pageQuery.get('view')==='profile'||!s.staff_role){await showOwnStaffProfile();return;}
+ }
  if(!s.authenticated||!['admin','reviewer','accountant'].includes(s.staff_role)){ $('#reviewLoading').hidden=true;$('#reviewDenied').hidden=false;return;}
  await list();
  const id=new URLSearchParams(location.search).get('id');
