@@ -760,6 +760,9 @@ try{
         header('Content-Type: '.$doc['mime']);
         header('Content-Disposition: attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/','',$doc['id']).'.'.$ext.'"');
         echo decryptBytes((string)file_get_contents($path));exit;
+     }elseif($action==='document_policy'){
+        transaction(fn($db)=>auth($db,['admin']),false);
+        $result=romaDocumentPolicyResponse(romaIntegrationSettings());
      }elseif($action==='delivery_settings'){
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDeliveryStatus(romaIntegrationSettings());
@@ -787,7 +790,23 @@ try{
   }elseif($_SERVER['REQUEST_METHOD']==='POST'){
      requireThat(hash_equals($_SESSION['csrf'],(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'')),'csrf_failed',403);
      requireThat((int)($_SERVER['CONTENT_LENGTH']??0)<=20000000,'file_too_large',413);
-     if($action==='upload'){
+     if($action==='document_test'){
+        transaction(function(&$db){
+           auth($db,['admin']);
+           b2bRateLimit($db,'document_test',20);
+        });
+        $slot=$_POST['slot']??'';
+        requireThat(is_string($slot)&&array_key_exists($slot,romaDocumentRules())&&is_array($_FILES['file']??null),'invalid_input',422);
+        $rawPolicy=$_POST['policy']??null;
+        requireThat(is_string($rawPolicy)&&strlen($rawPolicy)<=65000,'invalid_input',422);
+        $testPolicy=json_decode($rawPolicy,true,20,JSON_THROW_ON_ERROR);
+        requireThat(is_array($testPolicy),'invalid_input',422);
+        $settings=romaIntegrationSettings();
+        $settings['workflow']['documents']=romaDocumentPolicyInput($testPolicy,$settings);
+        $file=b2bValidateFile($_FILES['file'],$slot);
+        session_write_close();
+        $result=['ok'=>true,'review'=>romaDocumentReview($slot,$file,$settings)];
+     }elseif($action==='upload'){
         requireThat(isset($_FILES['file'])&&is_array($_FILES['file']),'invalid_file');
         $slot=b2bValue($_POST['slot']??'',90,true);
         $file=$_FILES['file'];
@@ -811,6 +830,7 @@ try{
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
         elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
+        elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));

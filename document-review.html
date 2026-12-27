@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>إعدادات فحص المستندات | روما B2B</title>
+  <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
+  <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
+  <link rel="stylesheet" href="assets/roma-review.css?v=2">
+  <script src="assets/document-review-admin.js?v=1" defer></script>
+</head>
+<body class="roma-review">
+<header class="desk-top">
+  <a class="desk-brand" href="/"><img src="/assets.7903/branding/roma-group-logo.png" width="118" alt="Roma Trading Group"><span dir="ltr">B2B</span></a>
+  <nav class="desk-top-actions">
+    <a id="reviewLink" href="review.html" data-copy="review">مراجعة الطلبات</a>
+    <a id="integrationsLink" href="/roma-integrations/" data-copy="keys">مفاتيح التكاملات</a>
+    <select id="language"><option value="ar">العربية</option><option value="en">English</option><option value="ur">اردو</option></select>
+  </nav>
+</header>
+<main class="desk-main">
+  <section class="desk-surface">
+    <header class="desk-panel-head"><h1 data-copy="title">إعدادات فحص المستندات</h1><p data-copy="intro"></p></header>
+    <div class="desk-panel-body">
+      <p id="outcome" role="status" aria-live="polite"></p>
+      <a href="/portal.php?lang=ar#login" id="signIn" class="btn btn-main" data-copy="signIn" hidden>تسجيل الدخول</a>
+      <form id="policyForm" hidden>
+        <div class="form-fields">
+          <label class="field"><span data-copy="provider">المزوّد</span>
+            <select id="provider" required><option value="openai">OpenAI</option><option value="claude">Claude</option></select>
+          </label>
+          <label class="field"><span data-copy="model">معرّف النموذج</span>
+            <input id="model" dir="ltr" maxlength="120" required pattern="[A-Za-z0-9][A-Za-z0-9._:\-]{0,119}" aria-describedby="providerState">
+          </label>
+        </div>
+        <p id="providerState" role="status"></p>
+        <div class="form-fields">
+          <label class="field"><span data-copy="slot">نوع المستند</span><select id="slot"></select></label>
+          <label class="field full"><span data-copy="rule">معايير قبول المستند</span>
+            <textarea id="rule" dir="auto" rows="3" maxlength="800"></textarea>
+          </label>
+        </div>
+        <button class="btn btn-main" type="submit" data-copy="save">حفظ قواعد الفحص</button>
+        <section class="flow-upload-section">
+          <h2 data-copy="testTitle">تجربة مستند</h2>
+          <p class="flow-description" data-copy="testHelp"></p>
+          <label class="field"><span data-copy="sample">الملف التجريبي</span><input type="file" id="sample" accept=".pdf"></label>
+          <button type="button" id="test" class="flow-secondary" data-copy="test">افحص الملف</button>
+        </section>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -93,6 +93,7 @@
         heading.after(externalLink('/business/review.html', ['مراجعة حسابات B2B', 'B2B account review', 'بی ٹو بی اکاؤنٹس کا جائزہ']));
       } else if (key === 'tools') {
         section.append(externalLink('/roma-integrations/', ['مركز التكاملات', 'Integration center', 'انضمام مرکز']));
+        section.append(externalLink('/business/document-review.html', ['إعدادات فحص المستندات', 'Document screening settings', 'دستاویزات کی جانچ کی ترتیبات']));
       }
       if (section.children.length === 1) continue;
       section.open = Boolean(expanded.get(key) || (active && section.contains(active)));
