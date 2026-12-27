@@ -228,7 +228,7 @@ function b2bQueueNotification(array &$db,string $appId,string $event,string $tex
     $db['b2b_notifications'][]=[
       'id'=>uid('MSG'),'application'=>$appId,'event'=>$event,
       'recipient'=>$contact['email']??'','subject'=>'Roma B2B: '.$event,
-      'phone'=>$contact['phone']??'','channels'=>['email','whatsapp'],
+      'phone'=>$contact['phone']??'','channels'=>$event==='new_approval'?['whatsapp']:['email','whatsapp'],
       'locale'=>$staff===null?($app['locale']??'ar'):($staff['locale']??'ar'),
       'terms'=>$event==='waiting_customer'?array_intersect_key($app['offer']??[],array_flip(['credit_limit','credit_days'])):[],
       'message'=>$text,'status'=>'queued','created_at'=>gmdate(DATE_ATOM)
@@ -423,6 +423,12 @@ function b2bSubmit(array &$db):array {
     $db['b2b_applications'][$id]['review_note']='';
     b2bAudit($db,$id,$u['id'],'application_submitted');
     b2bQueueNotification($db,$id,'application_received','تم استلام طلب حساب الأعمال بنجاح، وهو قيد المراجعة.');
+    $route=romaIntegrationSettings()['workflow']['whatsapp']??[];
+    $target=$route['approval_alert']??[];
+    $approver=$db['users'][$target['user_id']??'']??null;
+    if(romaApprovalAlertStart($route)!==null&&($approver['role']??'')==='admin'&&($approver['status']??'')==='approved'){
+       b2bQueueNotification($db,$id,'new_approval','عندك طلب اعتماد جديد.',array_replace($approver,['phone'=>$target['phone']]));
+    }
     return ['ok'=>true,'application'=>b2bSummary($db['b2b_applications'][$id])];
 }
 function b2bDecision(array &$db,array $in):array {
@@ -701,9 +707,10 @@ function b2bAssignStaff(array &$db,array $in):array {
     audit($db,$actor['id'],'b2b_staff_role_updated',['user'=>$found['id'],'role'=>$role]);
     return ['ok'=>true,'email'=>$email,'role'=>$role];
 }
-function b2bStaffList(array $db):array {
+function b2bStaffList(array $db,bool $approvalsOnly=false):array {
     $actor=b2bStaff($db);
     $visible=array_filter($db['b2b_applications']??[],fn($app)=>b2bCanViewApplication($db,$app,$actor));
+    if($approvalsOnly)$visible=array_filter($visible,fn($app)=>in_array($app['status'],['submitted','under_review','signed_submitted','accounting_pending'],true));
     $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
     $routes=romaIntegrationSettings()['workflow']??[];
@@ -767,7 +774,7 @@ try{
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDeliveryStatus(romaIntegrationSettings());
      }elseif($action==='staff_list'){
-        $result=transaction(fn($db)=>b2bStaffList($db),false);
+        $result=transaction(fn($db)=>b2bStaffList($db,($_GET['scope']??'')==='approvals'),false);
      }elseif($action==='staff_profile'){
         $result=transaction(function($db){
            auth($db,['admin']);
@@ -832,6 +839,7 @@ try{
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
         elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
+        elseif($action==='approval_alert')$result=romaChangeApprovalAlert($payload);
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));

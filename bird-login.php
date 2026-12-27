@@ -5,7 +5,7 @@ function romaBirdLoginEnabled(array $settings,string $channel='whatsapp'): bool
 {
     $route = $settings['workflow'][$channel] ?? [];
     if($channel==='email'){
-        return ($route['login_enabled']??false)===true && !empty($route['verified_at'])
+        return empty($route['suspended']) && ($route['login_enabled']??false)===true && !empty($route['verified_at'])
             && romaBirdEmailConnection($settings)!==null;
     }
     return ($route['login_enabled'] ?? false) === true

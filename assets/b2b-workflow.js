@@ -24,6 +24,9 @@ const fieldNames={
 };
 let csrf='',viewer=null,selected=null,records=[],staffRole=null;
 let staffAccess={groups:[],rights:[]},profileEmail='',staffGroup='',staffView='',openedFrom=null,detailRequest=0;
+let approvalDesk=false;
+const approvalStates=['submitted','under_review','signed_submitted','accounting_pending'];
+const pageQuery=new URLSearchParams(location.search);
 const hasGroup=key=>staffAccess.groups.includes(key);
 const hasRight=key=>staffAccess.rights.includes(key);
 const statusError=$('#statusError')||$('#reviewError');
@@ -45,6 +48,16 @@ const labels={
  deliveryConfirm:['تأكيد تشغيل الإرسال على اللايف؟','Enable delivery in production?','لائیو نظام میں پیغام رسانی فعال کریں؟'],
  deliveryPending:['استنى تحقق Bird من دومين البريد قبل تشغيل الإرسال.','Bird must verify the email domain before delivery can be enabled.','پیغام رسانی سے پہلے Bird کو ای میل ڈومین کی تصدیق کرنا ہوگی۔'],
  deliveryUnavailable:['إعدادات Bird غير متاحة حاليًا.','Bird settings are currently unavailable.','Bird کی ترتیبات فی الحال دستیاب نہیں ہیں۔'],
+ approvals:['الطلبات بانتظار الاعتماد','Applications awaiting approval','منظوری کی منتظر درخواستیں'],
+ openManagement:['إدارة المنصة','Manage platform','پلیٹ فارم کا انتظام'],
+ openApprovals:['قائمة الاعتماد','Approval queue','منظوری کی فہرست'],
+ approvalAlert:['إشعار طلب اعتماد جديد','New approval alerts','نئی منظوری کی اطلاع'],
+ approvalEmail:['بريد حساب الأدمن المسؤول','Approving administrator email','منظوری دینے والے منتظم کی ای میل'],
+ approvalPhone:['واتساب المسؤول مع رمز الدولة','Approver’s WhatsApp number with country code','ملکی کوڈ کے ساتھ منتظم کا واٹس ایپ نمبر'],
+ saveApprovalAlert:['حفظ وتشغيل الإشعار','Save and enable alerts','محفوظ کریں اور اطلاعات فعال کریں'],
+ approval_user_required:['اختَر بريد حساب أدمن نشط في روما B2B.','Use an active Roma B2B administrator email.','فعال روما بی ٹو بی منتظم کی ای میل درج کریں۔'],
+ approvalReady:['إشعار الاعتماد مفعّل للرقم المحدد.','Approval alerts are on for the selected number.','منتخب نمبر کے لیے منظوری کی اطلاعات فعال ہیں۔'],
+ approvalPaused:['إشعار الاعتماد موقوف.','Approval alerts are paused.','منظوری کی اطلاعات موقوف ہیں۔'],
  staffTitle:['لوحة إدارة روما B2B','Roma B2B administration','روما بی ٹو بی انتظامیہ'],
  deskNav:['أقسام الإدارة','Administration sections','انتظامی حصے'],
  deskWork:['العمل اليومي','Daily work','روزمرہ کا کام'],
@@ -477,7 +490,7 @@ const groupStates={
  follow_up:['active'],
  accounting:['accounting_pending','active']
 };
-const groupRecords=()=>records.filter(app=>staffGroup==='review'||groupStates[staffGroup]?.includes(app.status));
+const groupRecords=()=>records.filter(app=>approvalDesk?approvalStates.includes(app.status):staffGroup==='review'||groupStates[staffGroup]?.includes(app.status));
 const countFormat=new Intl.NumberFormat(locale);
 function renderRows(){
  const search=$('#reviewSearch').value.trim().toLocaleLowerCase();
@@ -530,7 +543,8 @@ function renderMetrics(){
   return card;
  }));
  const filter=$('#reviewFilter');
- for(const option of filter.options)option.hidden=staffGroup!=='review'&&!!option.value&&!groupStates[staffGroup]?.includes(option.value);
+ for(const option of filter.options)option.hidden=!!option.value&&(approvalDesk
+  ? !approvalStates.includes(option.value) : staffGroup!=='review'&&!groupStates[staffGroup]?.includes(option.value));
 }
 async function showDeliverySettings(){
  const container=$('#deliveryRoutes'),message=$('#deliveryMessage');
@@ -538,7 +552,7 @@ async function showDeliverySettings(){
  try{
   const state=await api('delivery_settings');
   container.replaceChildren();
-  for(const [channel,channelLabel] of [['whatsapp','deliveryWhatsapp'],['email','deliveryEmail']]){
+  for(const [channel,channelLabel] of [['whatsapp','deliveryWhatsapp']]){
    const route=state.channels[channel];
    const group=panel(container,label(channelLabel));
    for(const [feature,featureLabel] of [['notifications','deliveryNotifications'],['login','deliveryLogin']]){
@@ -558,12 +572,33 @@ async function showDeliverySettings(){
     });
    }
   }
+  const alert=state.approval_alert;
+  if(alert){
+   $('#approvalAlertForm').hidden=false;
+   $('#approvalEmail').value=alert.email;
+   $('#approvalPhone').value=alert.phone;
+   $('#approvalAlertStatus').textContent=label(alert.enabled?'approvalReady':'approvalPaused');
+   $('#pauseApprovalAlert').disabled=!alert.enabled;
+  }
   message.textContent='';
  }catch{
   container.replaceChildren();
   message.textContent=label('deliveryUnavailable');
  }
 }
+async function saveApprovalAlert(enabled){
+ const form=$('#approvalAlertForm');
+ const button=enabled?form.querySelector('[type="submit"]'):$('#pauseApprovalAlert');
+ if(enabled&&!window.confirm(label('deliveryConfirm')))return;
+ button.disabled=true;
+ try{
+  await api('approval_alert',{enabled,email:$('#approvalEmail').value.trim(),phone:$('#approvalPhone').value.trim()});
+  await showDeliverySettings();
+ }catch(error){staffError(error);}
+ finally{if(enabled)button.disabled=false;}
+}
+$('#approvalAlertForm')?.addEventListener('submit',event=>{event.preventDefault();saveApprovalAlert(true);});
+$('#pauseApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert(false));
 const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl'};
 const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle'};
 function showStaffView(view){
@@ -572,8 +607,8 @@ function showStaffView(view){
  staffView=view;
  const isQueue=hasGroup(view);
  staffGroup=isQueue?view:staffGroup;
- $('#deskTitle').textContent=label(viewLabels[view]||'staffTitle');
- $('#deskSubtitle').textContent=isQueue?label('staffPrivacy'):'';
+ $('#deskTitle').textContent=label(approvalDesk?'approvals':viewLabels[view]||'staffTitle');
+ $('#deskSubtitle').textContent=isQueue&&!approvalDesk?label('staffPrivacy'):'';
  $('#deskNoAccess').hidden=!!view;
  $('#reviewDetail').hidden=true;
  $('#staffQueue').hidden=!isQueue;
@@ -642,14 +677,25 @@ $('#deskMore')?.addEventListener('click',event=>{
 });
 async function list(){
  clearError();
- const out=await api('staff_list');
+ const defaultView=pageQuery.get('view')!=='management';
+ const scoped=defaultView&&(staffRole==='admin'||hasGroup('review')&&hasRight('review'));
+ let out=await api('staff_list',null,null,null,scoped?'&scope=approvals':'');
+ if(!scoped&&defaultView&&out.access.groups.includes('review')&&out.access.rights.includes('review')){
+  out=await api('staff_list',null,null,null,'&scope=approvals');
+ }
  records=out.applications;staffRole=out.role;staffAccess=out.access;
- const initial=staffAccess.groups[0]||(staffRole==='admin'?'people':'');
+ approvalDesk=pageQuery.get('view')!=='management'&&hasGroup('review')&&(staffRole==='admin'||hasRight('review'));
+ document.body.toggleAttribute('data-approval-desk',approvalDesk);
+ const switcher=$('#deskMode');
+ switcher.hidden=staffRole!=='admin';
+ switcher.textContent=label(approvalDesk?'openManagement':'openApprovals');
+ switcher.href='review.html?lang='+locale+(approvalDesk?'&view=management':'');
+ const initial=approvalDesk?'review':staffAccess.groups[0]||(staffRole==='admin'?'people':'');
  if(!hasGroup(staffView)&&!(staffRole==='admin'&&Object.hasOwn(viewPanels,staffView)))staffView=initial;
  $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
  $('#deskRole').textContent=label({admin:'staffAdmin',reviewer:'reviewerRole',accountant:'accountantRole'}[staffRole]);
  $('#notificationWarning').textContent=out.notifications_queued?label('queued')+' · '+countFormat.format(out.notifications_queued):'';
- staffNavigation();
+ if(!approvalDesk)staffNavigation();
  showStaffView(staffView);
 }
 function allowedButtons(status,role){

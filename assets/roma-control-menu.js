@@ -90,7 +90,7 @@
       section.append(heading);
       for (const view of views) append(view, section);
       if (key === 'daily') {
-        heading.after(externalLink('/business/review.html', ['مراجعة حسابات B2B', 'B2B account review', 'بی ٹو بی اکاؤنٹس کا جائزہ']));
+        heading.after(externalLink('/business/review.html', ['قائمة اعتماد الطلبات', 'Application approval queue', 'درخواستوں کی منظوری']));
       } else if (key === 'tools') {
         section.append(externalLink('/roma-integrations/', ['مركز التكاملات', 'Integration center', 'انضمام مرکز']));
         section.append(externalLink('/business/document-review.html', ['إعدادات فحص المستندات', 'Document screening settings', 'دستاویزات کی جانچ کی ترتیبات']));

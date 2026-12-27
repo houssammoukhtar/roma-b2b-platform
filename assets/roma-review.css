@@ -153,6 +153,20 @@
 .roma-review #grantStaff { margin-top: 1rem; }
 .roma-review .form-error.visible { margin: 0 0 1rem; }
 
+.roma-review[data-approval-desk] {
+  --desk-bg: #f6f7f3;
+  --desk-forest: #173b30;
+  --desk-green: #235846;
+}
+.roma-review[data-approval-desk] .desk-main { max-width: 1220px; }
+.roma-review[data-approval-desk] .desk-layout { display: block; }
+.roma-review[data-approval-desk] :is(.desk-sidebar, .desk-role, #deskMetrics, .desk-top-actions a[href="/"], .desk-top-actions a[href^="status.html"]) {
+  display: none;
+}
+.roma-review[data-approval-desk] .desk-heading { margin-block: .75rem 1rem; }
+.roma-review[data-approval-desk] .desk-heading h1 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); }
+#approvalAlertForm .flow-actions-inline { flex-wrap: wrap; }
+
 @media (max-width: 920px) {
   .desk-layout { grid-template-columns: minmax(0, 1fr); }
   .desk-sidebar { position: static; max-height: none; padding: .65rem; }

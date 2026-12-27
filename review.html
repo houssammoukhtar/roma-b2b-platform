@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
-  <link rel="stylesheet" href="assets/roma-review.css?v=2">
+  <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261226-desk-v3" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-approvals" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -19,6 +19,7 @@
   <div class="header-actions desk-top-actions">
     <a href="/" data-staff-label="staffHome">الرئيسية</a>
     <a href="status.html" data-staff-label="staffTracking">متابعة طلب عميل</a>
+    <a id="deskMode" hidden></a>
   </div>
 </header>
 <main class="desk-main">
@@ -61,7 +62,20 @@
 <button type="button" id="grantStaff" class="btn btn-main" data-staff-label="savePermissions" hidden>حفظ الصلاحية</button></div></section>
 <section id="deliveryControl" class="desk-surface" hidden>
   <header class="desk-panel-head"><h2 data-staff-label="deliveryTitle">إرسال الرسائل عبر Bird</h2></header>
-  <div class="desk-panel-body"><div id="notificationWarning"></div><p id="deliveryMessage" role="status"></p><div id="deliveryRoutes" class="desk-delivery-grid"></div></div>
+  <div class="desk-panel-body"><div id="notificationWarning"></div><p id="deliveryMessage" role="status"></p><div id="deliveryRoutes" class="desk-delivery-grid"></div>
+    <form id="approvalAlertForm" class="flow-panel" hidden>
+      <h3 data-staff-label="approvalAlert">إشعار طلب اعتماد جديد</h3>
+      <p id="approvalAlertStatus" role="status"></p>
+      <div class="form-fields">
+        <label class="field"><span data-staff-label="approvalEmail">بريد حساب الأدمن المسؤول</span><input id="approvalEmail" type="email" dir="ltr" required maxlength="200"></label>
+        <label class="field"><span data-staff-label="approvalPhone">واتساب المسؤول مع رمز الدولة</span><input id="approvalPhone" type="tel" dir="ltr" required maxlength="40"></label>
+      </div>
+      <div class="flow-actions-inline">
+        <button type="submit" class="btn btn-main" data-staff-label="saveApprovalAlert">تشغيل إشعار الاعتماد</button>
+        <button type="button" id="pauseApprovalAlert" class="flow-secondary" data-staff-label="deliveryDisable">إيقاف</button>
+      </div>
+    </form>
+  </div>
 </section>
 <section id="staffQueue" hidden>
   <div id="deskMetrics" class="desk-metrics"></div>

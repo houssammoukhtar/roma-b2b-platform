@@ -16,12 +16,18 @@ function romaEmailNotificationMessage(array $notice,array $connection): ?array
     return romaBirdEmailMessage($connection,$recipient,$notice['id'],$subject,$text,$locale);
 }
 
-function romaPendingNotifications(string $channel,int $enabledAt): array
+function romaPendingNotifications(string $channel,?int $enabledAt,?int $approvalStart=null,array $target=[]): array
 {
-    return transaction(function($db)use($channel,$enabledAt){
+    return transaction(function($db)use($channel,$enabledAt,$approvalStart,$target){
         $eligible=[];
+        $approver=$db['users'][$target['user_id']??'']??null;
         foreach($db['b2b_notifications']??[] as $notice){
-            if(!romaNotificationEligible($db,$notice,$channel,$enabledAt))continue;
+            $approval=($notice['event']??'')==='new_approval';
+            $since=$approval?$approvalStart:$enabledAt;
+            if($since===null||($approval&&$channel!=='whatsapp')||!romaNotificationEligible($db,$notice,$channel,$since))continue;
+            if($approval&&(($approver['role']??'')!=='admin'||($approver['status']??'')!=='approved'
+                ||($target['phone']??null)!==($notice['phone']??null)
+                ||strcasecmp($approver['email']??'',$notice['recipient']??'')!==0))continue;
             $status=$notice[$channel]['status']??'queued';
             if($status==='template_required'&&strtotime($notice[$channel]['updated_at']??'')>time()-900)continue;
             if(!in_array($status,['queued','template_required','accepted','sent','sending_accepted','processing'],true))continue;
@@ -54,6 +60,7 @@ if(($argv[1]??'')==='--check'){
         echo $channel.'='.($connection?'configured':'missing').' delivery='.(romaNotificationStart($route)!==null?'enabled':'paused')
             .' otp='.(($route['login_enabled']??false)===true?'enabled':'paused').PHP_EOL;
     }
+    echo 'approval_alert='.(romaApprovalAlertStart($routes['whatsapp']??[])!==null?'enabled':'paused').PHP_EOL;
     foreach(['status','terms','staff','otp'] as $kind){
         echo $kind.'='.implode(',',$routes['whatsapp']['templates'][$kind]['approved_locales']??[]).PHP_EOL;
     }
@@ -62,9 +69,10 @@ if(($argv[1]??'')==='--check'){
 foreach($connections as $channel=>$connection){
     $route=$routes[$channel]??[];
     $enabledAt=romaNotificationStart($route);
-    if(!$connection||$enabledAt===null)continue;
+    $approvalStart=$channel==='whatsapp'?romaApprovalAlertStart($route):null;
+    if(!$connection||!empty($route['suspended'])||($enabledAt===null&&$approvalStart===null))continue;
     if($channel==='email'&&!romaBirdEmailReady($settings))continue;
-    foreach(romaPendingNotifications($channel,$enabledAt) as $notice){
+    foreach(romaPendingNotifications($channel,$enabledAt,$approvalStart,$route['approval_alert']??[]) as $notice){
         $id=$notice['id'];
         $current=$notice[$channel]['status']??'queued';
         $remoteId=$notice[$channel]['provider_id']??'';
