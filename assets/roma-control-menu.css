@@ -1,0 +1,89 @@
+.roma-control-sidebar {
+  background: #123b30;
+}
+
+.roma-control-sidebar .cc-brand {
+  flex: 0 0 auto;
+  align-self: stretch;
+  height: 54px;
+  min-height: 0;
+  margin: 1rem 1rem .75rem;
+  padding: .45rem .75rem;
+  border-radius: .6rem;
+}
+
+.roma-control-sidebar .cc-brand img {
+  max-height: 36px;
+  object-fit: contain;
+}
+
+.roma-control-sidebar .cc-store-badge,
+.roma-control-sidebar .cc-version {
+  display: none;
+}
+
+.roma-control-sidebar .cc-navigation {
+  padding: .25rem .8rem .85rem;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.roma-control-sidebar .cc-side-bottom {
+  padding-block: .65rem;
+}
+
+.roma-control-sidebar .roma-control-group {
+  border-top: 1px solid #ffffff24;
+  margin-block-start: .5rem;
+  padding-block-start: .35rem;
+}
+
+.roma-control-sidebar .roma-control-group summary {
+  cursor: pointer;
+  padding: .5rem .65rem;
+  min-height: 36px;
+  border-radius: .4rem;
+  color: #cee5d9;
+  font-size: .83rem;
+  font-weight: 700;
+}
+
+.roma-control-sidebar .cc-nav-item,
+.roma-control-sidebar .roma-control-link {
+  min-height: 39px;
+  padding: .45rem .65rem;
+  margin: .14rem 0;
+  border-radius: .45rem;
+  font-size: .86rem;
+  line-height: 1.4;
+  color: #edf8f1;
+}
+
+.roma-control-sidebar .roma-control-link {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  text-decoration: none;
+  padding-inline-start: .95rem;
+}
+
+.roma-control-sidebar .roma-control-link::before {
+  content: '↗';
+  color: #b9ddcb;
+}
+
+.roma-control-sidebar .cc-nav-item.active {
+  color: #123b30;
+  background: #dceee3;
+  font-weight: 800;
+}
+
+.roma-control-sidebar :is(summary, .roma-control-link):hover {
+  background-color: #ffffff18;
+}
+
+.roma-control-sidebar :is(summary, a):focus-visible {
+  outline: 2px solid #cfedda;
+  outline-offset: -2px;
+}
