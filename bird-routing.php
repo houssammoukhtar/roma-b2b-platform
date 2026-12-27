@@ -95,11 +95,12 @@ function romaBirdNotice(array $notice, array $route): ?array
         'offer_accepted'=>['وافق العميل على شروط السداد','Customer accepted the payment terms','صارف نے ادائیگی کی شرائط قبول کر لیں'],
         'assigned_to_staff'=>['تم توجيه الملف إليك','Application assigned to you','درخواست آپ کو تفویض ہوئی'],
         'new_approval'=>['عندك طلب اعتماد جديد','You have a new application to approve','منظوری کے لیے ایک نئی درخواست ہے'],
+        'approval_test'=>['اختبار · عندك طلب اعتماد جديد','Test · New application to approve','آزمائش · منظوری کے لیے نئی درخواست'],
     ];
     if ($event === 'begin_review') $event = 'under_review';
     if (!isset($labels[$event])) return null;
     $text = $labels[$event][['ar'=>0,'en'=>1,'ur'=>2][$locale]];
-    $staff = in_array($event, ['offer_accepted','assigned_to_staff','new_approval'], true);
+    $staff = in_array($event, ['offer_accepted','assigned_to_staff','new_approval','approval_test'], true);
     return romaBirdTemplate($route, $staff ? 'staff' : 'status', $locale,
         $variables + [($staff ? 'staff_event' : 'status')=>$text]);
 }

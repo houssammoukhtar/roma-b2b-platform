@@ -18,6 +18,7 @@ function romaDeliveryStatus(array $settings):array
     return ['ok'=>true,'channels'=>$status,'approval_alert'=>[
         'enabled'=>romaApprovalAlertStart($workflow['whatsapp']??[])!==null,
         'email'=>$approval['email']??'','phone'=>$approval['phone']??'',
+        'test_id'=>$approval['test_id']??null,
     ]];
 }
 
@@ -58,10 +59,10 @@ function romaChangeDelivery(array $input):array
 function romaChangeApprovalAlert(array $input):array
 {
     $actor=transaction(fn($db)=>auth($db,['admin']),false);
-    $enabled=$input['enabled']??null;
-    requireThat(is_bool($enabled),'invalid_input',422);
+    $mode=$input['mode']??null;
+    requireThat(in_array($mode,['save','enable','pause'],true),'invalid_input',422);
     $target=[];
-    if($enabled){
+    if($mode==='save'){
         $email=b2bContactEmail($input['email']??'',true);
         $phone=romaBirdPhone(b2bValue($input['phone']??'',40,true));
         requireThat($phone!==null,'invalid_input',422);
@@ -72,27 +73,73 @@ function romaChangeApprovalAlert(array $input):array
             }
             throw new AppError('approval_user_required',422);
         },false);
-        $target=['email'=>$email,'phone'=>$phone,'user_id'=>$userId,'enabled_at'=>gmdate(DATE_ATOM)];
+        $target=['email'=>$email,'phone'=>$phone,'user_id'=>$userId,'enabled_at'=>null];
     }
-    $settings=romaUpdateBirdSettings(function(array $settings)use($enabled,$target){
-        if($enabled){
+    $settings=romaUpdateBirdSettings(function(array $settings)use($mode,$target){
+        $route=$settings['workflow']['whatsapp']??[];
+        $current=$route['approval_alert']??[];
+        if($mode==='enable'){
             requireThat(romaBirdConnection($settings)!==null,'bird_channel_unavailable',409);
-            $route=$settings['workflow']['whatsapp']??[];
             foreach(['ar','en','ur'] as $locale){
                 requireThat(romaBirdTemplate($route,'staff',$locale,[])!==null,'bird_channel_unavailable',409);
             }
+            requireThat(!empty($current['test_id']),'approval_test_required',409);
+            $current['enabled_at']??=gmdate(DATE_ATOM);
+        }elseif($mode==='pause'){
+            $current['enabled_at']=null;
+        }elseif(($current['user_id']??null)!==$target['user_id']||($current['phone']??null)!==$target['phone']){
+            $current=$target;
         }
-        $current=$settings['workflow']['whatsapp']['approval_alert']??[];
-        if(!$enabled)$target=array_replace($current,['enabled_at'=>null]);
-        elseif(($current['user_id']??null)===$target['user_id']&&($current['phone']??null)===$target['phone']
-            &&!empty($current['enabled_at']))$target['enabled_at']=$current['enabled_at'];
-        $settings['workflow']['whatsapp']['approval_alert']=$target;
+        $settings['workflow']['whatsapp']['approval_alert']=$current;
         return $settings;
     });
-    transaction(function(&$db)use($actor,$enabled){
-        audit($db,$actor['id'],'bird_approval_alert_updated',['enabled'=>$enabled]);
+    transaction(function(&$db)use($actor,$mode){
+        audit($db,$actor['id'],'bird_approval_alert_updated',['mode'=>$mode]);
     });
     return romaDeliveryStatus($settings);
+}
+
+function romaTestApprovalAlert():array
+{
+    $actor=transaction(function(&$db){
+        $actor=auth($db,['admin']);
+        b2bRateLimit($db,'approval_alert_test',3);
+        return $actor;
+    });
+    $settings=romaIntegrationSettings();
+    $route=$settings['workflow']['whatsapp']??[];
+    $target=$route['approval_alert']??[];
+    $phone=romaBirdPhone($target['phone']??'');
+    requireThat($phone!==null,'approval_recipient_required',409);
+    $connection=romaBirdConnection($settings);
+    requireThat($connection!==null,'bird_channel_unavailable',409);
+    $id=uid('B2BA');
+    $template=romaBirdNotice(['event'=>'approval_test','application'=>$id,'locale'=>'ar'],$route);
+    requireThat($template!==null,'bird_channel_unavailable',409);
+    transaction(function(&$db)use($id,$target,$actor){
+        $approver=$db['users'][$target['user_id']??'']??null;
+        requireThat(($approver['role']??'')==='admin'&&($approver['status']??'')==='approved','approval_user_required',422);
+        $now=gmdate(DATE_ATOM);
+        $db['b2b_applications'][$id]=[
+            'id'=>$id,'user_id'=>'','account_type'=>'cash','status'=>'submitted','locale'=>'ar',
+            'data'=>['legal'=>['company'=>'ROMA QA · اختبار رابط اعتماد واتساب'],'owner'=>['name'=>'اختبار روما','email'=>'']],
+            'documents'=>[],'accounting'=>[],'history'=>[],'section_review'=>b2bNewSections('cash'),
+            'created_at'=>$now,'updated_at'=>$now,'qa_tag'=>'bird_approval_test','approval_link_test'=>true,
+        ];
+        audit($db,$actor['id'],'bird_approval_alert_test_created',['application'=>$id]);
+    });
+    session_write_close();
+    [$status,$reply]=romaIntegrationRequest($connection['url'],$connection['authorization'],
+        romaBirdMessage($connection,$phone,uid('MSG'),$template));
+    requireThat($status>=200&&$status<300&&!empty($reply['id']),'approval_test_send_failed',502);
+    $current=romaUpdateBirdSettings(function(array $current)use($id,$target){
+        $saved=$current['workflow']['whatsapp']['approval_alert']??[];
+        requireThat(($saved['user_id']??null)===$target['user_id']&&($saved['phone']??null)===$target['phone'],
+            'approval_recipient_changed',409);
+        $current['workflow']['whatsapp']['approval_alert']['test_id']=$id;
+        return $current;
+    });
+    return romaDeliveryStatus($current);
 }
 
 function romaUpdateBirdSettings(callable $change):array

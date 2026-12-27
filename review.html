@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
   <link rel="stylesheet" href="assets/roma-review.css?v=3">
   <script src="assets/document-screening.js?v=2" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261227-approvals" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261227-approval-test" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -71,8 +71,11 @@
         <label class="field"><span data-staff-label="approvalPhone">واتساب المسؤول مع رمز الدولة</span><input id="approvalPhone" type="tel" dir="ltr" required maxlength="40"></label>
       </div>
       <div class="flow-actions-inline">
-        <button type="submit" class="btn btn-main" data-staff-label="saveApprovalAlert">تشغيل إشعار الاعتماد</button>
+        <button type="submit" class="btn btn-main" data-staff-label="saveApprovalAlert">حفظ المستلم</button>
+        <button type="button" id="testApprovalAlert" class="flow-secondary" data-staff-label="testApprovalAlert">إرسال اختبار واتساب</button>
+        <button type="button" id="enableApprovalAlert" class="flow-secondary" data-staff-label="enableApprovalAlert">تشغيل تنبيهات الاعتماد</button>
         <button type="button" id="pauseApprovalAlert" class="flow-secondary" data-staff-label="deliveryDisable">إيقاف</button>
+        <a id="openApprovalTest" class="flow-secondary" data-staff-label="openApprovalTest" hidden>فتح طلب الاختبار</a>
       </div>
     </form>
   </div>

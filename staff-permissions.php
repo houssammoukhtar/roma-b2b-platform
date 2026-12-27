@@ -28,6 +28,7 @@ function b2bCanFollowUp(array $db,array $app,array $actor):bool {
       || (b2bHasStaffRight($db,$actor,'assigned')&&($app['assignment']['user_id']??null)===$actor['id']);
 }
 function b2bCanViewApplication(array $db,array $app,array $actor):bool {
+    if(!empty($app['approval_link_test']))return $actor['role']==='admin';
     return (empty($app['section_review'])&&!isset($db['b2b_staff_access'][$actor['id']]))
        ||b2bHasStaffRight($db,$actor,'queue')||b2bCanFollowUp($db,$app,$actor);
 }

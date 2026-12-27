@@ -436,6 +436,7 @@ function b2bDecision(array &$db,array $in):array {
     $role=b2bRole($db);
     $id=b2bValue($in['id']??'',100,true);
     $record=b2bRecord($db,$id);
+    requireThat(empty($record['approval_link_test']),'forbidden',403);
     $decision=b2bValue($in['decision']??'',50,true);
     if(!empty($record['section_review']))return b2bSectionDecision($db,$record,$u,$decision,$in);
     requireThat(b2bCanViewApplication($db,$record,$u),'forbidden',403);
@@ -709,7 +710,7 @@ function b2bAssignStaff(array &$db,array $in):array {
 }
 function b2bStaffList(array $db,bool $approvalsOnly=false):array {
     $actor=b2bStaff($db);
-    $visible=array_filter($db['b2b_applications']??[],fn($app)=>b2bCanViewApplication($db,$app,$actor));
+    $visible=array_filter($db['b2b_applications']??[],fn($app)=>empty($app['approval_link_test'])&&b2bCanViewApplication($db,$app,$actor));
     if($approvalsOnly)$visible=array_filter($visible,fn($app)=>in_array($app['status'],['submitted','under_review','signed_submitted','accounting_pending'],true));
     $records=array_map('b2bSummary',array_values($visible));
     usort($records,fn($a,$b)=>strcmp($b['updated_at'],$a['updated_at']));
@@ -840,6 +841,7 @@ try{
         elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='approval_alert')$result=romaChangeApprovalAlert($payload);
+        elseif($action==='approval_alert_test')$result=romaTestApprovalAlert();
         elseif($action==='submit')$result=transaction(fn(&$db)=>b2bSubmit($db));
         elseif($action==='decision')$result=transaction(fn(&$db)=>b2bDecision($db,$payload));
         elseif($action==='staff_assign')$result=transaction(fn(&$db)=>b2bAssignStaff($db,$payload));

@@ -54,7 +54,17 @@ const labels={
  approvalAlert:['إشعار طلب اعتماد جديد','New approval alerts','نئی منظوری کی اطلاع'],
  approvalEmail:['بريد حساب الأدمن المسؤول','Approving administrator email','منظوری دینے والے منتظم کی ای میل'],
  approvalPhone:['واتساب المسؤول مع رمز الدولة','Approver’s WhatsApp number with country code','ملکی کوڈ کے ساتھ منتظم کا واٹس ایپ نمبر'],
- saveApprovalAlert:['حفظ وتشغيل الإشعار','Save and enable alerts','محفوظ کریں اور اطلاعات فعال کریں'],
+ saveApprovalAlert:['حفظ المستلم','Save recipient','وصول کنندہ محفوظ کریں'],
+ testApprovalAlert:['إرسال اختبار واتساب','Send WhatsApp test','واٹس ایپ آزمائش بھیجیں'],
+ enableApprovalAlert:['تشغيل تنبيهات الاعتماد','Enable approval alerts','منظوری کی اطلاعات فعال کریں'],
+ openApprovalTest:['فتح طلب الاختبار','Open test application','آزمائشی درخواست کھولیں'],
+ approvalTestConfirm:['إرسال رسالة واتساب واحدة للمستلم المحفوظ؟','Send one WhatsApp message to the saved recipient?','محفوظ وصول کنندہ کو ایک واٹس ایپ پیغام بھیجیں؟'],
+ approvalEnableConfirm:['هل فتح زر رسالة الاختبار نفس الطلب؟ وافق لتشغيل تنبيهات الاعتماد.','Did the test message button open the matching application? Confirm to enable alerts.','کیا آزمائشی پیغام کے بٹن نے درست درخواست کھولی؟ اطلاعات فعال کرنے کے لیے تصدیق کریں۔'],
+ approvalTestAccepted:['Bird قبل رسالة الاختبار. افتح زر الرسالة وقارن رقم الطلب.','Bird accepted the test message. Open its button and compare the application number.','Bird نے آزمائشی پیغام قبول کیا۔ بٹن کھول کر درخواست نمبر کا موازنہ کریں۔'],
+ approval_test_required:['أرسل اختبار واتساب وافتح رابط الطلب أولًا.','Send a WhatsApp test and open the application first.','پہلے واٹس ایپ آزمائش بھیجیں اور درخواست کھولیں۔'],
+ approval_test_send_failed:['Bird لم يقبل رسالة الاختبار.','Bird did not accept the test message.','Bird نے آزمائشی پیغام قبول نہیں کیا۔'],
+ approval_recipient_required:['احفظ المستلم أولًا.','Save the recipient first.','پہلے وصول کنندہ محفوظ کریں۔'],
+ approval_recipient_changed:['تغيّر المستلم. أعد الاختبار بالرقم الجديد.','The recipient changed. Repeat the test using the new number.','وصول کنندہ بدل گیا۔ نئے نمبر پر دوبارہ آزمائیں۔'],
  approval_user_required:['اختَر بريد حساب أدمن نشط في روما B2B.','Use an active Roma B2B administrator email.','فعال روما بی ٹو بی منتظم کی ای میل درج کریں۔'],
  approvalReady:['إشعار الاعتماد مفعّل للرقم المحدد.','Approval alerts are on for the selected number.','منتخب نمبر کے لیے منظوری کی اطلاعات فعال ہیں۔'],
  approvalPaused:['إشعار الاعتماد موقوف.','Approval alerts are paused.','منظوری کی اطلاعات موقوف ہیں۔'],
@@ -366,7 +376,7 @@ function modernPanels(app,staff=false,canFollowUp=false){
   if(staff){heading.lastElementChild.className='desk-status';heading.lastElementChild.dataset.status=section.status;}
   card.append(heading);
   if(section.note)card.append(row(label('sectionNote'),section.note));
-  if(staff&&staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(app.status)&&section.status==='pending'){
+  if(staff&&!app.approval_link_test&&staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(app.status)&&section.status==='pending'){
    const note=editor(card,label('sectionNote'));
    const actions=document.createElement('div');actions.className='desk-section-actions';card.append(actions);
    const save=async(accepted)=>{await api('decision',{id:app.id,decision:'review_section',section:key,accepted,reason:note.value.trim()});await list();await detail(app.id);};
@@ -579,6 +589,11 @@ async function showDeliverySettings(){
    $('#approvalPhone').value=alert.phone;
    $('#approvalAlertStatus').textContent=label(alert.enabled?'approvalReady':'approvalPaused');
    $('#pauseApprovalAlert').disabled=!alert.enabled;
+   $('#enableApprovalAlert').disabled=alert.enabled||!alert.test_id;
+   $('#testApprovalAlert').disabled=!alert.phone;
+   const link=$('#openApprovalTest');
+   link.hidden=!alert.test_id;
+   if(alert.test_id)link.href='review.html?lang='+locale+'&id='+encodeURIComponent(alert.test_id);
   }
   message.textContent='';
  }catch{
@@ -586,19 +601,27 @@ async function showDeliverySettings(){
   message.textContent=label('deliveryUnavailable');
  }
 }
-async function saveApprovalAlert(enabled){
+async function saveApprovalAlert(mode){
  const form=$('#approvalAlertForm');
- const button=enabled?form.querySelector('[type="submit"]'):$('#pauseApprovalAlert');
- if(enabled&&!window.confirm(label('deliveryConfirm')))return;
- button.disabled=true;
+ const confirmations={test:'approvalTestConfirm',enable:'approvalEnableConfirm'};
+ if(confirmations[mode]&&!window.confirm(label(confirmations[mode])))return;
+ const buttons=$$('button',form);
+ const disabled=buttons.map(button=>button.disabled);
+ buttons.forEach(button=>{button.disabled=true;});
  try{
-  await api('approval_alert',{enabled,email:$('#approvalEmail').value.trim(),phone:$('#approvalPhone').value.trim()});
+  await api(mode==='test'?'approval_alert_test':'approval_alert',
+   {mode,email:$('#approvalEmail').value.trim(),phone:$('#approvalPhone').value.trim()});
   await showDeliverySettings();
- }catch(error){staffError(error);}
- finally{if(enabled)button.disabled=false;}
+  if(mode==='test')$('#approvalAlertStatus').textContent=label('approvalTestAccepted');
+ }catch(error){
+  buttons.forEach((button,index)=>{button.disabled=disabled[index];});
+  staffError(error);
+ }finally{form.querySelector('[type="submit"]').disabled=false;}
 }
-$('#approvalAlertForm')?.addEventListener('submit',event=>{event.preventDefault();saveApprovalAlert(true);});
-$('#pauseApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert(false));
+$('#approvalAlertForm')?.addEventListener('submit',event=>{event.preventDefault();saveApprovalAlert('save');});
+$('#testApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('test'));
+$('#enableApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('enable'));
+$('#pauseApprovalAlert')?.addEventListener('click',()=>saveApprovalAlert('pause'));
 const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl'};
 const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle'};
 function showStaffView(view){
@@ -724,7 +747,7 @@ async function detail(id){
  $('#detailData').replaceChildren(...flatten(selected.data).map(([a,b])=>row(a,b)));
  documents($('#detailDocuments'),selected.documents);timeline($('#detailTimeline'),selected.history);
  const modern=!!selected.section_review;
- const buttons=modern?(staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(selected.status)
+ const buttons=selected.approval_link_test?[]:modern?(staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(selected.status)
    ? [...(selected.status==='submitted'?['begin_review']:[]),'reject',
       ...(Object.values(selected.section_review).some(section=>section.status==='changes_requested')?['request_changes']:[]),
       ...(Object.values(selected.section_review).every(section=>section.status==='approved')&&!rejectedDocumentSections(selected).length?['approve']:[])]
