@@ -27,7 +27,7 @@
   border-radius: 12px; background: rgb(255 255 255 / 6%); color: white;
 }
 .customer-metrics .flow-review-row b { color: #deeadf; font-size: 0.82rem; font-weight: 600; }
-.customer-metrics .flow-review-row span { font-size: 1.08rem; font-weight: 800; }
+.customer-metrics .flow-review-row span { color: #fff; text-align: start; font-size: 1.08rem; font-weight: 800; }
 .customer-content { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-block-start: 20px; }
 .customer-content .flow-panel, #customerAction, #statusNote {
   margin: 0; padding: clamp(16px, 2.5vw, 26px); border: 1px solid var(--roma-line);
@@ -35,6 +35,8 @@
 }
 .customer-content h2, #customerAction h2 { font-size: 1.3rem; margin: 0 0 16px; }
 .customer-updates { display: grid; gap: 20px; }
+#customerMessages .flow-review-row { display: grid; gap: 5px; }
+#customerMessages .flow-review-row span { text-align: start; }
 .customer-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-block-end: 12px; }
 .customer-panel-head h2 { margin: 0; }
 .customer-documents details { margin-block-start: 20px; }
