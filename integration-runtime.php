@@ -5,8 +5,10 @@ require_once __DIR__ . '/document-policy.php';
 function romaIntegrationSettings(): array
 {
     $path = dirname(__DIR__, 2) . '/.roma-integrations/settings.json';
-    if (!is_readable($path)) return [];
-    return json_decode((string)file_get_contents($path), true) ?: [];
+    $settings = is_readable($path) ? json_decode((string)file_get_contents($path), true) : null;
+    if (!is_array($settings)) return [];
+    $settings['workflow']['email']['suspended'] ??= true;
+    return $settings;
 }
 
 function romaIntegrationRequest(string $url, string $authorization, ?array $body = null, array $headers = []): array
