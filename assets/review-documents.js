@@ -44,6 +44,7 @@
     }
 
     async function render(state) {
+      if (!viewport.clientWidth) return;
       const currentPaint = paint = {};
       updateControls(state);
       const page = await state.pdf.getPage(state.page);

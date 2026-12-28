@@ -6,15 +6,15 @@
   <meta name="robots" content="noindex,nofollow">
   <title>لوحة إدارة روما B2B</title>
   <link rel="icon" href="/assets.7903/branding/roma-group-logo.png" type="image/png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
-  <link rel="stylesheet" href="assets/roma-review.css?v=5">
+  <link rel="stylesheet" href="assets/roma-review.css?v=6">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/review-documents.js?v=1" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261228-preview" defer></script>
+  <script src="assets/review-documents.js?v=2" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261228-steps" defer></script>
 </head>
 <body data-page="review" class="roma-review">
 <header class="desk-top">
@@ -158,38 +158,42 @@
 <div class="flow-wrap-scroll"><table class="flow-table"><thead><tr><th data-staff-label="requestNumber">رقم الطلب</th><th data-staff-label="staffCompany">المنشأة</th><th data-staff-label="accountType">النوع</th><th data-staff-label="staffStatus">الحالة</th><th data-staff-label="updatedAt">التحديث</th><th data-staff-label="openRequest">مراجعة</th></tr></thead><tbody id="reviewRows"></tbody></table></div></section></section>
 <section id="reviewDetail" class="desk-surface" hidden>
 <header class="desk-panel-head desk-inline desk-request-head"><div><p id="detailId" dir="ltr"></p><h2 id="detailTitle" tabindex="-1"></h2><span id="detailStatus" class="desk-status"></span></div><button type="button" id="detailClose" class="flow-secondary" data-staff-label="backToQueue">رجوع للطلبات</button></header><div class="desk-panel-body desk-detail-body">
-<div class="desk-request-summary" id="detailOverview"></div>
-<nav class="desk-request-links" aria-label="Review sections">
-  <a href="#reviewDocumentPanel" data-staff-label="previewDocuments">المستندات</a>
-  <a href="#modernWorkflow" id="reviewSectionsLink" data-staff-label="sectionReview">مراجعة الأقسام</a>
-  <a href="#reviewDecision" id="reviewDecisionLink" data-staff-label="staffDecision">قرار المراجعة</a>
-</nav>
-<div class="desk-request-columns">
-  <div class="desk-workspace-column">
-    <section class="flow-panel desk-documents" id="reviewDocumentPanel" aria-labelledby="reviewDocumentsTitle">
-      <header><h3 id="reviewDocumentsTitle" data-staff-label="previewDocuments">المستندات</h3><span id="documentCount"></span></header>
-      <p id="documentsEmpty" data-staff-label="documentsEmpty" hidden>لم تُرفع مستندات لهذا الطلب بعد.</p>
+<div class="desk-request-tabs" id="reviewSteps" role="tablist" aria-label="مراحل مراجعة الطلب">
+  <button type="button" id="reviewDocumentsTab" role="tab" aria-selected="true" aria-controls="reviewDocumentPanel" data-review-step="documents"><span aria-hidden="true">1</span><b data-staff-label="previewDocuments">المستندات</b></button>
+  <button type="button" id="reviewSectionsTab" role="tab" aria-selected="false" aria-controls="reviewSectionsPanel" tabindex="-1" data-review-step="sections"><span aria-hidden="true">2</span><b data-staff-label="reviewDataStep">مراجعة البيانات</b></button>
+  <button type="button" id="reviewDecisionTab" role="tab" aria-selected="false" aria-controls="reviewDecision" tabindex="-1" data-review-step="decision"><span aria-hidden="true">3</span><b data-staff-label="decisionStep">قرار الطلب</b></button>
+</div>
+<section class="desk-review-step" id="reviewDocumentPanel" role="tabpanel" aria-labelledby="reviewDocumentsTab" tabindex="0" data-review-panel="documents">
+  <p id="documentsEmpty" class="flow-status-box" data-staff-label="documentsEmpty" hidden>لم تُرفع مستندات لهذا الطلب بعد.</p>
+  <div class="desk-file-workspace">
+    <div id="reviewFilePicker" class="desk-file-picker">
+      <header><h3 id="reviewDocumentsTitle" data-staff-label="fileList">الملفات المرفوعة</h3><span id="documentCount"></span></header>
       <div id="detailDocuments" class="desk-documents-list" role="group" aria-labelledby="reviewDocumentsTitle"></div>
-      <div id="documentViewer" hidden>
+    </div>
+    <div id="documentViewer" class="desk-file-viewer" hidden>
         <div class="desk-document-toolbar">
           <strong id="documentTitle"></strong>
           <a id="documentOriginal" class="flow-secondary" target="_blank" rel="noopener" data-staff-label="downloadDocument">تحميل المستند</a>
         </div>
-        <div id="documentMessage" class="desk-document-message" role="status"></div>
-        <div id="documentViewport" class="desk-document-viewport" role="region" aria-labelledby="documentTitle" tabindex="0"></div>
         <div id="documentControls" class="desk-document-controls" hidden>
           <button id="documentPrevious" type="button" class="flow-secondary" data-staff-label="previewPrevious">السابق</button>
           <span id="documentPage" aria-live="polite"></span>
           <button id="documentNext" type="button" class="flow-secondary" data-staff-label="previewNext">التالي</button>
           <button id="documentZoom" type="button" class="flow-secondary" data-staff-label="previewZoom">تكبير</button>
         </div>
-      </div>
-    </section>
-    <details class="flow-panel"><summary data-staff-label="staffDetails">البيانات التفصيلية</summary><div id="detailData" class="flow-review-grid"></div></details>
-    <details class="flow-panel"><summary data-staff-label="staffHistory">سجل الإجراءات</summary><div id="detailTimeline" class="flow-timeline"></div></details>
+        <div id="documentMessage" class="desk-document-message" role="status"></div>
+        <div id="documentViewport" class="desk-document-viewport" role="region" aria-labelledby="documentTitle" tabindex="0"></div>
+    </div>
   </div>
-  <div class="desk-workspace-column">
-<div id="modernWorkflow"></div><div class="desk-workspace-column" id="reviewDecision"><div class="flow-panel" id="decisionPanel"><h3 data-staff-label="staffDecision">قرار المراجعة</h3>
+</section>
+<section class="desk-review-step" id="reviewSectionsPanel" role="tabpanel" aria-labelledby="reviewSectionsTab" tabindex="0" data-review-panel="sections" hidden>
+  <div id="modernWorkflow"></div>
+  <details class="flow-panel" id="reviewDataDetails"><summary data-staff-label="staffDetails">البيانات التفصيلية</summary><div class="desk-request-summary" id="detailOverview"></div><div id="detailData" class="flow-review-grid"></div></details>
+</section>
+<section class="desk-review-step" id="reviewDecision" role="tabpanel" aria-labelledby="reviewDecisionTab" tabindex="0" data-review-panel="decision" hidden>
+<div class="flow-panel" id="reviewDecisionState" hidden><h3 data-staff-label="staffStatus">حالة الطلب</h3><div id="reviewDecisionStatus"></div></div>
+<p class="flow-status-box" id="reviewDecisionPending" data-staff-label="decisionPending" hidden>اعتمد الأقسام المطلوبة من تبويب مراجعة البيانات قبل الموافقة النهائية.</p>
+<div class="flow-panel" id="decisionPanel"><h3 data-staff-label="staffDecision">قرار المراجعة</h3>
 <div id="creditLimitPanel" class="flow-upload-section" hidden><h3 data-staff-label="approvedLimit"></h3><div class="field"><label for="approvedCreditLimit" data-staff-label="approvedLimit"></label><input type="number" inputmode="decimal" step="0.01" min="1" id="approvedCreditLimit"></div></div><div id="creditNoteVerification" class="flow-upload-section" hidden><h3 data-staff-label="verifyNote"></h3><div class="field"><label for="verifiedPromissoryAmount" data-staff-label="noteAmount"></label><input type="number" id="verifiedPromissoryAmount" inputmode="decimal" min="1" step="0.01"></div><label class="checkbox-line"><input type="checkbox" id="promissoryVerified"> <span data-staff-label="noteMatch"></span></label></div><div class="field full"><label for="decisionNote" data-staff-label="staffReviewNote">سبب الرفض أو الملاحظة المطلوبة من العميل</label><textarea id="decisionNote" rows="3"></textarea></div>
 <div class="flow-actions-inline">
 <button type="button" class="btn btn-outline-dark" data-decision="begin_review">بدء المراجعة</button>
@@ -206,7 +210,8 @@
 <div class="field"><label for="accountSupplier" data-staff-label="accountSupplier"></label><input id="accountSupplier" maxlength="150"></div>
 <div class="field"><label for="accountNotes" data-staff-label="accountNotes"></label><textarea id="accountNotes" maxlength="1000"></textarea></div>
 </div><div class="flow-actions-inline"><button type="button" class="btn btn-main" data-decision="activate">اعتماد وتفعيل الحساب</button></div></div>
-</div></div></div>
+<details class="flow-panel"><summary data-staff-label="staffHistory">سجل الإجراءات</summary><div id="detailTimeline" class="flow-timeline"></div></details>
+</section>
 </div></section>
     </div>
   </div>
