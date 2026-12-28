@@ -155,9 +155,11 @@
 .desk-request-summary .flow-review-row span { text-align: start; color: var(--desk-text); font-weight: 700; }
 .desk-request-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; border-block-end: 1px solid var(--desk-line); }
 .desk-request-links a { display: inline-flex; align-items: center; min-height: 42px; color: var(--desk-green); font-weight: 800; }
-.desk-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: .9rem; align-items: start; }
+.desk-request-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: .9rem; align-items: start; }
 .desk-workspace-column { display: grid; gap: .9rem; min-width: 0; }
-.desk-workspace :is(#reviewDocumentPanel, #modernWorkflow, #reviewDecision) { scroll-margin-top: 5rem; }
+#reviewMain:has(#reviewDetail:not([hidden])) .desk-heading { display: none; }
+.desk-request-columns :is(#reviewDocumentPanel, #modernWorkflow, #reviewDecision) { scroll-margin-top: 5rem; }
+.desk-section .desk-status { flex-shrink: 0; }
 .desk-documents > header, .desk-document-toolbar {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem;
 }
@@ -187,7 +189,7 @@
 .desk-document-controls button:disabled { opacity: .45; cursor: default; }
 .desk-approval-progress { display: block; width: 100%; accent-color: var(--desk-green); margin-block: .3rem .6rem; }
 @media (max-width: 800px) {
-  .desk-workspace { grid-template-columns: minmax(0, 1fr); }
+  .desk-request-columns { grid-template-columns: minmax(0, 1fr); }
   .desk-document-viewport { max-height: 58vh; }
 }
 .desk-delivery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
