@@ -105,6 +105,8 @@
 
 /* Application and staff portals */
 .roma-portal { background: var(--roma-background); color: var(--roma-ink); }
+body.roma-portal { font-family: Inter, Arial, sans-serif; }
+[dir="rtl"] body.roma-portal { font-family: "Noto Sans Arabic", Tahoma, Arial, sans-serif; }
 .roma-portal :is(.site-header,.desk-top,.customer-header) { background: white; border-block-end: 1px solid var(--roma-border); }
 .roma-portal :is(.desk-surface,.flow-card,.flow-panel) { border-color: var(--roma-border); border-radius: var(--roma-card-radius); }
 .roma-portal .flow-panel { box-shadow: 0 1px 3px rgb(17 56 46 / 4%); }
