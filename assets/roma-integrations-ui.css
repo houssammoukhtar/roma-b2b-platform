@@ -1,0 +1,30 @@
+.integration-header-start { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.integration-header-start strong { white-space: nowrap; }
+.integration-navigation { display: inline-block; position: relative; }
+.integration-navigation summary { list-style: none; justify-content: center; }
+.integration-navigation summary::-webkit-details-marker { display: none; }
+.integration-navigation:not([open]) .roma-nav-items { display: none; }
+.integration-navigation[open] summary { background: var(--roma-mint); }
+.integration-navigation[open] summary::before { content: '×'; }
+.integration-navigation .roma-nav-items {
+  position: fixed; z-index: 5; inset-block-start: 4.4rem; inset-inline-start: 0;
+  width: min(330px, calc(100vw - 24px)); max-height: calc(100dvh - 5rem); overflow: auto;
+  padding: .75rem; color: var(--roma-ink); background: var(--roma-background);
+  border: 1px solid var(--roma-border); border-radius: var(--roma-card-radius); box-shadow: var(--roma-panel-shadow);
+}
+.integration-navigation .roma-nav-items a { color: var(--roma-deep); padding: .5rem .65rem; }
+.integration-provider { scroll-margin-block-start: 1rem; }
+.integration-provider .badge { font-weight: 700; border: 1px solid transparent; }
+.integration-provider [data-connection-state="connected"] { background: #e5f3e9; color: #205837; border-color: #c0ddca; }
+.integration-provider [data-connection-state="unchecked"] { background: var(--roma-warning-soft); color: var(--roma-warning); border-color: #efd39a; }
+.integration-provider [data-connection-state="unset"] { background: var(--roma-danger-soft); color: var(--roma-danger); border-color: #e9c8c3; }
+.integration-provider .actions > * { min-height: var(--roma-tap-target); }
+.integration-provider textarea {
+  box-sizing: border-box; width: 100%; min-height: var(--roma-tap-target); resize: vertical;
+  padding: .45rem .65rem; border: 1px solid var(--roma-control-border); border-radius: var(--roma-button-radius);
+  background: var(--roma-white); color: var(--roma-ink); font: inherit;
+}
+@media (max-width: 540px) {
+  .integration-navigation .roma-nav-items { inset-block-start: 6.5rem; }
+  .integration-header-start { gap: .35rem; }
+}

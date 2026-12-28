@@ -1,0 +1,37 @@
+.roma-nav-toggle, .roma-nav-back {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 42px;
+  padding: .35rem .65rem; border: 1px solid var(--roma-control-border); border-radius: var(--roma-button-radius);
+  color: var(--roma-deep); background: var(--roma-white); font: 700 .85rem/1.4 var(--roma-font); text-decoration: none;
+}
+.roma-nav-toggle { cursor: pointer; }
+.roma-nav-toggle:hover, .roma-nav-back:hover { background: var(--roma-mint); }
+.roma-nav-toggle::before { content: '☰'; font-size: 1rem; line-height: 1; }
+.roma-nav-dialog {
+  position: fixed; inset: 0 auto 0 0; inset-inline-start: 0; inset-inline-end: auto;
+  width: min(345px, calc(100vw - 36px)); height: 100dvh; max-height: none; max-width: none;
+  padding: 0; margin: 0; border: 0; color: var(--roma-ink); background: var(--roma-background);
+  box-shadow: 0 0 42px rgb(17 56 46 / 22%); font-family: var(--roma-font); overscroll-behavior: contain;
+}
+.roma-nav-dialog::backdrop { background: rgb(11 35 27 / 57%); }
+.roma-nav-head { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .9rem 1rem; background: var(--roma-deep); color: white; }
+.roma-nav-head strong { font-size: 1.02rem; }
+.roma-nav-close { min-width: 44px; min-height: 44px; padding: 0; border: 1px solid #ffffff70; border-radius: var(--roma-button-radius); background: transparent; color: white; font-size: 1.45rem; cursor: pointer; }
+.roma-nav-items { display: grid; gap: .5rem; padding: .85rem; }
+.roma-nav-items section { display: grid; gap: .22rem; }
+.roma-nav-items h2 { padding: .45rem .55rem .1rem; margin: 0; color: var(--roma-secondary-text); font-size: .83rem; }
+.roma-nav-items :is(a,button) {
+  display: flex; width: 100%; align-items: center; padding: .45rem .65rem; min-height: var(--roma-tap-target);
+  border: 1px solid transparent; border-radius: var(--roma-button-radius); background: white; color: var(--roma-deep);
+  font: 700 .9rem/1.45 var(--roma-font); text-align: start; text-decoration: none; cursor: pointer;
+}
+.roma-nav-items :is(a,button):hover { background: var(--roma-mint); }
+.roma-nav-items [aria-current="page"] { background: var(--roma-mint); border-inline-start: 3px solid var(--roma-brand); }
+.roma-nav-dialog :focus-visible, .roma-nav-toggle:focus-visible, .roma-nav-back:focus-visible { outline: 2px solid var(--roma-focus); outline-offset: 2px; }
+.roma-nav-head :focus-visible { outline-color: var(--roma-lime); }
+body:has(.roma-nav-dialog[open]) { overflow: hidden; }
+.roma-login-page .roma-nav-toggle { justify-self: start; margin-block-end: .55rem; }
+.roma-review .desk-top .roma-nav-toggle { flex: none; }
+@media (max-width: 800px) {
+  .roma-review:not(.roma-doc-config) .roma-nav-toggle { font-size: 0; padding-inline: .55rem; }
+  .roma-review:not(.roma-doc-config) .desk-top-actions { gap: .3rem; }
+}

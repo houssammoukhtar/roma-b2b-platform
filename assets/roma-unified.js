@@ -72,6 +72,13 @@ document.addEventListener('click',e=>{
  document.head.appendChild(style);
  }
  document.head.appendChild(design);
+ const navigationStyle=document.createElement('link');
+ navigationStyle.rel='stylesheet';
+ navigationStyle.href='/business/assets/roma-navigation.css?v=1';
+ document.head.appendChild(navigationStyle);
+ const navigation=document.createElement('script');
+ navigation.src='/business/assets/roma-navigation.js?v=1';
+ document.head.appendChild(navigation);
  if(!catalog)return;
  const script = document.createElement('script');
  script.src = '/business/assets/roma-experience.js?v=20261228-design';
