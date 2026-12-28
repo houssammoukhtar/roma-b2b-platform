@@ -29,6 +29,7 @@ function b2bCanFollowUp(array $db,array $app,array $actor):bool {
 }
 function b2bCanViewApplication(array $db,array $app,array $actor):bool {
     if(($app['qa_tag']??null)==='approval_flow_qa')return $actor['role']==='admin'&&($app['qa_reviewer']??null)===$actor['id'];
+    if(($app['qa_tag']??null)==='launch_rehearsal')return $actor['role']==='admin'||b2bCanFollowUp($db,$app,$actor);
     if(($app['qa_tag']??null)==='customer_dashboard_preview')return $actor['role']==='admin';
     if(!empty($app['approval_link_test']))return $actor['role']==='admin';
     return (empty($app['section_review'])&&!isset($db['b2b_staff_access'][$actor['id']]))

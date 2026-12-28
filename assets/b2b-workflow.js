@@ -105,6 +105,11 @@ const labels={
  approvalPaused:['إشعار الاعتماد موقوف.','Approval alerts are paused.','منظوری کی اطلاعات موقوف ہیں۔'],
  staffTitle:['لوحة إدارة روما B2B','Roma B2B administration','روما بی ٹو بی انتظامیہ'],
  deskNav:['أقسام الإدارة','Administration sections','انتظامی حصے'],
+ deskJourney:['مسار العمل','Workflow navigation','کام کا راستہ'],
+ deskInbox:['مراجعة الطلبات','Application review','درخواستوں کا جائزہ'],
+ deskWaiting:['رد العميل','Customer response','صارف کا جواب'],
+ deskAssigned:['التفعيل والمتابعة','Activation and follow-up','فعال کاری اور پیروی'],
+ deskCustomerCode:['كود العميل','Customer code','صارف کا کوڈ'],
  deskWork:['العمل اليومي','Daily work','روزمرہ کا کام'],
  deskManagement:['إدارة المنصة','Platform management','پلیٹ فارم کا انتظام'],
  deskTools:['أدوات الإدارة','Administration tools','انتظامی ٹولز'],
@@ -262,7 +267,7 @@ const labels={
  approveDays:['مدة السداد المعتمدة (يوم)','Approved payment term (days)','منظور شدہ مدت (دن)'],
  accept:['موافق على الشروط','Accept the terms','شرائط قبول کریں'],
  assignment:['توجيه الملف','Assign application','درخواست تفویض کریں'],
- assignee:['بريد الموظف المصرح له','Authorized employee email','مجاز ملازم کا ای میل'],
+ assignee:['اسم مستخدم الموظف أو بريده','Employee username or email','ملازم کا صارف نام یا ای میل'],
  assigned:['الموظف المسؤول','Assigned employee','متعلقہ ملازم'],
  code:['كود العميل المحاسبي','Accounting customer code','اکاؤنٹنگ صارف کوڈ'],
  saveCode:['حفظ كود العميل','Save customer code','صارف کوڈ محفوظ کریں'],
@@ -499,9 +504,9 @@ function reviewPanels(app,canFollowUp){
  if(staffGroup==='follow_up'&&hasRight('assign')){
   const follow=panel(extra,label('assignment'));
   if(app.assignment)follow.append(row(label('assigned'),app.assignment.name));
-  const assignee=editor(follow,label('assignee'),'email',200);
-  assignee.value=app.assignment?.email||'';
-  command(follow,label('assignment'),()=>perform('assign_application',{email:assignee.value.trim()}));
+  const assignee=editor(follow,label('assignee'),'text',200);
+  assignee.value=app.assignment?.login||app.assignment?.email||'';
+  command(follow,label('assignment'),()=>perform('assign_application',{login:assignee.value.trim()}));
  }
  if(!canFollowUp)return;
  if(staffGroup==='accounting'&&hasRight('accounting')){
@@ -703,7 +708,7 @@ function renderRows(){
    td.append(content);tr.append(td);
   }
   const td=document.createElement('td'),button=document.createElement('button');
-  td.className='desk-table-action';button.type='button';button.className='flow-secondary';
+  td.className='desk-table-action';button.type='button';button.className='btn btn-main';
   button.textContent=label('openRequest');button.setAttribute('aria-label',label('openRequest')+' '+app.id);
   button.addEventListener('click',()=>{openedFrom=button;detail(app.id).catch(staffError);});
   td.append(button);tr.append(td);target.append(tr);
@@ -721,6 +726,7 @@ function renderMetrics(){
   card.addEventListener('click',()=>{
    $('#reviewFilter').value=status;
    renderRows();
+   renderStaffJourney();
   });
   return card;
  }));
@@ -823,6 +829,29 @@ $('#checkStaffTest')?.addEventListener('click',async event=>{
 });
 const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl',departments:'#staffDepartments'};
 const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle',departments:'departments'};
+function renderStaffJourney(){
+ const nav=$('#deskJourney');
+ const options=[
+  ['review','deskInbox',true,''],
+  ['review','deskWaiting',false,'waiting_customer'],
+  ['follow_up','deskAssigned',false,''],
+  ['accounting','deskCustomerCode',false,'']
+ ];
+ nav.setAttribute('aria-label',label('deskJourney'));
+ nav.replaceChildren(...options.filter(([group])=>hasGroup(group)).map(([group,title,inbox,status])=>{
+  const link=document.createElement('a'),text=document.createElement('span');
+  const url=new URL('review.html',location.href);
+  url.searchParams.set('lang',locale);
+  if(!inbox){url.searchParams.set('view','management');url.searchParams.set('panel',group);}
+  if(status)url.searchParams.set('state',status);
+  link.href=url.href;
+  const active=staffView===group&&(group!=='review'||(status ? $('#reviewFilter').value===status : $('#reviewFilter').value!=='waiting_customer'));
+  if(active)link.setAttribute('aria-current','page');
+  text.textContent=label(title);link.append(text);
+  return link;
+ }));
+ nav.hidden=!nav.childElementCount;
+}
 function showStaffView(view){
  detailRequest++;
  const changed=staffView!==view;
@@ -842,10 +871,14 @@ function showStaffView(view){
   else button.removeAttribute('aria-current');
  }
  if(isQueue){
-  if(changed){$('#reviewSearch').value='';$('#reviewFilter').value='';}
+  if(changed){
+   $('#reviewSearch').value='';
+   $('#reviewFilter').value=view==='review'&&!approvalDesk&&pageQuery.get('state')==='waiting_customer'?'waiting_customer':'';
+  }
   renderMetrics();
   renderRows();
  }
+ renderStaffJourney();
  if(view==='delivery')showDeliverySettings();
  if(view==='departments')showDepartments().catch(staffError);
 }
@@ -940,13 +973,14 @@ async function list(){
  switcher.hidden=staffRole!=='admin';
  switcher.textContent=label(approvalDesk?'openManagement':'openApprovals');
  switcher.href='review.html?lang='+locale+(approvalDesk?'&view=management':'');
- const initial=approvalDesk?'review':staffAccess.groups[0]||(staffRole==='admin'?'people':'');
- if(!hasGroup(staffView)&&!(staffRole==='admin'&&Object.hasOwn(viewPanels,staffView)))staffView=initial;
+ const requested=pageQuery.get('panel');
+ const initial=hasGroup(requested)&&!approvalDesk?requested:staffAccess.groups[0]||(staffRole==='admin'?'people':'');
+ const keepView=hasGroup(staffView)||(staffRole==='admin'&&Object.hasOwn(viewPanels,staffView));
  $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
  $('#deskRole').textContent=label({admin:'staffAdmin',reviewer:'reviewerRole',accountant:'accountantRole'}[staffRole]);
  $('#notificationWarning').textContent=out.notifications_queued?label('queued')+' · '+countFormat.format(out.notifications_queued):'';
  staffNavigation();
- showStaffView(staffView);
+ showStaffView(keepView?staffView:approvalDesk?'review':initial);
 }
 function allowedButtons(status,role){
  const allowed={
@@ -1187,7 +1221,7 @@ $('#grantStaff')?.addEventListener('click',async()=>{
 });
 $('#reviewRefresh')?.addEventListener('click',()=>list().catch(staffError));
 $('#reviewSearch')?.addEventListener('input',renderRows);
-$('#reviewFilter')?.addEventListener('change',renderRows);
+$('#reviewFilter')?.addEventListener('change',()=>{renderRows();renderStaffJourney();});
 $('#detailClose')?.addEventListener('click',()=>{
  const previous=openedFrom;
  openedFrom=null;
