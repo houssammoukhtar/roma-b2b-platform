@@ -996,6 +996,18 @@ try{
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
         elseif($action==='recovery_start'){romaBirdRecoveryStart($payload);return;}
         elseif($action==='recovery_finish')$result=romaBirdRecoveryFinish($payload);
+        elseif($action==='check_shared_recovery_phone')$result=transaction(function($db)use($payload){
+           $actor=auth($db,['admin']);
+           requireThat(strtolower($actor['username']??'')==='maher.muzin','forbidden',403);
+           $phone=b2bStaffPhone($payload['phone']??'');
+           $matches=[];
+           foreach($db['users'] as $person){
+              if(romaBirdPhone((string)($person['phone']??''))!==$phone)continue;
+              $matches[]=['name'=>$person['name']??'','login'=>($person['username']??'')?:($person['email']??''),
+                 'role'=>$person['role']??'','status'=>$person['status']??''];
+           }
+           return ['ok'=>true,'accounts'=>$matches];
+        },false);
         elseif($action==='document_policy')$result=romaSaveDocumentPolicy($payload);
         elseif($action==='delivery_settings')$result=romaChangeDelivery($payload);
         elseif($action==='approval_alert')$result=romaChangeApprovalAlert($payload);
