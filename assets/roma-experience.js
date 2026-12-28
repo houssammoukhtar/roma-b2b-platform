@@ -16,6 +16,9 @@
       apply: 'Apply for an account', tracking: 'Track application', review: 'Review applications',
       integrations: 'Integrations', desk: 'Roma business dashboard', customer: 'Business accounts',
     },
+    fr: {filters:'Recherche et filtres',results:'Produits de gros',grid:'Grille',list:'Liste',reset:'Effacer les filtres',search:'Rechercher',categories:'Catégories',showFilters:'Filtres'},
+    de: {filters:'Suche und Filter',results:'Großhandelsprodukte',grid:'Raster',list:'Liste',reset:'Filter löschen',search:'Suchen',categories:'Kategorien',showFilters:'Filter'},
+    es: {filters:'Búsqueda y filtros',results:'Productos al por mayor',grid:'Cuadrícula',list:'Lista',reset:'Borrar filtros',search:'Buscar',categories:'Categorías',showFilters:'Filtros'},
     ur: {
       filters: 'تلاش اور فلٹر', results: 'تھوک مصنوعات', grid: 'گرڈ', list: 'فہرست',
       reset: 'فلٹر صاف کریں', home: 'مرکزی صفحہ', catalog: 'تھوک کیٹلاگ',
@@ -25,7 +28,7 @@
     },
   };
   const language = document.documentElement.lang.slice(0, 2) || 'ar';
-  const text = words[language] || words.en;
+  const text = {...words.en,...words[language]};
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -63,6 +66,7 @@
           if (option.value) url.searchParams.set('category', option.value);
           else url.searchParams.delete('category');
           url.searchParams.delete('page');
+          url.searchParams.delete('p');
           const link = element('a', '', option.textContent);
           link.href = url.pathname + url.search;
           if (option.selected) link.setAttribute('aria-current', 'page');
