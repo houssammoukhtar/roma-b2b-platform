@@ -10,7 +10,7 @@
     throw error;
   });
 
-  window.romaReviewDocuments = (root, copy) => {
+  window.romaReviewDocuments = (root, copy, onSelect) => {
     const files = root.querySelector('#detailDocuments');
     const mobileFile = root.querySelector('#mobileDocumentSelect');
     const mobileStatus = root.querySelector('#mobileDocumentStatus');
@@ -80,6 +80,7 @@
     async function open(entry) {
       close();
       active = entry.id;
+      onSelect(entry.section);
       mobileFile.value = active;
       mobileStatus.textContent = entry.review;
       const state = showing = {abort: new AbortController(),page: 1,zoom: false};

@@ -58,15 +58,21 @@ document.addEventListener('click',e=>{
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
- if (!/\/(?:catalog\/?|product\/[^/]+\/?|about\/?|contact\/?)$/i.test(location.pathname) || !document.querySelector('.site-shell')) return;
+ const catalog = /\/(?:catalog\/?|product\/[^/]+\/?|about\/?|contact\/?)$/i.test(location.pathname) && document.querySelector('.site-shell');
+ const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
+ if(!catalog&&!legacy)return;
+ if(legacy)document.body.classList.add('roma-legacy');
+ const design = document.createElement('link');
+ design.rel = 'stylesheet';
+ design.href = '/business/assets/roma-design.css?v=4';
+ if(catalog){
  const style = document.createElement('link');
  style.rel = 'stylesheet';
  style.href = '/business/assets/roma-experience.css?v=20261223-design';
  document.head.appendChild(style);
- const design = document.createElement('link');
- design.rel = 'stylesheet';
- design.href = '/business/assets/roma-design.css?v=3';
+ }
  document.head.appendChild(design);
+ if(!catalog)return;
  const script = document.createElement('script');
  script.src = '/business/assets/roma-experience.js?v=20261228-design';
  document.head.appendChild(script);

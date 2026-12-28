@@ -10,20 +10,23 @@
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
-  <link rel="stylesheet" href="assets/roma-review.css?v=8">
+  <link rel="stylesheet" href="assets/roma-review.css?v=9">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/review-documents.js?v=3" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261228-design" defer></script>
-<link rel="stylesheet" href="/business/assets/roma-design.css?v=3"></head>
+  <script src="assets/review-documents.js?v=4" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261228-compact" defer></script>
+<link rel="stylesheet" href="/business/assets/roma-design.css?v=4"></head>
 <body data-page="review" class="roma-review roma-portal">
 <header class="desk-top">
   <a class="desk-brand" href="/"><img src="/assets.7903/branding/roma-group-logo.png" width="118" alt="Roma Trading Group"><span dir="ltr">B2B</span></a>
   <div class="header-actions desk-top-actions">
-    <a href="/" data-staff-label="staffHome">الرئيسية</a>
-    <a id="deskMode" hidden></a>
-    <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" hidden>بيانات حسابي</a>
-    <a href="staff-login.php" id="staffSignOut" hidden>تسجيل الخروج</a>
+    <button type="button" id="staffHeaderToggle" class="flow-secondary" aria-expanded="false" aria-controls="staffHeaderLinks" data-staff-label="headerMenu">القائمة</button>
+    <nav id="staffHeaderLinks">
+      <a href="/" data-staff-label="staffHome">الرئيسية</a>
+      <a id="deskMode" hidden></a>
+      <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" hidden>بيانات حسابي</a>
+      <a href="staff-login.php" id="staffSignOut" hidden>تسجيل الخروج</a>
+    </nav>
   </div>
 </header>
 <main class="desk-main">
@@ -157,7 +160,7 @@
 </div>
 <div class="flow-wrap-scroll"><table class="flow-table"><thead><tr><th data-staff-label="requestNumber">رقم الطلب</th><th data-staff-label="staffCompany">المنشأة</th><th data-staff-label="accountType">النوع</th><th data-staff-label="staffStatus">الحالة</th><th data-staff-label="updatedAt">التحديث</th><th data-staff-label="openRequest">مراجعة</th></tr></thead><tbody id="reviewRows"></tbody></table></div></section></section>
 <section id="reviewDetail" class="desk-surface" hidden>
-<header class="desk-panel-head desk-inline desk-request-head"><div><p id="detailId" dir="ltr"></p><h2 id="detailTitle" tabindex="-1"></h2><span id="detailStatus" class="desk-status"></span></div><button type="button" id="detailClose" class="flow-secondary" data-staff-label="backToQueue">رجوع للطلبات</button></header><div class="desk-panel-body desk-detail-body">
+<header class="desk-panel-head desk-inline desk-request-head"><div><h2 id="detailTitle" tabindex="-1"></h2><div class="desk-request-meta"><p id="detailId" dir="ltr"></p><span id="detailStatus" class="desk-status"></span></div></div><button type="button" id="detailClose" class="flow-secondary"><span class="desk-back-long" data-staff-label="backToQueue">رجوع للطلبات</span><span class="desk-back-short" data-staff-label="incoming">الطلبات</span></button></header><div class="desk-panel-body desk-detail-body">
 <div class="desk-request-tabs" id="reviewSteps" role="tablist" aria-label="مراحل مراجعة الطلب">
   <button type="button" id="reviewDocumentsTab" role="tab" aria-selected="true" aria-controls="reviewDocumentPanel" data-review-step="documents"><span aria-hidden="true">1</span><b data-staff-label="previewDocuments">المستندات</b></button>
   <button type="button" id="reviewSectionsTab" role="tab" aria-selected="false" aria-controls="reviewSectionsPanel" tabindex="-1" data-review-step="sections"><span aria-hidden="true">2</span><b data-staff-label="reviewDataStep">مراجعة البيانات</b></button>
@@ -177,13 +180,21 @@
     <div id="documentViewer" class="desk-file-viewer" hidden>
         <div class="desk-document-toolbar">
           <strong id="documentTitle"></strong>
-          <a id="documentOriginal" class="flow-secondary" target="_blank" rel="noopener" data-staff-label="downloadDocument">تحميل المستند</a>
+          <div class="desk-preview-tools">
+            <div id="documentControls" class="desk-document-controls" hidden>
+              <button id="documentPrevious" type="button" class="flow-secondary" data-staff-label="previewPrevious">السابق</button>
+              <span id="documentPage" aria-live="polite"></span>
+              <button id="documentNext" type="button" class="flow-secondary" data-staff-label="previewNext">التالي</button>
+              <button id="documentZoom" type="button" class="flow-secondary" data-staff-label="previewZoom">تكبير</button>
+            </div>
+            <a id="documentOriginal" class="flow-secondary" target="_blank" rel="noopener" data-staff-label="previewDownload">تحميل</a>
+          </div>
         </div>
-        <div id="documentControls" class="desk-document-controls" hidden>
-          <button id="documentPrevious" type="button" class="flow-secondary" data-staff-label="previewPrevious">السابق</button>
-          <span id="documentPage" aria-live="polite"></span>
-          <button id="documentNext" type="button" class="flow-secondary" data-staff-label="previewNext">التالي</button>
-          <button id="documentZoom" type="button" class="flow-secondary" data-staff-label="previewZoom">تكبير</button>
+        <div id="documentReviewActions" class="desk-document-actions" hidden>
+          <button id="documentApprove" class="btn btn-main" type="button" data-staff-label="approveSection" hidden>اعتماد القسم</button>
+          <button id="documentReturn" class="flow-secondary" type="button" data-staff-label="returnSection" hidden>طلب تعديل القسم</button>
+          <button id="showDocumentSection" class="flow-secondary" type="button" data-staff-label="reviewDataStep">مراجعة البيانات</button>
+          <button id="showDocumentDecision" class="flow-secondary" type="button" data-staff-label="decisionStep">قرار الطلب</button>
         </div>
         <div id="documentMessage" class="desk-document-message" role="status"></div>
         <div id="documentViewport" class="desk-document-viewport" role="region" aria-labelledby="documentTitle" tabindex="0"></div>

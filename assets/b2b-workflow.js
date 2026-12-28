@@ -109,6 +109,7 @@ const labels={
  deskManagement:['إدارة المنصة','Platform management','پلیٹ فارم کا انتظام'],
  deskTools:['أدوات الإدارة','Administration tools','انتظامی ٹولز'],
  deskMore:['أقسام الإدارة','Management sections','انتظامی حصے'],
+ headerMenu:['القائمة','Menu','مینو'],
  staffPeople:['الموظفون والصلاحيات','Staff and permissions','عملہ اور اختیارات'],
  staffAdmin:['مدير المنصة','Platform administrator','پلیٹ فارم منتظم'],
  staffNoSections:['لا توجد أقسام مفعّلة لحسابك. تواصل مع مدير المنصة.','No sections are enabled for your account. Contact the platform administrator.','آپ کے اکاؤنٹ کے لیے کوئی حصہ فعال نہیں ہے۔ منتظم سے رابطہ کریں۔'],
@@ -150,6 +151,7 @@ const labels={
  previewNext:['التالي','Next','اگلا'],
  previewPage:['صفحة','Page','صفحہ'],
  previewZoom:['تكبير','Zoom in','بڑا کریں'],
+ previewDownload:['تحميل','Download','ڈاؤن لوڈ'],
  previewFit:['ملاءمة العرض','Fit width','چوڑائی کے مطابق'],
  previewLoading:['جارٍ تحميل المعاينة…','Loading preview…','پیش نظارہ لوڈ ہو رہا ہے…'],
  previewUnavailable:['تعذّرت معاينة هذا الملف. يمكنك تحميل النسخة الأصلية.','This file could not be previewed. You can download the original.','اس فائل کا پیش نظارہ دستیاب نہیں۔ اصل فائل ڈاؤن لوڈ کریں۔'],
@@ -280,14 +282,15 @@ const labels={
 const copyIndex={ar:0,en:1,ur:2}[locale];
 const label=(key)=>labels[key]?.[copyIndex]||key;
 const docText=key=>window.romaDocumentText?.(key,locale);
-const reviewDocuments=page==='review'?window.romaReviewDocuments($('#reviewDocumentPanel'),label):null;
+let activeDocumentSection;
+const reviewDocuments=page==='review'?window.romaReviewDocuments($('#reviewDocumentPanel'),label,showDocumentActions):null;
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
 const localePicker=document.createElement('select');
 localePicker.setAttribute('aria-label',label('language'));
 for(const [code,name] of options)localePicker.add(new Option(name,code));
 localePicker.value=locale;
 localePicker.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('lang',localePicker.value);location.href=url;});
-$('.header-actions')?.prepend(localePicker);
+($('#staffHeaderLinks')||$('.header-actions'))?.prepend(localePicker);
 function showError(message){statusError.textContent=message;statusError.classList.add('visible');statusError.scrollIntoView({block:'nearest'});}
 function clearError(){statusError.textContent='';statusError.classList.remove('visible');}
 function staffError(error){showError(labels[error.message]?label(error.message):label('staffError'));}
@@ -312,14 +315,34 @@ function docLink(doc){
  a.href='b2b-api.php?action=download&doc='+encodeURIComponent(doc.id);
  a.textContent=label('downloadDocument');a.target='_blank';a.rel='noopener noreferrer';return a;
 }
+function documentSection(slot){
+ if(slot==='owner_identity')return 'owner';
+ if(slot.startsWith('store_'))return 'location';
+ if(/^(account_holder|purchaser|receiver|accountant)_identity_/.test(slot))return 'people';
+ return 'legal';
+}
 const rejectedDocumentSections=app=>Object.entries(app.documents||{})
- .filter(([,doc])=>doc.review?.status==='rejected')
- .map(([slot])=>{
-  if(slot==='owner_identity')return 'owner';
-  if(slot.startsWith('store_'))return 'location';
-  if(/^(account_holder|purchaser|receiver|accountant)_identity_/.test(slot))return 'people';
-  return 'legal';
- });
+ .filter(([,doc])=>doc.review?.status==='rejected').map(([slot])=>documentSection(slot));
+function canDecideSection(app,key){
+ return !app.approval_link_test&&staffRole==='admin'&&staffGroup==='review'
+  &&['submitted','under_review'].includes(app.status)&&app.section_review?.[key]?.status==='pending';
+}
+function showDocumentActions(section){
+ activeDocumentSection=section;
+ const editable=canDecideSection(selected,section);
+ $('#documentReviewActions').hidden=false;
+ $('#documentApprove').hidden=!editable||rejectedDocumentSections(selected).includes(section);
+ $('#documentReturn').hidden=!editable;
+ $('#showDocumentSection').hidden=editable;
+ $('#showDocumentDecision').hidden=editable;
+}
+function openDocumentSection(focusNote=false){
+ showReviewStep('sections');
+ const card=activeDocumentSection&&$('#reviewSectionsPanel [data-review-key="'+activeDocumentSection+'"]');
+ const details=card?.querySelector('details')||$('#reviewDataDetails');
+ details.open=true;
+ (focusNote&&details.querySelector('input,textarea')||details.querySelector('summary')).focus();
+}
 const docNames={
  commercial_register:fieldNames.registration,civil_register:['السجل المدني','Civil register','سول رجسٹر'],
  vat_registration:['الشهادة الضريبية','VAT certificate','ٹیکس سرٹیفکیٹ'],municipal_license:['رخصة البلدية','Municipal license','بلدیاتی لائسنس'],
@@ -411,6 +434,11 @@ function messageLog(container,messages){
   entry.dir='auto';container.append(entry);
  }
 }
+async function saveReviewSection(id,key,accepted,reason=''){
+ await api('decision',{id,decision:'review_section',section:key,accepted,reason});
+ await list();
+ await detail(id);
+}
 function reviewPanels(app,canFollowUp){
  const workflow=$('#modernWorkflow');
  const extra=$('#reviewExtras');
@@ -430,13 +458,13 @@ function reviewPanels(app,canFollowUp){
  const rejectedSections=rejectedDocumentSections(app);
  for(const [key,section] of Object.entries(app.section_review)){
   const card=document.createElement('section');
+  card.dataset.reviewKey=key;
   card.className='desk-section';sections.append(card);
   const heading=row(label(key),label(section.status));
   heading.lastElementChild.className='desk-status';heading.lastElementChild.dataset.status=section.status;
   card.append(heading);
   if(section.note)card.append(row(label('sectionNote'),section.note));
-  const canDecide=!app.approval_link_test&&staffRole==='admin'&&staffGroup==='review'
-   &&['submitted','under_review'].includes(app.status)&&section.status==='pending';
+  const canDecide=canDecideSection(app,key);
   const details=document.createElement('details');
   const fields=flatten(app.data?.[key]);
   if(key==='owner'&&app.data?.applicant)flatten(app.data.applicant,fieldNames.applicant[copyIndex],fields);
@@ -454,7 +482,7 @@ function reviewPanels(app,canFollowUp){
   if(canDecide){
    const note=editor(details,label('sectionNote'));
    const actions=document.createElement('div');actions.className='desk-section-actions';details.append(actions);
-   const save=async(accepted)=>{await api('decision',{id:app.id,decision:'review_section',section:key,accepted,reason:note.value.trim()});await list();await detail(app.id);};
+   const save=accepted=>saveReviewSection(app.id,key,accepted,note.value.trim());
    if(rejectedSections.includes(key)){
     details.append(row(label('staffDocuments'),docText('document_screening_failed')));
    }else command(actions,label('approveSection'),()=>save(true));
@@ -948,7 +976,7 @@ async function detail(id){
  $('#detailOverview').replaceChildren(...miniSummary(selected).filter(([name])=>overviewLabels.includes(name)).map(([a,b])=>row(a,b)));
  $('#detailData').replaceChildren(...flatten(selected.data).map(([a,b])=>row(a,b)));
  const attachments=Object.entries(selected.documents||{}).map(([slot,doc])=>({
-  id:doc.id,title:docNames[slot]?.[copyIndex]||doc.name||slot.replace(/_/g,' '),
+  id:doc.id,section:documentSection(slot),title:docNames[slot]?.[copyIndex]||doc.name||slot.replace(/_/g,' '),
   status:doc.review?.status,
   review:[docText(doc.review?.status),doc.review?.status==='rejected'?docText('document_'+doc.review.reason):''].filter(Boolean).join(' · ')
  })).filter(doc=>doc.id);
@@ -1170,6 +1198,29 @@ $('#detailClose')?.addEventListener('click',()=>{
 });
 if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError(customerText('unavailable'));});
 if(page==='review'){
+ const menu=$('#staffHeaderToggle');
+ const headerLinks=$('#staffHeaderLinks');
+ const closeMenu=()=>menu.setAttribute('aria-expanded','false');
+ menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true')));
+ document.addEventListener('click',event=>{
+  if(!menu.contains(event.target)&&!headerLinks.contains(event.target))closeMenu();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}
+ });
+ $('#showDocumentSection').addEventListener('click',()=>openDocumentSection());
+ $('#showDocumentDecision').addEventListener('click',()=>{showReviewStep('decision');$('#reviewDecisionTab').focus();});
+ $('#documentReturn').addEventListener('click',()=>openDocumentSection(true));
+ $('#documentApprove').addEventListener('click',async event=>{
+  const key=activeDocumentSection;
+  if(!selected||!canDecideSection(selected,key)||rejectedDocumentSections(selected).includes(key))return;
+  if(!confirm(label('approveSection')+' · '+label(key)))return;
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{await saveReviewSection(selected.id,key,true);}
+  catch(error){staffError(error);}
+  finally{button.disabled=false;}
+ });
  const steps=$('#reviewSteps');
  const tabs=$$('[data-review-step]',steps);
  steps.setAttribute('aria-label',label('reviewSteps'));
