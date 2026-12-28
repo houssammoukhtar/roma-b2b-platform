@@ -133,6 +133,41 @@ Object.assign(window.ROMA_B2B_I18N.es,{
  homeProcessConfirm:'Revisar condiciones',homeProcessConfirmCopy:'Si cambia el límite o el plazo, acepta las nuevas condiciones antes de la activación.',
 });
 
+window.ROMA_B2B_I18N.ur = {
+ skip:'مواد پر جائیں', topline:'روما ٹریڈنگ گروپ | سعودی عرب میں تھوک سپلائی', ifmi:'آئی ایف ایم آئی گروپ کا حصہ',
+ business:'کاروبار', navBrands:'ہمارے برانڈز', navProducts:'مصنوعات', navProcess:'آغاز کیسے کریں',
+ login:'صارف کا سائن ان', apply:'کاروباری اکاؤنٹ کھولیں', browseCatalog:'کیٹلاگ دیکھیں',
+ homeBusinessLabel:'روما ٹریڈنگ گروپ · کاروبار', homeBusinessTitle:'تھوک سپلائی', homeBusinessAccent:'کمپنیوں اور دکانوں کے لیے',
+ homeBusinessLead:'روما کے کھانے اور مشروبات دیکھیں، نقد یا ادھار اکاؤنٹ کے لیے درخواست دیں اور پیش رفت آن لائن دیکھیں۔',
+ homeAccountHeading:'کاروباری اکاؤنٹس', homeCashTitle:'نقد اکاؤنٹ', homeCashCopy:'نقد ادائیگی پر تھوک سپلائی کی درخواست دیں۔',
+ homeCashAction:'نقد اکاؤنٹ کی درخواست', homeCreditTitle:'ادھار اکاؤنٹ',
+ homeCreditCopy:'کریڈٹ حد کی درخواست دیں اور 30، 45، 60 یا 90 دن کی مدت منتخب کریں۔',
+ homeCreditAction:'ادھار اکاؤنٹ کی درخواست', trackAccount:'درخواست کی پیروی',
+ homeTrackingCopy:'درخواست کی حالت، مطلوبہ تکمیل اور مجوزہ سپلائی شرائط دیکھیں۔',
+ homeTrackingAction:'درخواست دیکھیں', brandsTitle:'ایک سپلائر، متعدد برانڈز',
+ brandsDesc:'اپنے کاروبار کے لیے مناسب برانڈ اور مصنوعات منتخب کریں۔',
+ brandSante:'جوس اور مشروبات', brandKonn:'مالٹ مشروبات', brandOggi:'بوتل بند جوس', brandHoly:'ساس اور مصالحے',
+ brandPonca:'زیتون اور غذائی اشیا', brandYummy:'منجمد غذائی اشیا',
+ productsTitle:'آپ کے کاروبار کے لیے مصنوعات', productsDesc:'ہمارے تھوک کیٹلاگ سے منتخب مصنوعات۔ قیمت اور دستیابی منظوری کے بعد طے ہوتی ہیں۔',
+ filterAll:'تمام', filterDrinks:'مشروبات', filterSauces:'ساس', catBeverages:'مشروبات', catMalt:'ڈارک مالٹ', catSauces:'ساس',
+ product1:'سانتی سنگترے کا جوس', product2:'کُن کلاسک ڈارک مالٹ', product3:'اوجی مخلوط پھلوں کا جوس', product4:'سریراچا پاستا ساس',
+ pack1:'24 × 300 ملی لیٹر', pack2:'24 × 250 ملی لیٹر', pack3:'24 × 250 ملی لیٹر', pack4:'12 × 400 گرام',
+ productDetail:'مصنوعات کی تفصیل', productNote:'قیمت اور دستیابی منظور شدہ اکاؤنٹ اور تجارتی معاہدے کے مطابق ہیں۔',
+ fullCatalog:'تمام مصنوعات دیکھیں', homeProcessTitle:'کاروباری اکاؤنٹ کیسے کھولیں؟',
+ homeProcessCopy:'کاروباری معلومات اور دستاویزات جمع کریں۔ تبصرے اور تبدیلیوں کی درخواست اپنی درخواست میں دیکھیں۔',
+ homePickAccount:'اکاؤنٹ کی قسم منتخب کریں', homeProcessApply:'درخواست جمع کریں',
+ homeProcessApplyCopy:'اکاؤنٹ کی قسم منتخب کریں، معلومات درج کریں اور مطلوبہ دستاویزات اپ لوڈ کریں۔',
+ homeProcessReview:'جائزے کی پیروی کریں', homeProcessReviewCopy:'تبدیلی کی درخواست متعلقہ حصے کے ساتھ دکھائی جاتی ہے۔',
+ homeProcessConfirm:'شرائط دیکھیں', homeProcessConfirmCopy:'کریڈٹ حد یا مدت تبدیل ہو تو اکاؤنٹ کی فعالیت سے پہلے نئی شرائط قبول کریں۔',
+ faqTitle:'آغاز سے پہلے عام سوالات', faqDesc:'تھوک اکاؤنٹس، درخواست اور منظوری کے بارے میں مختصر جوابات۔',
+ faqQ1:'کیا رجسٹریشن سے اکاؤنٹ فوراً فعال ہو جاتا ہے؟', faqA1:'درخواست روما کی منظوری تک زیرِ جائزہ رہتی ہے۔',
+ faqQ2:'کیا منظوری سے پہلے قیمتیں دیکھی جا سکتی ہیں؟', faqA2:'تھوک قیمتیں اور دستیابی اکاؤنٹ کے جائزے اور تجارتی معاہدے کے مطابق طے ہوتی ہیں۔',
+ faqQ3:'کون سی معلومات درکار ہیں؟', faqA3:'تجارتی رجسٹریشن، کاروباری معلومات اور اکاؤنٹ کے ذمہ دار کی تفصیل۔ ادھار کے لیے اضافی دستاویزات درکار ہو سکتی ہیں۔',
+ footerAbout:'روما ٹریڈنگ گروپ آئی ایف ایم آئی گروپ کا حصہ ہے اور سعودی عرب میں کاروباری تھوک سپلائی فراہم کرتا ہے۔',
+ footerExplore:'مزید دیکھیں', footerAccount:'کاروباری اکاؤنٹس', footerContact:'رابطہ', footerCountry:'سعودی عرب',
+ privacy:'رازداری کی پالیسی', terms:'شرائط و ضوابط', retailSite:'روما کا آفیشل اسٹور', rights:'تمام حقوق محفوظ ہیں۔',
+};
+
 for (const [language, title] of Object.entries({
  ar:'عن روما', en:'About Roma', fr:'À propos de Roma', de:'Über Roma', es:'Sobre Roma', ur:'روما کے بارے میں'
 })) {

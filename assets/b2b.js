@@ -72,7 +72,9 @@ const selector=$("#langSelect");
 if(selector)selector.addEventListener("change",e=>{
  lang=supported.includes(e.target.value)?e.target.value:"ar";
  try{localStorage.setItem("roma_b2b_lang",lang)}catch{}
- const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url.pathname+url.search+url.hash);
+ const url=new URL(location.href);url.searchParams.set("lang",lang);
+ if(page==="home"){location.assign(url);return;}
+ history.replaceState(null,"",url.pathname+url.search+url.hash);
  applyTranslations();
 });
 const menu=$("#mobileMenu"),toggle=$("#mobileToggle");

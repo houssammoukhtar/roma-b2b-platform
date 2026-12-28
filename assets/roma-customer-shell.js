@@ -62,6 +62,11 @@
       const url = new URL(link.href);
       if (link.id === 'customerSignOut' || url.origin !== location.origin || !isAccountEntry(url)) continue;
       if (approved) {
+        if (link.matches('.roma-company .header-actions .login-link')
+            && link.parentElement.querySelector('.header-cta')) {
+          link.remove();
+          continue;
+        }
         const group = link.closest('.footer-links, #mobileMenu');
         if (group && accountGroups.has(group)) {
           link.remove();
@@ -142,6 +147,11 @@
         document.body.dataset.romaApprovedCustomer = 'true';
         addFooter(true);
         updateHeader(true);
+        const homeAccount = document.querySelector('[data-roma-home-account]');
+        if (homeAccount) {
+          homeAccount.href = accountPath;
+          homeAccount.querySelector('span').textContent = account;
+        }
       }
       return updateProduct(approved);
     });

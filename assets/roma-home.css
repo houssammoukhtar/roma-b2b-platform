@@ -1,0 +1,88 @@
+.roma-company {
+  background: var(--roma-white);
+}
+.roma-company .roma-hero {
+  background: #f8faf7;
+}
+.roma-company .roma-hero-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  min-height: 0;
+  padding-block: clamp(2rem, 4vw, 3.6rem);
+}
+.roma-company .roma-hero h1 {
+  margin-block: .65rem .9rem;
+  font-size: clamp(2.65rem, 5vw, 4.85rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.roma-company .roma-hero-copy p {
+  max-width: 31rem;
+  margin-block: 0;
+  font-size: clamp(.98rem, 1.25vw, 1.13rem);
+}
+.roma-company .roma-hero-actions { margin-block-start: 1.25rem; }
+.roma-company .roma-hero-actions .btn { border-radius: .55rem; min-height: 48px; }
+.roma-company .roma-hero-products {
+  aspect-ratio: 1.45;
+  min-height: 0;
+  padding: .65rem;
+  gap: .5rem;
+  border-radius: 1.05rem;
+  background: #edf3eb;
+  box-shadow: none;
+}
+.roma-company .roma-showcase { border-radius: .75rem; }
+.roma-company .roma-showcase img { min-height: 0; }
+.roma-company .roma-showcase-sante { background: #f8efdb; }
+.roma-company .roma-showcase-konn { background: #e5eee2; }
+.roma-company .roma-showcase-holy { background: #f3e6db; }
+
+.roma-company .roma-business-entry { padding-block: clamp(1.45rem, 3vw, 2.45rem); }
+.roma-company .roma-business-entry h2 { font-size: clamp(1.45rem, 2.8vw, 2.1rem); }
+.roma-company .roma-business-grid { gap: .75rem; }
+.roma-company .roma-business-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: .75rem;
+  padding: .95rem;
+  border-radius: .85rem;
+}
+.roma-company .roma-business-card .roma-business-icon { grid-row: span 2; border-radius: .55rem; }
+.roma-company .roma-business-card h3 { align-self: center; margin: 0 0 .2rem; }
+.roma-company .roma-business-card p { margin: 0; }
+.roma-company .roma-business-action {
+  grid-column: 1 / -1;
+  margin-block-start: .7rem;
+  padding-block-start: .5rem;
+}
+.roma-company .company-overview {
+  background: #f3f7f2;
+  border-block: 1px solid var(--roma-border);
+}
+.roma-company .company-overview-grid { padding-block: clamp(1.1rem, 2.3vw, 1.8rem); }
+.roma-company main > .section { padding-block: clamp(2rem, 4.4vw, 4.35rem); }
+.roma-company .brands-section { background: var(--roma-white); }
+.roma-company .products-section { background: #f5f8f4; }
+.roma-company .section-head { margin-block-end: clamp(.95rem, 2vw, 1.55rem); }
+.roma-company .section .section-head h2 { margin-block: 0 .45rem; }
+.roma-company .section .section-head .kicker,
+.roma-company .faq-section .kicker { display: none; }
+.roma-company .brand-logo-card {
+  height: clamp(104px, 9.4vw, 138px);
+  padding: .7rem;
+  gap: .5rem;
+  background: var(--roma-white);
+}
+.roma-company .brand-logo-card img { height: clamp(42px, 4.4vw, 62px); }
+.roma-company .how-grid { gap: clamp(1.65rem, 4vw, 3.85rem); }
+
+@media (max-width: 760px) {
+  .roma-company .roma-hero-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .roma-company .roma-hero h1 { font-size: clamp(2.18rem, 9.8vw, 3.2rem); }
+  .roma-company .roma-hero-products { max-height: 315px; }
+  .roma-company .roma-hero-actions { margin-block-start: .88rem; }
+  .roma-company .roma-business-grid { grid-template-columns: 1fr; }
+  .roma-company .roma-business-card { padding: .8rem; }
+}

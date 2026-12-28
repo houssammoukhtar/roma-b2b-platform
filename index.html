@@ -8,9 +8,9 @@
 <link rel="icon" href="/assets.7903/branding/roma-r-64.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/business/assets/b2b.css?v=20261103-v3"><link rel="stylesheet" href="/business/assets/roma-unified.css?v=20261103-v5"><script src="/business/assets/b2b-locale.js?v=20261228-design" defer></script><script src="/business/assets/b2b.js?v=20261228-design" defer></script><script src="/business/assets/roma-unified.js?v=20261223-design" defer></script>
-<link rel="stylesheet" href="/business/assets/roma-experience.css?v=20261228-system"><link rel="stylesheet" href="/business/assets/roma-design.css?v=6">
-<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=5" defer></script><script src="/business/assets/roma-customer-shell.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/business/assets/b2b.css?v=20261103-v3"><link rel="stylesheet" href="/business/assets/roma-unified.css?v=20261103-v5"><script src="/business/assets/b2b-locale.js?v=20261228-home" defer></script><script src="/business/assets/b2b.js?v=20261228-home" defer></script><script src="/business/assets/roma-unified.js?v=20261228-home" defer></script>
+<link rel="stylesheet" href="/business/assets/roma-experience.css?v=20261228-system"><link rel="stylesheet" href="/business/assets/roma-design.css?v=6"><link rel="stylesheet" href="/business/assets/roma-home.css?v=1">
+<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=5" defer></script><script src="/business/assets/roma-customer-shell.js?v=2" defer></script></head>
 <body data-page="home" class="roma-company">
 <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
@@ -32,7 +32,7 @@
 <header class="site-header" id="top"><div class="container header-inner">
 <a href="/" class="brand-home" aria-label="Roma Trading Group — Home"><img src="/assets.7903/branding/roma-group-logo.png" width="173" height="68" alt="مجموعة روما التجارية"><span class="brand-divider"></span><span class="brand-side"><b data-i18n="business">الأعمال</b><small>B2B PORTAL</small></span></a>
 <nav class="desktop-nav" aria-label="Main navigation"><a href="#about" data-i18n="aboutRoma">عن روما</a><a href="/ar/catalog" data-catalog-link data-i18n="navProducts">الكتالوج</a><a href="#brands" data-i18n="navBrands">العلامات التجارية</a><a href="#how" data-i18n="navProcess">كيف تبدأ</a></nav>
-<div class="header-actions"><label class="language-control"><svg class="icon"><use href="#i-globe"/></svg><select id="langSelect" aria-label="Choose language"><option value="ar">عربي</option><option value="en">EN</option><option value="fr">FR</option><option value="de">DE</option><option value="es">ES</option></select></label>
+<div class="header-actions"><label class="language-control"><svg class="icon"><use href="#i-globe"/></svg><select id="langSelect" aria-label="Choose language"><option value="ar">عربي</option><option value="en">EN</option><option value="ur">اردو</option><option value="fr">FR</option><option value="de">DE</option><option value="es">ES</option></select></label>
 <a href="/business/login.html?lang=ar" data-local-link class="login-link"><svg class="icon"><use href="#i-user"/></svg><span data-i18n="login">دخول العملاء</span></a>
 <a href="/business/apply.html" data-local-link class="btn btn-main header-cta"><span data-i18n="apply">فتح حساب أعمال</span><svg class="icon"><use href="#i-arrow"/></svg></a>
 <button class="mobile-toggle" id="mobileToggle" type="button" aria-controls="mobileMenu" aria-expanded="false" aria-label="Open navigation menu"><svg class="icon"><use href="#i-menu"/></svg></button></div>
@@ -46,7 +46,7 @@
       <p data-i18n="homeBusinessLead">اكتشف منتجات روما الغذائية والمشروبات، وقدّم طلب فتح حساب نقدي أو آجل وتابع مراجعته من مكان واحد.</p>
       <div class="roma-hero-actions">
         <a class="btn roma-button-accent" href="/ar/catalog" data-catalog-link><span data-i18n="browseCatalog">تصفح الكتالوج</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn roma-button-ghost" href="#business-accounts"><span data-i18n="apply">فتح حساب أعمال</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        <a class="btn roma-button-ghost" href="#business-accounts" data-roma-home-account><span data-i18n="apply">فتح حساب أعمال</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
       </div>
     </div>
     <div class="roma-hero-products" aria-label="Roma Group products">
@@ -62,16 +62,6 @@
         <img src="/roma-media.php?p=roma-2090362896&amp;slot=primary" alt="ذا هولي صوص صلصة معكرونة سيراتشا" width="450" height="450">
         <span lang="en" dir="ltr">THE HOLY SAUCE</span>
       </a>
-    </div>
-  </div>
-</section>
-<section id="about" class="company-overview" aria-labelledby="aboutRoma">
-  <div class="container company-overview-grid">
-    <div><p class="company-overview-signature" data-i18n="ifmi">إحدى شركات مجموعة IFMI</p><h2 id="aboutRoma" data-i18n="aboutRoma">عن روما</h2></div>
-    <p data-i18n="footerAbout">مجموعة روما التجارية، إحدى شركات مجموعة IFMI. منصة أعمال مخصصة لعلاقات التوريد والجملة في المملكة العربية السعودية.</p>
-    <div class="company-overview-actions">
-      <a href="/ar/about" data-public-path="about" class="btn btn-outline-dark" data-i18n="aboutRoma">عن روما</a>
-      <a href="/ar/contact" data-public-path="contact" class="btn btn-outline-dark" data-i18n="footerContact">التواصل</a>
     </div>
   </div>
 </section>
@@ -96,6 +86,16 @@
       <p data-i18n="homeTrackingCopy">راجع حالة طلبك، واستكمل الأقسام المطلوبة، واطّلع على شروط التوريد المقترحة.</p>
       <span class="roma-business-action"><span data-i18n="homeTrackingAction">افتح صفحة المتابعة</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
     </a>
+  </div>
+</section>
+<section id="about" class="company-overview" aria-labelledby="aboutRoma">
+  <div class="container company-overview-grid">
+    <div><p class="company-overview-signature" data-i18n="ifmi">إحدى شركات مجموعة IFMI</p><h2 id="aboutRoma" data-i18n="aboutRoma">عن روما</h2></div>
+    <p data-i18n="footerAbout">مجموعة روما التجارية، إحدى شركات مجموعة IFMI. منصة أعمال مخصصة لعلاقات التوريد والجملة في المملكة العربية السعودية.</p>
+    <div class="company-overview-actions">
+      <a href="/ar/about" data-public-path="about" class="btn btn-outline-dark" data-i18n="aboutRoma">عن روما</a>
+      <a href="/ar/contact" data-public-path="contact" class="btn btn-outline-dark" data-i18n="footerContact">التواصل</a>
+    </div>
   </div>
 </section>
 <section class="brands-section section" id="brands"><div class="container">
