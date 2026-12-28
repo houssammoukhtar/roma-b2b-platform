@@ -1,0 +1,93 @@
+.roma-review.roma-portal {
+  --desk-bg: #f5f8f5;
+  --desk-surface: #fff;
+  --desk-forest: #183e31;
+  --desk-green: #195c46;
+  --desk-line: #d8e5db;
+  --desk-soft: #edf5ee;
+  --desk-text: #18372d;
+  --desk-muted: #466056;
+  background: var(--desk-bg);
+  font-family: var(--roma-font, 'Segoe UI', Tahoma, sans-serif);
+}
+
+.roma-review.roma-portal .desk-top { border-block-end: 1px solid var(--desk-line); box-shadow: 0 2px 12px #103b2d0a; }
+.roma-review[data-approval-desk] .desk-heading { margin-block: 0 .65rem; }
+.roma-review[data-approval-desk] #deskJourney { padding: .28rem; gap: .28rem; background: #fff; }
+.roma-review[data-approval-desk] #deskJourney a[aria-current="page"] { background: var(--desk-soft); color: var(--desk-forest); }
+.roma-review[data-approval-desk] #deskJourney a[aria-current="page"]::before { background: var(--desk-green); }
+#staffQueue > .desk-surface { border-radius: 15px; }
+#staffQueue .desk-panel-head { padding-block: .65rem; }
+#staffQueue .desk-filters { background: #f5f8f5; border-block-end: 1px solid var(--desk-line); }
+#staffQueue .flow-table th { background: #edf3ee; }
+#staffQueue .desk-table-action .btn { background: #195c46; }
+#staffQueue .desk-table-action .btn:hover { background: #103d30; }
+
+.roma-review #reviewDetail { background: #f7faf7; border-radius: 16px; }
+.roma-review #reviewDetail .desk-request-head {
+  padding: .68rem clamp(.65rem, 1.6vw, 1.15rem); background: #fff; color: var(--desk-forest);
+}
+.roma-review #reviewDetail #detailId { color: var(--desk-muted); }
+.roma-review #reviewDetail #detailClose { min-height: 44px; }
+.roma-review #reviewDetail .desk-detail-body { gap: .6rem; padding: clamp(.48rem, 1.25vw, 1rem); }
+#reviewDetail .desk-request-tabs { padding: .2rem; gap: .25rem; border-radius: 10px; background: #ebf2ec; }
+#reviewDetail .desk-request-tabs button { min-height: 44px; padding: .3rem .42rem; border: 1px solid transparent; font-weight: 700; }
+#reviewDetail .desk-request-tabs button[aria-selected="true"] {
+  color: #174632; background: #fff; border-color: #bad4c3; box-shadow: inset 0 -2px #267657;
+}
+#reviewDetail .desk-file-workspace { gap: .65rem; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); }
+#reviewDetail :is(.desk-file-picker, .desk-file-viewer) { padding: .55rem; background: white; border-radius: 12px; }
+#reviewDetail .desk-file-picker > header { padding: .2rem .25rem; margin-block-end: .38rem; }
+#reviewDetail #documentCount { border-radius: 6px; background: var(--desk-soft); padding: .08rem .45rem; }
+#reviewDetail .desk-documents-list { max-height: min(67dvh, 680px); overflow: auto; overscroll-behavior: contain; }
+#reviewDetail .desk-documents-list button[aria-pressed="true"] { background: var(--desk-soft); }
+#reviewDetail .desk-document-actions {
+  margin: 0 0 .36rem; padding: .45rem; align-items: center; gap: .4rem;
+  border: 1px solid #d6e6da; border-radius: 9px; background: #edf5ee;
+}
+#reviewDetail .desk-document-actions:has(#documentApprove[hidden]):has(#documentReturn[hidden]) { display: none; }
+#reviewDetail .desk-document-actions button { min-height: 44px; margin: 0; padding: .38rem .6rem; }
+#reviewDetail #documentReturn { color: #86452a; border-color: #d9bfac; }
+#reviewDetail #documentReturn:hover { background: #faf1e8; }
+#reviewDetail #documentApprove:disabled { color: #4d6259; background: #e0e9e2; border-color: #c7d6cb; opacity: 1; }
+#documentApprovalBlocker { flex: 1 0 15rem; margin: 0; color: #724127; font-size: .78rem; line-height: 1.45; }
+#reviewDetail .desk-document-toolbar { min-height: 44px; padding-block: .08rem .28rem; margin-block-end: .26rem; gap: .35rem; }
+#reviewDetail .desk-document-toolbar :is(a,button) { min-height: 44px; }
+#reviewDetail .desk-document-controls:not(:has(button:is(#documentPrevious,#documentNext):not(:disabled))) :is(#documentPrevious,#documentNext) { display: none; }
+#reviewDetail .desk-document-viewport { background: #e8eeea; border-radius: 8px; max-height: min(57dvh, 640px); }
+#reviewDetail .desk-document-viewport canvas { border: 0; background: white; }
+
+@media (max-width: 800px) {
+  #reviewDetail .desk-file-workspace { grid-template-columns: minmax(0, 1fr); gap: .42rem; }
+  #reviewDetail .desk-file-picker { padding: .35rem; }
+  #reviewDetail .desk-file-picker > header, #reviewDetail .desk-documents-list { display: none; }
+  #reviewDetail .desk-mobile-file { display: grid; gap: .15rem; }
+  #reviewDetail .desk-mobile-file select {
+    width: 100%; min-height: 44px; padding: .2rem .5rem; border: 1px solid #ceded2;
+    border-radius: 8px; color: var(--desk-text); background: white; font: inherit;
+  }
+  #mobileDocumentStatus { font-size: .75rem; line-height: 1.45; }
+  #reviewDetail .desk-document-viewport { max-height: 64dvh; }
+}
+
+@media (max-width: 640px) {
+  .roma-review[data-approval-desk] #deskJourney { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roma-review[data-approval-desk] #deskJourney a { padding-inline: .25rem; min-height: 42px; font-size: .8rem; white-space: normal; }
+  #staffQueue .flow-wrap-scroll { padding-block-start: .5rem; }
+  #staffQueue .flow-table tbody { padding: 0 .55rem .55rem; }
+  #staffQueue .flow-table tr:has(.desk-table-action) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .22rem; }
+  #staffQueue .flow-table tr:has(.desk-table-action) td { padding: .3rem .5rem; gap: .22rem; border: 0; }
+  #staffQueue .flow-table td:nth-child(-n+2), #staffQueue .flow-table .desk-table-action { grid-column: 1 / -1; }
+  #staffQueue .flow-table td:nth-child(5) { grid-column: 1 / -1; }
+  #staffQueue .flow-table td:nth-child(3), #staffQueue .flow-table td:nth-child(4) { align-items: start; flex-direction: column; text-align: start; }
+  #staffQueue .flow-table td:before { font-size: .76rem; font-weight: 600; }
+  #reviewDetail .desk-file-viewer { padding: .32rem; }
+  .roma-review #reviewDetail .desk-detail-body { gap: .4rem; }
+  #reviewDetail .desk-document-actions { padding: .2rem; margin-block-end: .18rem; }
+  #reviewDetail .desk-document-toolbar { padding-block: 0; margin-block-end: .15rem; }
+  #reviewDetail .desk-document-actions button { flex: 1 1 0; font-size: .8rem; padding-inline: .2rem; }
+  #documentApprovalBlocker { flex-basis: 100%; }
+  #reviewDetail .desk-file-workspace:has(#mobileDocumentStatus[data-status="rejected"]) #documentApprovalBlocker {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%);
+  }
+}

@@ -158,6 +158,7 @@ const labels={
  previewZoom:['تكبير','Zoom in','بڑا کریں'],
  previewDownload:['تحميل','Download','ڈاؤن لوڈ'],
  previewFit:['ملاءمة العرض','Fit width','چوڑائی کے مطابق'],
+ previewFitPage:['ملاءمة الصفحة','Fit page','صفحے کے مطابق'],
  previewLoading:['جارٍ تحميل المعاينة…','Loading preview…','پیش نظارہ لوڈ ہو رہا ہے…'],
  previewUnavailable:['تعذّرت معاينة هذا الملف. يمكنك تحميل النسخة الأصلية.','This file could not be previewed. You can download the original.','اس فائل کا پیش نظارہ دستیاب نہیں۔ اصل فائل ڈاؤن لوڈ کریں۔'],
  approvalProgress:['الأقسام المعتمدة','Approved sections','منظور شدہ حصے'],
@@ -260,6 +261,7 @@ const labels={
  sectionReview:['مراجعة الأقسام','Section review','حصوں کا جائزہ'],
  approveSection:['اعتماد القسم','Approve section','حصہ منظور کریں'],
  returnSection:['طلب تعديل القسم','Return section for revision','حصے میں ترمیم طلب کریں'],
+ documentApprovalBlocked:['اعتماد القسم يتطلب استبدال المستندات المرفوضة.','Replace rejected files before approving this section.','حصہ منظور کرنے سے پہلے مسترد شدہ فائلیں تبدیل کریں۔'],
  sectionNote:['ملاحظة تظهر للعميل','Note visible to the customer','صارف کو دکھایا جانے والا نوٹ'],
  newTerms:['شروط السداد المعروضة','Offered credit terms','پیش کردہ شرائط'],
  newLimit:['الحد الائتماني المعروض (ر.س)','Offered credit limit (SAR)','پیش کردہ حد (سعودی ریال)'],
@@ -335,8 +337,15 @@ function canDecideSection(app,key){
 function showDocumentActions(section){
  activeDocumentSection=section;
  const editable=canDecideSection(selected,section);
+ const blocked=editable&&rejectedDocumentSections(selected).includes(section);
+ const approve=$('#documentApprove');
  $('#documentReviewActions').hidden=false;
- $('#documentApprove').hidden=!editable||rejectedDocumentSections(selected).includes(section);
+ approve.hidden=!editable;
+ approve.disabled=blocked;
+ if(blocked)approve.setAttribute('aria-describedby','documentApprovalBlocker');
+ else approve.removeAttribute('aria-describedby');
+ const blocker=$('#documentApprovalBlocker');
+ if(blocker)blocker.hidden=!blocked;
  $('#documentReturn').hidden=!editable;
  $('#showDocumentSection').hidden=editable;
  $('#showDocumentDecision').hidden=editable;
@@ -1062,7 +1071,7 @@ async function detail(id){
  reviewPanels(selected,response.can_follow_up);
  if(!sameRequest){
   $('#reviewDocumentsTab').focus({preventScroll:true});
-  $('#reviewDetail').scrollIntoView({block:'start'});
+  window.scrollTo({top:0});
  }
 }
 function showReviewStep(step){

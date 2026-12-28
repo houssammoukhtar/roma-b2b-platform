@@ -13,13 +13,14 @@
   <link rel="stylesheet" href="assets/roma-review.css?v=10">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/review-documents.js?v=4" defer></script>
-  <script src="assets/b2b-workflow.js?v=20261228-workspace" defer></script>
+  <script src="assets/review-documents.js?v=5" defer></script>
+  <script src="assets/b2b-workflow.js?v=20261228-approval-workspace" defer></script>
   <link rel="stylesheet" href="/business/assets/roma-design.css?v=6">
   <link rel="stylesheet" href="assets/roma-workspace.css?v=2">
   <link rel="stylesheet" href="/business/assets/roma-navigation.css?v=3">
   <script src="/business/assets/roma-navigation.js?v=3" defer></script>
   <link rel="stylesheet" href="/business/assets/roma-page-layout.css?v=1">
+  <link rel="stylesheet" href="assets/roma-approval-workspace.css?v=1">
 </head>
 <body data-page="review" class="roma-review roma-portal">
 <header class="desk-top">
@@ -170,9 +171,9 @@
 <section id="reviewDetail" class="desk-surface" hidden>
 <header class="desk-panel-head desk-inline desk-request-head"><div><h2 id="detailTitle" tabindex="-1"></h2><div class="desk-request-meta"><p id="detailId" dir="ltr"></p><span id="detailStatus" class="desk-status"></span></div></div><button type="button" id="detailClose" class="flow-secondary"><span class="desk-back-long" data-staff-label="backToQueue">رجوع للطلبات</span><span class="desk-back-short" data-staff-label="incoming">الطلبات</span></button></header><div class="desk-panel-body desk-detail-body">
 <div class="desk-request-tabs" id="reviewSteps" role="tablist" aria-label="مراحل مراجعة الطلب">
-  <button type="button" id="reviewDocumentsTab" role="tab" aria-selected="true" aria-controls="reviewDocumentPanel" data-review-step="documents"><span aria-hidden="true">1</span><b data-staff-label="previewDocuments">المستندات</b></button>
-  <button type="button" id="reviewSectionsTab" role="tab" aria-selected="false" aria-controls="reviewSectionsPanel" tabindex="-1" data-review-step="sections"><span aria-hidden="true">2</span><b data-staff-label="reviewDataStep">مراجعة البيانات</b></button>
-  <button type="button" id="reviewDecisionTab" role="tab" aria-selected="false" aria-controls="reviewDecision" tabindex="-1" data-review-step="decision"><span aria-hidden="true">3</span><b data-staff-label="decisionStep">قرار الطلب</b></button>
+  <button type="button" id="reviewDocumentsTab" role="tab" aria-selected="true" aria-controls="reviewDocumentPanel" data-review-step="documents"><b data-staff-label="previewDocuments">المستندات</b></button>
+  <button type="button" id="reviewSectionsTab" role="tab" aria-selected="false" aria-controls="reviewSectionsPanel" tabindex="-1" data-review-step="sections"><b data-staff-label="reviewDataStep">مراجعة البيانات</b></button>
+  <button type="button" id="reviewDecisionTab" role="tab" aria-selected="false" aria-controls="reviewDecision" tabindex="-1" data-review-step="decision"><b data-staff-label="decisionStep">قرار الطلب</b></button>
 </div>
 <section class="desk-review-step" id="reviewDocumentPanel" role="tabpanel" aria-labelledby="reviewDocumentsTab" tabindex="0" data-review-panel="documents">
   <p id="documentsEmpty" class="flow-status-box" data-staff-label="documentsEmpty" hidden>لم تُرفع مستندات لهذا الطلب بعد.</p>
@@ -186,6 +187,13 @@
       </div>
     </div>
     <div id="documentViewer" class="desk-file-viewer" hidden>
+        <div id="documentReviewActions" class="desk-document-actions" hidden>
+          <button id="documentApprove" class="btn btn-main" type="button" data-staff-label="approveSection" hidden>اعتماد القسم</button>
+          <button id="documentReturn" class="flow-secondary" type="button" data-staff-label="returnSection" hidden>طلب تعديل القسم</button>
+          <p id="documentApprovalBlocker" data-staff-label="documentApprovalBlocked" hidden></p>
+          <button id="showDocumentSection" class="flow-secondary" type="button" data-staff-label="reviewDataStep">مراجعة البيانات</button>
+          <button id="showDocumentDecision" class="flow-secondary" type="button" data-staff-label="decisionStep">قرار الطلب</button>
+        </div>
         <div class="desk-document-toolbar">
           <strong id="documentTitle"></strong>
           <div class="desk-preview-tools">
@@ -197,12 +205,6 @@
             </div>
             <a id="documentOriginal" class="flow-secondary" target="_blank" rel="noopener" data-staff-label="previewDownload">تحميل</a>
           </div>
-        </div>
-        <div id="documentReviewActions" class="desk-document-actions" hidden>
-          <button id="documentApprove" class="btn btn-main" type="button" data-staff-label="approveSection" hidden>اعتماد القسم</button>
-          <button id="documentReturn" class="flow-secondary" type="button" data-staff-label="returnSection" hidden>طلب تعديل القسم</button>
-          <button id="showDocumentSection" class="flow-secondary" type="button" data-staff-label="reviewDataStep">مراجعة البيانات</button>
-          <button id="showDocumentDecision" class="flow-secondary" type="button" data-staff-label="decisionStep">قرار الطلب</button>
         </div>
         <div id="documentMessage" class="desk-document-message" role="status"></div>
         <div id="documentViewport" class="desk-document-viewport" role="region" aria-labelledby="documentTitle" tabindex="0"></div>

@@ -24,6 +24,7 @@
     const next = root.querySelector('#documentNext');
     const pageLabel = root.querySelector('#documentPage');
     const zoomButton = root.querySelector('#documentZoom');
+    const widePreview = window.matchMedia('(min-width: 901px)');
     let applicationId, entries = [], active, showing, paint;
 
     function close() {
@@ -42,7 +43,7 @@
       previous.disabled = state.page === 1;
       next.disabled = !state.pdf || state.page === state.pdf.numPages;
       if (state.pdf) pageLabel.textContent = copy('previewPage') + ' ' + state.page + ' / ' + state.pdf.numPages;
-      zoomButton.textContent = copy(state.zoom ? 'previewFit' : 'previewZoom');
+      zoomButton.textContent = copy(state.zoom ? (state.pdf && widePreview.matches ? 'previewFitPage' : 'previewFit') : 'previewZoom');
     }
 
     async function render(state) {
@@ -52,7 +53,11 @@
       const page = await state.pdf.getPage(state.page);
       if (showing !== state || paint !== currentPaint) return;
       const natural = page.getViewport({scale: 1});
-      const width = Math.max(1, viewport.clientWidth - 16) * (state.zoom ? 1.7 : 1);
+      const availableWidth = Math.max(1, viewport.clientWidth - 16);
+      const availableHeight = parseFloat(getComputedStyle(viewport).maxHeight) - 16;
+      const fitPage = widePreview.matches && Number.isFinite(availableHeight) && availableHeight > 0;
+      const fittedWidth = fitPage ? Math.min(availableWidth, availableHeight * natural.width / natural.height) : availableWidth;
+      const width = state.zoom ? Math.max(availableWidth, fittedWidth * 1.7) : fittedWidth;
       const cssScale = Math.min(4, width / natural.width);
       const density = Math.min(2, window.devicePixelRatio || 1, 2800 / (Math.max(natural.width, natural.height) * cssScale));
       const frame = page.getViewport({scale: cssScale * density});
@@ -83,6 +88,7 @@
       onSelect(entry.section);
       mobileFile.value = active;
       mobileStatus.textContent = entry.review;
+      mobileStatus.dataset.status = entry.status || '';
       const state = showing = {abort: new AbortController(),page: 1,zoom: false};
       for (const button of files.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.documentId === active));
       viewer.hidden = false;
