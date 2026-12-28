@@ -10,14 +10,14 @@
   const locale = () => document.documentElement.lang.toLowerCase().split('-')[0] || 'ar';
   const copy = index => (words[locale()] || words.en)[index];
   const element = (tag, className) => Object.assign(document.createElement(tag), {className});
-  const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card');
-  if (!placement) return;
+  const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
 
   const toggle = element('button', 'roma-nav-toggle');
   toggle.type = 'button';
   toggle.setAttribute('aria-controls', 'romaNavigation');
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
+  if (placement === document.body) toggle.classList.add('roma-nav-floating');
   placement.prepend(toggle);
 
   const dialog = element('dialog', 'roma-nav-dialog');
@@ -45,7 +45,7 @@
     anchor.href = href;
     const target = new URL(href, location.href);
     if (checkCurrent && target.pathname === location.pathname && !target.hash) anchor.setAttribute('aria-current', 'page');
-    anchor.addEventListener('click', () => { dialog.close(); });
+    anchor.addEventListener('click', dismiss);
     return anchor;
   }
   function rebuild() {
@@ -66,9 +66,17 @@
         button.type = 'button';
         button.textContent = original.textContent.trim();
         if (original.hasAttribute('aria-current')) button.setAttribute('aria-current', 'page');
-        button.addEventListener('click', () => { dialog.close(); original.click(); });
+        button.addEventListener('click', () => { dismiss(); original.click(); });
         navigation.append(button);
       }
+    }
+    const workspaceLinks = new Set();
+    for (const original of document.querySelectorAll('.cc-sidebar a[href], .cms-side a[href], .ops-side a[href], .studio-layout .side-nav a[href], .workspace .sidebar a[href]')) {
+      const target = new URL(original.href, location.href);
+      const label = original.textContent.trim();
+      if (!label || target.origin !== location.origin || workspaceLinks.has(target.href)) continue;
+      workspaceLinks.add(target.href);
+      navigation.append(link(label, target.href));
     }
     if (document.body.classList.contains('roma-doc-config')) navigation.append(
       link(copy(8), localized('/business/review.html?view=management')),
@@ -92,15 +100,21 @@
   }
   translate();
   new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+  function dismiss() {
+    toggle.setAttribute('aria-expanded', 'false');
+    if (dialog.open) dialog.close();
+  }
   toggle.addEventListener('click', () => {
     rebuild();
     dialog.showModal();
     toggle.setAttribute('aria-expanded', 'true');
     close.focus();
   });
-  close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  close.addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     toggle.setAttribute('aria-expanded', 'false');
     if (!document.activeElement || dialog.contains(document.activeElement) || document.activeElement === document.body) toggle.focus();
   });
