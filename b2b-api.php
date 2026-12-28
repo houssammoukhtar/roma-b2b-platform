@@ -439,9 +439,9 @@ function b2bDecision(array &$db,array $in):array {
     $id=b2bValue($in['id']??'',100,true);
     $record=b2bRecord($db,$id);
     requireThat(empty($record['approval_link_test']),'forbidden',403);
+    requireThat(b2bCanViewApplication($db,$record,$u),'forbidden',403);
     $decision=b2bValue($in['decision']??'',50,true);
     if(!empty($record['section_review']))return b2bSectionDecision($db,$record,$u,$decision,$in);
-    requireThat(b2bCanViewApplication($db,$record,$u),'forbidden',403);
     if(isset($db['b2b_staff_access'][$u['id']])){
        requireThat(b2bHasStaffRight($db,$u,$decision==='activate'?'accounting':'review'),'forbidden',403);
     }
@@ -683,8 +683,8 @@ function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
           array_filter($record['history'],static fn($entry)=>!in_array($entry['action'],
              ['assign_application','set_customer_code','customer_message'],true))
        ));
-       $record['demo']=($record['qa_tag']??null)==='customer_dashboard_preview';
-       unset($record['qa_tag']);
+       $record['demo']=in_array($record['qa_tag']??null,['customer_dashboard_preview','approval_flow_qa'],true);
+       unset($record['qa_tag'],$record['qa_reviewer']);
        foreach($record['documents']??[] as $slot=>$document){
           unset($record['documents'][$slot]['review']['provider'],$record['documents'][$slot]['review']['model']);
        }
@@ -974,6 +974,10 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
+        elseif($action==='approval_flow_qa'){
+           require __DIR__.'/approval-flow-qa.php';
+           $result=transaction(fn(&$db)=>b2bApprovalFlowTest($db,$payload),($payload['mode']??'')==='create');
+        }
         elseif($action==='logout'){
            $_SESSION=[];
            session_regenerate_id(true);
