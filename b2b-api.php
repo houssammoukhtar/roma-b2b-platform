@@ -974,10 +974,6 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
-        elseif($action==='approval_flow_qa'){
-           require __DIR__.'/approval-flow-qa.php';
-           $result=transaction(fn(&$db)=>b2bApprovalFlowTest($db,$payload),($payload['mode']??'')==='create');
-        }
         elseif($action==='logout'){
            $_SESSION=[];
            session_regenerate_id(true);
