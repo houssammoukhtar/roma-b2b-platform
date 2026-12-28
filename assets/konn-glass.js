@@ -124,7 +124,7 @@ flavors.append(caption,links);
 const info=document.createElement('p');info.className='rgk-footnote';info.textContent=t.source;container.append(breadcrumb,detailCard,flavors,info);
 main.append(bar,container);root.appendChild(main);
 const navigation=document.createElement('script');
-navigation.src='/business/assets/roma-navigation.js?v=6';
+navigation.src='/business/assets/roma-navigation.js?v=7';
 document.head.appendChild(navigation);
 document.dispatchEvent(new Event('roma:product-ready'));
 }

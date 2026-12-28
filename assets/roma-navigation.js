@@ -104,7 +104,7 @@
     const storefrontLocale = ['ar', 'en', 'ur', 'fr', 'de', 'es'].includes(locale()) ? locale() : 'ar';
     const customerSurface = document.body.matches('.roma-customer-chrome, .roma-customer-order-portal');
     const publicLinks = [[2,'/'], [3,`/${storefrontLocale}/catalog`], [11,`/${storefrontLocale}/about`], [12,`/${storefrontLocale}/contact`]];
-    if (document.body.dataset.romaApprovedCustomer === 'true') {
+    if (document.body.dataset.romaSignedInCustomer === 'true') {
       publicLinks.push([10,'/business/status.html']);
     } else {
       publicLinks.push([4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html']);

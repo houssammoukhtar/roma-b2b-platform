@@ -83,8 +83,8 @@ document.addEventListener('click',e=>{
  const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
-  addStyle('roma-customer-shell.css?v=3');
-  addScript('roma-customer-shell.js?v=3');
+  addStyle('roma-customer-shell.css?v=4');
+  addScript('roma-customer-shell.js?v=4');
  }
  if(location.pathname === '/portal.php'){
   addStyle('roma-draft.css?v=1');
@@ -94,7 +94,7 @@ document.addEventListener('click',e=>{
   addStyle('roma-page-layout.css?v=1');
  }
  addStyle('roma-navigation.css?v=5').then(loaded => {
-  if(loaded)addScript('roma-navigation.js?v=6');
+  if(loaded)addScript('roma-navigation.js?v=7');
  });
  if(catalog){
   // Keep the server-rendered catalog intact if a required sheet cannot load.

@@ -30,7 +30,7 @@
 .roma-customer-header-actions .roma-customer-account-link { color: #fff; background: #195c46; }
 .roma-customer-header-actions .roma-customer-account-link:hover { background: #11382e; }
 .roma-customer-header-actions > [hidden],
-body[data-page="status"][data-roma-approved-customer="true"] .roma-customer-account-link { display: none; }
+body[data-page="status"][data-roma-signed-in-customer="true"] .roma-customer-account-link { display: none; }
 .roma-customer-header-inner :focus-visible { outline: 2px solid #287451; outline-offset: 2px; }
 .roma-customer-order-portal .roma-website-logo img { width: 148px !important; height: 48px !important; object-fit: contain; }
 .roma-customer-order-portal .roma-website-nav a:nth-child(n+4) { display: inline-flex; }

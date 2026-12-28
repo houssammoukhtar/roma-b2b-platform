@@ -202,19 +202,23 @@
       accountLinks.push(mountHeader(), mountFooter());
     }
     session.then(current => {
-      if (isPortal && current?.user?.role !== 'customer') return;
-      const approved = current?.user?.role === 'customer' && current.user.status === 'approved';
+      const signedInCustomer = current?.user?.role === 'customer';
+      if (isPortal && !signedInCustomer) return;
+      const approved = signedInCustomer && current.user.status === 'approved';
       if (isPortal) {
         document.body.classList.add('roma-customer-order-portal');
         accountLinks.push(mountFooter());
         placeMenu('.roma-website-header .roma-header-ops', true);
       }
-      if (approved) {
-        document.body.dataset.romaApprovedCustomer = 'true';
+      if (signedInCustomer) {
+        document.body.dataset.romaSignedInCustomer = 'true';
         for (const link of accountLinks) {
           link.href = accountPath;
           link.textContent = account;
         }
+      }
+      if (approved) {
+        document.body.dataset.romaApprovedCustomer = 'true';
         const homeAccount = document.querySelector('[data-roma-home-account]');
         if (homeAccount) {
           homeAccount.href = accountPath;
