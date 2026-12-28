@@ -12,6 +12,8 @@
 
   window.romaReviewDocuments = (root, copy) => {
     const files = root.querySelector('#detailDocuments');
+    const mobileFile = root.querySelector('#mobileDocumentSelect');
+    const mobileStatus = root.querySelector('#mobileDocumentStatus');
     const viewer = root.querySelector('#documentViewer');
     const viewport = root.querySelector('#documentViewport');
     const message = root.querySelector('#documentMessage');
@@ -78,6 +80,8 @@
     async function open(entry) {
       close();
       active = entry.id;
+      mobileFile.value = active;
+      mobileStatus.textContent = entry.review;
       const state = showing = {abort: new AbortController(),page: 1,zoom: false};
       for (const button of files.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.documentId === active));
       viewer.hidden = false;
@@ -146,6 +150,10 @@
       }
     });
     resize.observe(viewport);
+    mobileFile.addEventListener('change', () => {
+      const entry = entries.find(item => item.id === mobileFile.value);
+      if (entry) open(entry);
+    });
 
     return {
       show(id, documents) {
@@ -154,6 +162,7 @@
         applicationId = id;
         entries = documents;
         files.replaceChildren();
+        mobileFile.replaceChildren(...entries.map(entry => new Option(entry.title, entry.id)));
         viewer.hidden = !entries.length;
         root.querySelector('#documentsEmpty').hidden = !!entries.length;
         for (const entry of entries) {

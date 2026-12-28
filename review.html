@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-palette">
-  <link rel="stylesheet" href="assets/roma-review.css?v=6">
+  <link rel="stylesheet" href="assets/roma-review.css?v=7">
   <script src="assets/document-screening.js?v=2" defer></script>
   <script src="assets/roma-dialing-codes.js?v=1" defer></script>
-  <script src="assets/review-documents.js?v=2" defer></script>
+  <script src="assets/review-documents.js?v=3" defer></script>
   <script src="assets/b2b-workflow.js?v=20261228-steps" defer></script>
 </head>
 <body data-page="review" class="roma-review">
@@ -169,6 +169,10 @@
     <div id="reviewFilePicker" class="desk-file-picker">
       <header><h3 id="reviewDocumentsTitle" data-staff-label="fileList">الملفات المرفوعة</h3><span id="documentCount"></span></header>
       <div id="detailDocuments" class="desk-documents-list" role="group" aria-labelledby="reviewDocumentsTitle"></div>
+      <div class="desk-mobile-file">
+        <select id="mobileDocumentSelect" aria-labelledby="reviewDocumentsTitle"></select>
+        <small id="mobileDocumentStatus"></small>
+      </div>
     </div>
     <div id="documentViewer" class="desk-file-viewer" hidden>
         <div class="desk-document-toolbar">
