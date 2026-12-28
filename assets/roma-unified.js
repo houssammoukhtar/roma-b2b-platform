@@ -58,14 +58,14 @@ document.addEventListener('click',e=>{
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
- const catalog = /\/(?:catalog\/?|product\/[^/]+\/?|about\/?|contact\/?)$/i.test(location.pathname) && document.querySelector('.site-shell');
+ const storefront = /\/(?:catalog|product\/[^/]+|about|contact|brands|trade|blog|help)\/?$/i.test(location.pathname) && document.querySelector('.site-shell');
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
- if(!catalog&&!legacy)return;
+ if(!storefront&&!legacy)return;
  if(legacy)document.body.classList.add('roma-legacy');
  const design = document.createElement('link');
  design.rel = 'stylesheet';
  design.href = '/business/assets/roma-design.css?v=6';
- if(catalog){
+ if(storefront){
  const style = document.createElement('link');
  style.rel = 'stylesheet';
  style.href = '/business/assets/roma-experience.css?v=20261228-system';
@@ -74,12 +74,12 @@ document.addEventListener('click',e=>{
  document.head.appendChild(design);
  const navigationStyle=document.createElement('link');
  navigationStyle.rel='stylesheet';
- navigationStyle.href='/business/assets/roma-navigation.css?v=2';
+ navigationStyle.href='/business/assets/roma-navigation.css?v=3';
  document.head.appendChild(navigationStyle);
  const navigation=document.createElement('script');
- navigation.src='/business/assets/roma-navigation.js?v=2';
+ navigation.src='/business/assets/roma-navigation.js?v=3';
  document.head.appendChild(navigation);
- if(!catalog)return;
+ if(!storefront)return;
  const script = document.createElement('script');
  script.src = '/business/assets/roma-experience.js?v=20261228-design';
  document.head.appendChild(script);

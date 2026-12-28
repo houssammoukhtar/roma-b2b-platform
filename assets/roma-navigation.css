@@ -7,6 +7,8 @@
 .roma-nav-toggle:hover, .roma-nav-back:hover { background: var(--roma-mint); }
 .roma-nav-floating { position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 30; box-shadow: var(--roma-panel-shadow); }
 .roma-nav-toggle::before { content: '☰'; font-size: 1rem; line-height: 1; }
+.site-header .roma-nav-replaced, #staffHeaderToggle.roma-nav-replaced { display: none; }
+.site-header .roma-nav-public-toggle { flex: none; inline-size: max-content; align-self: center; }
 .roma-nav-dialog {
   position: fixed; inset: 0 auto 0 0; inset-inline-start: 0; inset-inline-end: auto;
   width: min(345px, calc(100vw - 36px)); height: 100dvh; max-height: none; max-width: none;
@@ -27,12 +29,40 @@
 }
 .roma-nav-items :is(a,button):hover { background: var(--roma-mint); }
 .roma-nav-items [aria-current="page"] { background: var(--roma-mint); border-inline-start: 3px solid var(--roma-brand); }
+#romaNavigation #staffHeaderLinks {
+  position: static; display: flex; flex-wrap: wrap; width: auto; margin: .85rem .85rem 0;
+  padding: 0 0 .75rem; gap: .45rem; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+#romaNavigation #staffHeaderLinks :is(a,select) {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .65rem;
+  border: 1px solid var(--roma-control-border); border-radius: var(--roma-button-radius);
+  color: var(--roma-deep); background: var(--roma-white); font: 700 .85rem/1.4 var(--roma-font);
+}
+#romaNavigation #staffHeaderLinks a { text-decoration: none; }
+#romaNavigation #staffHeaderLinks a:hover { background: var(--roma-mint); }
+#romaNavigation #staffHeaderLinks a:is([hidden],[href="/"]) { display: none; }
 .roma-nav-dialog :focus-visible, .roma-nav-toggle:focus-visible, .roma-nav-back:focus-visible { outline: 2px solid var(--roma-focus); outline-offset: 2px; }
 .roma-nav-head :focus-visible { outline-color: var(--roma-lime); }
 body:has(.roma-nav-dialog[open]) { overflow: hidden; }
 .roma-login-page .roma-nav-toggle { justify-self: start; margin-block-end: .55rem; }
 .roma-review .desk-top .roma-nav-toggle { flex: none; }
+.roma-staff-nav-ready .desk-top { min-height: 62px; padding-block: .45rem; }
+.roma-staff-nav-ready .desk-top-actions { flex-wrap: nowrap; gap: .45rem; }
+.roma-staff-nav-ready .desk-top-actions > :is(button,select) { min-height: 44px; border-radius: 11px; }
+.roma-staff-nav-ready .desk-top-actions > .roma-nav-toggle {
+  border-color: var(--roma-deep); background: var(--roma-deep); color: var(--roma-white);
+}
+.roma-staff-nav-ready .desk-top-actions > .roma-nav-toggle:is(:hover,:active) {
+  border-color: var(--roma-brand); background: var(--roma-brand);
+}
+.roma-staff-nav-ready .desk-top-actions > select {
+  border-color: var(--roma-control-border); background: var(--roma-white); color: var(--roma-deep);
+}
 @media (max-width: 800px) {
-  .roma-review:not(.roma-doc-config) .roma-nav-toggle { font-size: 0; padding-inline: .55rem; }
+  .site-header .roma-nav-public-toggle, .roma-review .desk-top .roma-nav-toggle,
+  .roma-customer-page .customer-header .roma-nav-toggle {
+    justify-content: center; min-width: 44px; min-height: 44px; padding: 0; font-size: 0;
+  }
   .roma-review:not(.roma-doc-config) .desk-top-actions { gap: .3rem; }
+  .roma-staff-nav-ready .desk-top { min-height: 54px; padding-block: .25rem; }
 }

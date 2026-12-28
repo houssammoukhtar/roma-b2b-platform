@@ -10,6 +10,10 @@
   const locale = () => document.documentElement.lang.toLowerCase().split('-')[0] || 'ar';
   const copy = index => (words[locale()] || words.en)[index];
   const element = (tag, className) => Object.assign(document.createElement(tag), {className});
+  const publicHeader = document.querySelector('.site-shell .site-header, .roma-company .site-header');
+  const originalMenu = publicHeader?.querySelector('.menu-toggle, #mobileToggle');
+  const staffMenu = document.querySelector('#staffHeaderToggle');
+  const staffLinks = document.querySelector('#staffHeaderLinks');
   const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
 
   const toggle = element('button', 'roma-nav-toggle');
@@ -18,7 +22,14 @@
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
   if (placement === document.body) toggle.classList.add('roma-nav-floating');
-  placement.prepend(toggle);
+  if (originalMenu) {
+    toggle.classList.add('roma-nav-public-toggle');
+    const publicActions = publicHeader.querySelector('.header-actions');
+    if (publicActions) publicActions.append(toggle);
+    else originalMenu.before(toggle);
+  } else {
+    placement.prepend(toggle);
+  }
 
   const dialog = element('dialog', 'roma-nav-dialog');
   dialog.id = 'romaNavigation';
@@ -33,6 +44,13 @@
   const navigation = element('nav', 'roma-nav-items');
   dialog.append(header, navigation);
   document.body.append(dialog);
+  if (staffMenu && staffLinks) {
+    const language = staffLinks.querySelector('select');
+    if (language) staffMenu.before(language);
+    dialog.insertBefore(staffLinks, navigation);
+    staffMenu.classList.add('roma-nav-replaced');
+    document.body.classList.add('roma-staff-nav-ready');
+  }
 
   const localized = path => {
     const url = new URL(path, location.origin);
@@ -88,7 +106,21 @@
     const section = document.createElement('section');
     const heading = document.createElement('h2');
     heading.textContent = copy(7);
-    section.append(heading, ...publicLinks.map(([label,path]) => link(copy(label), localized(path))));
+    const publicTargets = new Set();
+    function addPublicLink(text, href) {
+      const target = new URL(href, location.href);
+      if (!text || target.origin !== location.origin || !['http:', 'https:'].includes(target.protocol)) return;
+      target.searchParams.delete('lang');
+      const key = target.pathname.replace(/\/$/, '') + target.search + target.hash;
+      if (publicTargets.has(key)) return;
+      publicTargets.add(key);
+      section.append(link(text, href));
+    }
+    section.append(heading);
+    for (const original of publicHeader?.querySelectorAll('.main-nav a[href], #mobileMenu a[href]') || []) {
+      addPublicLink(original.textContent.trim(), original.href);
+    }
+    for (const [label,path] of publicLinks) addPublicLink(copy(label), localized(path));
     navigation.append(section);
   }
 
@@ -118,4 +150,5 @@
     toggle.setAttribute('aria-expanded', 'false');
     if (!document.activeElement || dialog.contains(document.activeElement) || document.activeElement === document.body) toggle.focus();
   });
+  if (originalMenu) originalMenu.classList.add('roma-nav-replaced');
 })();
