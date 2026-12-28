@@ -266,17 +266,6 @@ function b2bHandleStart(array &$db,array $in):array {
        }
     }
     $data=b2bSanitizeApplication($raw);
-    $rehearsal=null;
-    if(!$u&&$data['owner']['email']==='roma-launch-rehearsal@example.invalid'){
-       $rehearsal=$db['b2b_launch_invitation']??null;
-       $ticket=b2bValue($in['rehearsal_invitation']??'',72,true);
-       requireThat(is_array($rehearsal)&&$rehearsal['expires']>=time()
-           &&hash_equals($rehearsal['digest'],hash('sha256',$ticket))
-           &&romaBirdPhone($data['owner']['phone'])===$rehearsal['phone'],'forbidden',403);
-       foreach($db['users'] as $existingUser){
-          requireThat(romaBirdPhone((string)($existingUser['phone']??''))!==$rehearsal['phone'],'staff_phone_exists',409);
-       }
-    }
     if(!$u){
        $password=b2bValue($in['password']??'',72,true);
        requireThat(strlen($password)>=12,'password_too_short');
@@ -323,11 +312,6 @@ function b2bHandleStart(array &$db,array $in):array {
       'created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM)
     ];
     $db['b2b_application_by_user'][$u['id']]=$appId;
-    if($rehearsal!==null){
-       $db['b2b_applications'][$appId]['qa_tag']='launch_rehearsal';
-       $db['b2b_applications'][$appId]['qa_reviewer']=$rehearsal['reviewer'];
-       unset($db['b2b_launch_invitation']);
-    }
     b2bAudit($db,$appId,$u['id'],'draft_created',['type'=>$data['account_type']]);
     return ['ok'=>true,'application'=>b2bSummary($db['b2b_applications'][$appId]),'new_account'=>$newAccount];
 }
@@ -700,7 +684,7 @@ function b2bVisibleApplication(array $record,bool $staff,bool $followUp):array {
           array_filter($record['history'],static fn($entry)=>!in_array($entry['action'],
              ['assign_application','set_customer_code','customer_message'],true))
        ));
-       $record['demo']=in_array($record['qa_tag']??null,['customer_dashboard_preview','approval_flow_qa'],true);
+       $record['demo']=in_array($record['qa_tag']??null,['customer_dashboard_preview','approval_flow_qa','launch_rehearsal'],true);
        unset($record['qa_tag'],$record['qa_reviewer']);
        foreach($record['documents']??[] as $slot=>$document){
           unset($record['documents'][$slot]['review']['provider'],$record['documents'][$slot]['review']['model']);
@@ -1003,25 +987,6 @@ try{
         $payload=json_decode($raw,true,40,JSON_THROW_ON_ERROR);
         requireThat(is_array($payload),'invalid_input');
         if($action==='start')$result=transaction(fn(&$db)=>b2bHandleStart($db,$payload));
-        elseif($action==='prepare_launch_rehearsal')$result=transaction(function(&$db)use($payload){
-           $actor=auth($db,['admin']);
-           requireThat(strtolower($actor['username']??'')==='maher.muzin','forbidden',403);
-           $phone=b2bStaffPhone($payload['phone']??'');
-           if(($payload['mode']??null)==='probe_staff_phone'){
-              $matches=array_values(array_filter($db['users'],static fn($person)=>romaBirdPhone((string)($person['phone']??''))===$phone));
-              $account=count($matches)===1?$matches[0]:null;
-              return ['ok'=>true,'unique'=>count($matches)===1,'count'=>count($matches),
-                 'staff'=>$account!==null&&in_array($account['role'],['admin','rep','staff'],true),
-                 'eligible'=>$account!==null&&romaBirdRecoveryPhone($account)===$phone];
-           }
-           foreach($db['users'] as $existingUser){
-              requireThat(romaBirdPhone((string)($existingUser['phone']??''))!==$phone,'staff_phone_exists',409);
-              requireThat(($existingUser['email']??'')!=='roma-launch-rehearsal@example.invalid','application_already_submitted',409);
-           }
-           $ticket=bin2hex(random_bytes(32));
-           $db['b2b_launch_invitation']=['expires'=>time()+1800,'digest'=>hash('sha256',$ticket),'phone'=>$phone,'reviewer'=>$actor['id']];
-           return ['ok'=>true,'ticket'=>$ticket];
-        });
         elseif($action==='logout'){
            $_SESSION=[];
            session_regenerate_id(true);
