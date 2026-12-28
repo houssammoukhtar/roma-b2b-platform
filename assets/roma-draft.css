@@ -1,0 +1,125 @@
+#modal-root .roma-draft-backdrop {
+  position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100dvh; overflow: hidden;
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center; padding: clamp(8px, 3vw, 40px);
+  background: rgb(13 34 28 / 47%); backdrop-filter: blur(3px);
+}
+
+#modal-root .roma-draft {
+  display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0;
+  width: min(100%, 1000px); max-width: 100%; min-width: 0;
+  max-height: calc(100dvh - clamp(16px, 6vw, 80px)); overflow: hidden;
+  color: #18372d; background: #f6f8f5; border: 1px solid #dce7df;
+  border-radius: 22px; box-shadow: 0 24px 72px rgb(14 39 31 / 24%);
+  font: 500 .9rem/1.55 var(--roma-font, 'Segoe UI', Tahoma, sans-serif);
+}
+
+#modal-root .roma-draft .modal-head {
+  display: flex; align-items: center; justify-content: space-between; flex: none;
+  gap: .65rem; margin: 0; padding: .9rem clamp(.8rem, 2.6vw, 1.6rem);
+  border: 0; border-block-end: 1px solid #dce7df; background: #fff;
+}
+.roma-draft-heading { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+#modal-root .roma-draft h2 { margin: 0; color: #153d30; font: 800 clamp(1.25rem, 3vw, 1.85rem)/1.3 var(--roma-font, inherit); }
+#modal-root .roma-draft .icon-btn {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  padding: 0; border: 1px solid #d5e1d7; border-radius: 10px; background: #fff; color: #245440;
+}
+.roma-draft-badge {
+  border-radius: 7px; padding: .18rem .5rem; background: #e5efe8; color: #285840;
+  font-size: .76rem; font-weight: 800;
+}
+
+#modal-root .roma-draft form { display: flex; flex-direction: column; min-height: 0; margin: 0; gap: 0; }
+.roma-draft-layout {
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(245px, 1fr); align-items: start;
+  gap: .9rem; padding: clamp(.65rem, 2.6vw, 1.55rem); min-height: 0; overflow: auto;
+  overscroll-behavior: contain;
+}
+.roma-draft-main { display: grid; gap: .75rem; min-width: 0; }
+.roma-draft-card { min-width: 0; padding: .9rem; background: #fff; border: 1px solid #dce7df; border-radius: 14px; }
+#modal-root .roma-draft h3 { margin: 0 0 .65rem; color: #193e31; font-size: 1rem; font-weight: 800; line-height: 1.35; }
+
+#modal-root .roma-draft .cart-line {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto; align-items: center;
+  gap: .65rem; margin: 0; padding: .6rem 0; border: 0;
+}
+#modal-root .roma-draft .cart-line + .cart-line { border-block-start: 1px solid #dce7df; }
+#modal-root .roma-draft .cart-line img {
+  width: 76px; height: 76px; padding: .35rem; object-fit: contain;
+  background: #f2f6f1; border: 1px solid #e4ece3; border-radius: 10px;
+}
+#modal-root .roma-draft .cart-line strong { color: #173a2f; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+#modal-root .roma-draft .cart-line small { display: block; margin-block-start: .2rem; color: #4b6158; font-size: .77rem; }
+#modal-root .roma-draft .cart-line small:last-child { color: #245c45; font-weight: 750; }
+#modal-root .roma-draft .roma-draft-quantity {
+  display: grid; grid-template-columns: 44px 52px 44px; align-items: center; direction: ltr;
+  width: max-content; border: 1px solid #cad9cf; border-radius: 10px; background: #fff;
+}
+#modal-root .roma-draft :is(.roma-draft-step, .roma-draft-remove) {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0;
+  background: transparent; color: #245c45; border: 0; border-radius: 8px; font: 700 1.15rem/1 system-ui;
+}
+#modal-root .roma-draft .roma-draft-step:disabled { color: #76877c; cursor: default; }
+#modal-root .roma-draft .roma-draft-remove { color: #913f38; }
+#modal-root .roma-draft .roma-draft-quantity input {
+  appearance: textfield; width: 100%; min-width: 0; height: 44px; padding: 0 .15rem;
+  border: 0; border-inline: 1px solid #e4ebe5; border-radius: 0; text-align: center;
+  background: #f6f8f5; color: #18372d; font: 750 .85rem/1.4 system-ui;
+}
+.roma-draft-quantity input::-webkit-inner-spin-button, .roma-draft-quantity input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+#modal-root .roma-draft .form-grid { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+#modal-root .roma-draft .form-grid > * { grid-column: 1; min-width: 0; }
+#modal-root .roma-draft .field { display: grid; gap: .3rem; margin: 0; color: #24483a; font-size: .83rem; font-weight: 700; }
+#modal-root .roma-draft textarea {
+  display: block; width: 100%; min-height: 56px; height: 56px; resize: vertical;
+  padding: .5rem .65rem; background: #fff; border: 1px solid #cad9cf; border-radius: 9px;
+  color: #18372d; font: 500 .93rem/1.5 var(--roma-font, inherit);
+}
+
+.roma-draft-summary { background: #edf4ee; border-color: #d1e1d4; }
+#modal-root .roma-draft :is(.roma-draft-count, .order-top) {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .65rem;
+  margin: 0; padding: .5rem 0; background: transparent; color: #254d3d; font-size: .83rem; border: 0;
+}
+#modal-root .roma-draft .order-top { border-block: 1px solid #cdddcf; }
+#modal-root .roma-draft .order-top b { color: #163d2e; }
+#modal-root .roma-draft .notice {
+  margin: .55rem 0 0; padding: 0; border: 0; background: transparent;
+  color: #405d4f; font-size: .79rem; line-height: 1.55;
+}
+#modal-root .roma-draft .form-error { margin: 0; padding-inline: 1rem; }
+#modal-root .roma-draft .form-error:empty { display: none; }
+#modal-root .roma-draft .form-actions {
+  display: flex; align-items: center; justify-content: space-between; flex: none; gap: .5rem;
+  margin: 0; padding: .7rem clamp(.7rem, 2.6vw, 1.55rem); background: #fff; border-block-start: 1px solid #dce7df;
+}
+#modal-root .roma-draft .form-actions button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: .55rem .8rem; border: 1px solid #cad9cf; border-radius: 9px;
+  background: #fff; color: #214d3c; font: 750 .85rem/1.3 var(--roma-font, inherit);
+}
+#modal-root .roma-draft .form-actions button[type="submit"] { background: #195c46; border-color: #195c46; color: #fff; }
+#modal-root .roma-draft .form-actions button[type="submit"]:hover { background: #103d30; }
+#modal-root .roma-draft :is(.roma-draft-step, .roma-draft-remove, .roma-draft-back):hover:not(:disabled) { background: #eef4ee; }
+#modal-root .roma-draft :focus-visible { outline: 2px solid #247451; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .roma-customer-order-portal .roma-website-header:has(.roma-nav-toggle) .roma-mobile-nav,
+  .roma-customer-order-portal .roma-website-header:has(.roma-nav-toggle) .roma-account-cta { display: none !important; }
+  .roma-customer-order-portal .roma-website-header .roma-header-ops { gap: .25rem; }
+  #modal-root .roma-draft { border-radius: 15px; }
+  #modal-root .roma-draft .modal-head { padding: .52rem .68rem; }
+  .roma-draft-layout { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+  .roma-draft-main { gap: .55rem; }
+  .roma-draft-card { padding: .65rem; }
+  #modal-root .roma-draft h3 { margin-block-end: .42rem; }
+  #modal-root .roma-draft .cart-line { grid-template-columns: 60px minmax(0, 1fr) 44px; gap: .4rem .55rem; padding-block: .3rem; }
+  #modal-root .roma-draft .cart-line img { width: 60px; height: 60px; }
+  #modal-root .roma-draft .roma-draft-quantity { grid-column: 2; grid-row: 2; }
+  #modal-root .roma-draft .roma-draft-remove { grid-column: 3; grid-row: 1; }
+  #modal-root .roma-draft .form-actions { padding: .55rem; }
+  #modal-root .roma-draft .form-actions button { flex: 1; padding-inline: .35rem; }
+  #modal-root .roma-draft textarea { font-size: 1rem; }
+}

@@ -86,6 +86,10 @@ document.addEventListener('click',e=>{
   addStyle('roma-customer-shell.css?v=3');
   addScript('roma-customer-shell.js?v=3');
  }
+ if(location.pathname === '/portal.php'){
+  addStyle('roma-draft.css?v=1');
+  addScript('roma-draft.js?v=1');
+ }
  if(storefront){
   addStyle('roma-page-layout.css?v=1');
  }
