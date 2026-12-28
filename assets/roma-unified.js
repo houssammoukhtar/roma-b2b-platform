@@ -62,32 +62,34 @@ document.addEventListener('click',e=>{
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
  if(!storefront&&!legacy)return;
  if(legacy)document.body.classList.add('roma-legacy');
- const design = document.createElement('link');
- design.rel = 'stylesheet';
- design.href = '/business/assets/roma-design.css?v=6';
- if(storefront){
- const style = document.createElement('link');
- style.rel = 'stylesheet';
- style.href = '/business/assets/roma-experience.css?v=20261228-system';
- document.head.appendChild(style);
+ const catalog = storefront && /\/catalog\/?$/i.test(location.pathname);
+ const addStyle = (asset, media = 'all') => new Promise(resolve => {
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.media = media;
+  style.href = '/business/assets/' + asset;
+  style.addEventListener('load', () => resolve(true), {once:true});
+  style.addEventListener('error', () => resolve(false), {once:true});
+  document.head.appendChild(style);
+ });
+ const addScript = asset => {
+  const script = document.createElement('script');
+  script.src = '/business/assets/' + asset;
+  document.head.appendChild(script);
+ };
+
+ const experience = storefront && addStyle('roma-experience.css?v=20261228-system');
+ const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
+ if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
+ addStyle('roma-navigation.css?v=3').then(loaded => {
+  if(loaded)addScript('roma-navigation.js?v=3');
+ });
+ if(catalog){
+  // Keep the server-rendered catalog intact if a required sheet cannot load.
+  Promise.all([experience, design]).then(loaded => {
+   if(loaded.every(Boolean))addScript('roma-experience.js?v=20261228-design');
+  });
+ }else if(storefront){
+  addScript('roma-experience.js?v=20261228-design');
  }
- document.head.appendChild(design);
- if(storefront && /\/catalog\/?$/i.test(location.pathname)){
-  const desktopCatalog=document.createElement('link');
-  desktopCatalog.rel='stylesheet';
-  desktopCatalog.media='(min-width: 1024px)';
-  desktopCatalog.href='/business/assets/roma-catalog-desktop.css?v=1';
-  document.head.appendChild(desktopCatalog);
- }
- const navigationStyle=document.createElement('link');
- navigationStyle.rel='stylesheet';
- navigationStyle.href='/business/assets/roma-navigation.css?v=3';
- document.head.appendChild(navigationStyle);
- const navigation=document.createElement('script');
- navigation.src='/business/assets/roma-navigation.js?v=3';
- document.head.appendChild(navigation);
- if(!storefront)return;
- const script = document.createElement('script');
- script.src = '/business/assets/roma-experience.js?v=20261228-design';
- document.head.appendChild(script);
 })();
