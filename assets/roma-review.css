@@ -169,6 +169,7 @@
 }
 .desk-request-tabs button[aria-selected="true"] { background: var(--desk-forest); color: white; }
 .desk-review-step { display: grid; gap: .9rem; min-width: 0; }
+#reviewExtras:empty, #modernWorkflow:empty { display: none; }
 #reviewDetail { font-size: 1rem; line-height: 1.65; }
 #detailTitle { font-size: clamp(1.15rem, 2vw, 1.65rem); font-weight: 700; }
 #reviewDetail :is(h3,summary) { font-size: 1.1rem; font-weight: 700; }

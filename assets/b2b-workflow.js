@@ -411,13 +411,13 @@ function messageLog(container,messages){
   entry.dir='auto';container.append(entry);
  }
 }
-function modernPanels(app,staff=false,canFollowUp=false){
- const anchor=staff?$('#reviewDetail'):$('#statusApp');
- let extra=$('#modernWorkflow',anchor);
- if(!extra){extra=document.createElement('div');extra.id='modernWorkflow';anchor.append(extra);}
+function reviewPanels(app,canFollowUp){
+ const workflow=$('#modernWorkflow');
+ const extra=$('#reviewExtras');
+ workflow.replaceChildren();
  extra.replaceChildren();
  if(!app.section_review)return;
- const sections=panel(extra,label('sectionReview'));
+ const sections=panel(workflow,label('sectionReview'));
  const total=Object.keys(app.section_review).length;
  if(total){
   const approved=Object.values(app.section_review).filter(section=>section.status==='approved').length;
@@ -429,25 +429,27 @@ function modernPanels(app,staff=false,canFollowUp=false){
  }
  const rejectedSections=rejectedDocumentSections(app);
  for(const [key,section] of Object.entries(app.section_review)){
-  const card=staff?document.createElement('section'):sections;
-  if(staff){card.className='desk-section';sections.append(card);}
+  const card=document.createElement('section');
+  card.className='desk-section';sections.append(card);
   const heading=row(label(key),label(section.status));
-  if(staff){heading.lastElementChild.className='desk-status';heading.lastElementChild.dataset.status=section.status;}
+  heading.lastElementChild.className='desk-status';heading.lastElementChild.dataset.status=section.status;
   card.append(heading);
   if(section.note)card.append(row(label('sectionNote'),section.note));
-  const canDecide=staff&&!app.approval_link_test&&staffRole==='admin'&&staffGroup==='review'
+  const canDecide=!app.approval_link_test&&staffRole==='admin'&&staffGroup==='review'
    &&['submitted','under_review'].includes(app.status)&&section.status==='pending';
-  const details=staff?document.createElement('details'):null;
-  if(details){
-   const fields=flatten(app.data?.[key]);
-   if(key==='owner'&&app.data?.applicant)flatten(app.data.applicant,fieldNames.applicant[copyIndex],fields);
-   if(fields.length||canDecide){
-    const summary=document.createElement('summary');
-    summary.textContent=label('sectionData');
+  const details=document.createElement('details');
+  const fields=flatten(app.data?.[key]);
+  if(key==='owner'&&app.data?.applicant)flatten(app.data.applicant,fieldNames.applicant[copyIndex],fields);
+  if(fields.length||canDecide){
+   const summary=document.createElement('summary');
+   summary.textContent=label('sectionData');
+   details.append(summary);
+   if(fields.length){
     const grid=document.createElement('div');grid.className='flow-review-grid';
     grid.append(...fields.map(([name,value])=>row(name,value)));
-    details.append(summary,grid);card.append(details);
+    details.append(grid);
    }
+   card.append(details);
   }
   if(canDecide){
    const note=editor(details,label('sectionNote'));
@@ -462,12 +464,9 @@ function modernPanels(app,staff=false,canFollowUp=false){
  if(app.offer){
   const offer=panel(extra,label('newTerms'));
   offer.append(row(label('newLimit'),app.offer.credit_limit),row(label('newDays'),app.offer.credit_days));
-  if(!staff&&app.status==='waiting_customer')command(offer,label('accept'),async()=>{
-   await api('accept_offer',{version:app.offer.version});await showStatus();
-  });
  }
  if(app.customer_messages?.length)messageLog(panel(extra,label('messages')),app.customer_messages);
- if(!staff||app.status!=='active')return;
+ if(app.status!=='active')return;
  const perform=async(action,body)=>{await api(action,{id:app.id,...body});await list();await detail(app.id);};
  if(staffGroup==='follow_up'&&hasRight('assign')){
   const follow=panel(extra,label('assignment'));
@@ -995,7 +994,7 @@ async function detail(id){
   field.append(days);$('#creditLimitPanel').append(field);
  }
  if(days){days.parentElement.hidden=!modern;days.value=String(selected.data?.purchasing?.requested_credit_days||30);}
- modernPanels(selected,true,response.can_follow_up);
+ reviewPanels(selected,response.can_follow_up);
  if(!sameRequest){
   $('#reviewDocumentsTab').focus({preventScroll:true});
   $('#reviewDetail').scrollIntoView({block:'start'});
