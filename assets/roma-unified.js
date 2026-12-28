@@ -82,13 +82,15 @@ document.addEventListener('click',e=>{
  const experience = storefront && addStyle('roma-experience.css?v=20261228-system');
  const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
+ if(storefront || location.pathname === '/portal.php'){
+  addStyle('roma-customer-shell.css?v=3');
+  addScript('roma-customer-shell.js?v=3');
+ }
  if(storefront){
-  addStyle('roma-customer-shell.css?v=2');
   addStyle('roma-page-layout.css?v=1');
-  addScript('roma-customer-shell.js?v=1');
  }
  addStyle('roma-navigation.css?v=5').then(loaded => {
-  if(loaded)addScript('roma-navigation.js?v=5');
+  if(loaded)addScript('roma-navigation.js?v=6');
  });
  if(catalog){
   // Keep the server-rendered catalog intact if a required sheet cannot load.

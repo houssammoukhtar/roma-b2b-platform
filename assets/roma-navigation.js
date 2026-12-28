@@ -101,12 +101,14 @@
       link(copy(9), localized('/roma-integrations/'))
     );
 
-    const storefrontLocale = ['ar', 'en', 'fr', 'de', 'es'].includes(locale()) ? locale() : 'ar';
+    const storefrontLocale = ['ar', 'en', 'ur', 'fr', 'de', 'es'].includes(locale()) ? locale() : 'ar';
+    const customerSurface = document.body.matches('.roma-customer-chrome, .roma-customer-order-portal');
     const publicLinks = [[2,'/'], [3,`/${storefrontLocale}/catalog`], [11,`/${storefrontLocale}/about`], [12,`/${storefrontLocale}/contact`]];
     if (document.body.dataset.romaApprovedCustomer === 'true') {
       publicLinks.push([10,'/business/status.html']);
     } else {
-      publicLinks.push([4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html'], [6,'/business/staff-login.php']);
+      publicLinks.push([4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html']);
+      if (!customerSurface) publicLinks.push([6,'/business/staff-login.php']);
     }
     const section = document.createElement('section');
     const heading = document.createElement('h2');
@@ -122,8 +124,11 @@
       section.append(link(text, href));
     }
     section.append(heading);
-    for (const original of publicHeader?.querySelectorAll('.main-nav a[href], #mobileMenu a[href]') || []) {
-      addPublicLink(original.textContent.trim(), original.href);
+    const originalLinks = publicHeader?.querySelectorAll('.main-nav a[href], #mobileMenu a[href]') || [];
+    for (const original of [...document.querySelectorAll('.roma-customer-header-nav a[href]'), ...originalLinks]) {
+      const url = new URL(original.href, location.href);
+      if (customerSurface && /^\/business\/(?:apply|login)\.html$/.test(url.pathname)) continue;
+      addPublicLink(original.textContent.trim(), url.href);
     }
     for (const [label,path] of publicLinks) addPublicLink(copy(label), localized(path));
     navigation.append(section);

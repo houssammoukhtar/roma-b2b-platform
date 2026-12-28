@@ -3,6 +3,7 @@
 
   const specialtyLanguage = document.getElementById('rgk-detail-root')
     && new URLSearchParams(location.search).get('lang') === 'en';
+  const specialtyPage = Boolean(document.getElementById('rgk-detail-root'));
   const language = specialtyLanguage ? 'en' : document.documentElement.lang.split('-')[0] || 'ar';
   const labels = {
     ar: ['حسابي', 'دخول العملاء', 'كتالوج الجملة', 'تواصل معنا', 'الخصوصية', 'الشروط', 'روابط العميل',
@@ -18,10 +19,15 @@
   const accountPath = '/business/status.html?lang=' + encodeURIComponent(language);
   const loginPath = '/business/login.html?lang=' + encodeURIComponent(language);
   const contactPath = '/' + publicLanguage + '/contact';
-  const isAccountEntry = url => url.pathname === '/business/login.html'
-    || url.pathname === '/business/apply.html'
-    || url.pathname === '/portal.php' && ['#login', '#register'].includes(url.hash);
-
+  const homePath = '/?lang=' + encodeURIComponent(publicLanguage);
+  const catalogPath = '/' + publicLanguage + '/catalog';
+  const isPortal = location.pathname === '/portal.php';
+  const copy = {
+    ar: ['الرئيسية', 'علاماتنا', 'حلول التوريد', 'متجر التجزئة', 'اللغة', 'عن روما'],
+    en: ['Home', 'Our brands', 'Supply solutions', 'Retail store', 'Language', 'About Roma'],
+    ur: ['ہوم', 'ہمارے برانڈز', 'سپلائی کے حل', 'ریٹیل اسٹور', 'زبان', 'روما کا تعارف'],
+  };
+  const [home, brands, trade, retail, languageLabel, about] = copy[language] || copy.en;
   async function get(path) {
     const response = await fetch(path, {credentials:'same-origin', cache:'no-store'});
     if (!response.ok) throw new Error('Customer view unavailable');
@@ -29,55 +35,106 @@
   }
   const session = get('/business/b2b-api.php?action=session').catch(() => null);
 
-  function addFooter(approved) {
-    if (!/^\/business\/(?:status|apply|login|konn-glass)\.html$/i.test(location.pathname)) return;
-    let footer = document.querySelector('footer');
+  function makeLink(label, href) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    return link;
+  }
+
+  function mountFooter() {
+    let footer = isPortal ? document.querySelector('body > .roma-customer-footer') : document.querySelector('footer');
     if (!footer) {
       footer = document.createElement('footer');
-      document.body.append(footer);
+      if (isPortal) document.getElementById('app').after(footer);
+      else document.body.append(footer);
     }
     footer.classList.add('roma-customer-footer');
     const content = document.createElement('div');
     content.className = 'roma-customer-footer-inner';
-    const brand = document.createElement('strong');
-    brand.textContent = '© ' + new Date().getFullYear() + ' Roma Trading Group';
+    const brand = document.createElement('div');
+    brand.className = 'roma-customer-footer-brand';
+    const name = document.createElement('strong');
+    name.textContent = '© ' + new Date().getFullYear() + ' Roma Trading Group';
+    const telephone = makeLink('+966 9200 13312', 'tel:+966920013312');
+    telephone.dir = 'ltr';
+    brand.append(name, telephone);
     const navigation = document.createElement('nav');
     navigation.setAttribute('aria-label', footerLabel);
-    for (const [label, href] of [
-      [catalog, '/' + publicLanguage + '/catalog'], [approved ? account : signIn, approved ? accountPath : loginPath],
-      [contact, contactPath], [privacy, '/' + publicLanguage + '/privacy'], [terms, '/' + publicLanguage + '/terms'],
-    ]) {
-      const link = document.createElement('a');
-      link.href = href;
-      link.textContent = label;
-      navigation.append(link);
-    }
+    const accountLink = makeLink(signIn, loginPath);
+    navigation.append(makeLink(home, homePath), makeLink(catalog, catalogPath), accountLink,
+      makeLink(contact, contactPath), makeLink(privacy, '/' + publicLanguage + '/privacy'),
+      makeLink(terms, '/' + publicLanguage + '/terms'), makeLink(retail, 'https://romagroup.sa/'));
     content.append(brand, navigation);
     footer.replaceChildren(content);
+    return accountLink;
   }
 
-  function updateHeader(approved) {
-    const accountGroups = new Set();
-    for (const link of document.querySelectorAll('header a[href], footer a[href]')) {
-      const url = new URL(link.href);
-      if (link.id === 'customerSignOut' || url.origin !== location.origin || !isAccountEntry(url)) continue;
-      if (approved) {
-        if (link.matches('.roma-company .header-actions .login-link')
-            && link.parentElement.querySelector('.header-cta')) {
-          link.remove();
-          continue;
-        }
-        const group = link.closest('.footer-links, #mobileMenu');
-        if (group && accountGroups.has(group)) {
-          link.remove();
-          continue;
-        }
-        if (group) accountGroups.add(group);
-        link.href = accountPath;
-        link.textContent = account;
-      } else if (url.pathname === '/portal.php' && url.hash === '#login') {
-        link.href = loginPath;
-      }
+  function mountHeader() {
+    let header = document.querySelector('.site-header, .customer-header, .rgk-detail-bar');
+    if (!header) {
+      header = document.createElement('header');
+      document.querySelector('main').before(header);
+    }
+    const row = document.createElement('div');
+    row.className = 'roma-customer-header-inner';
+    const logo = makeLink('', homePath);
+    logo.className = 'roma-customer-logo';
+    const image = new Image(148, 48);
+    image.src = '/assets.7903/branding/roma-group-logo.png';
+    image.alt = 'Roma Trading Group';
+    logo.append(image);
+    const nav = document.createElement('nav');
+    nav.className = 'roma-customer-header-nav';
+    nav.setAttribute('aria-label', footerLabel);
+    for (const [label, path] of [[home, homePath], [catalog, catalogPath], [brands, '/' + publicLanguage + '/brands'],
+      [trade, '/' + publicLanguage + '/trade'], [about, '/' + publicLanguage + '/about']]) {
+      const link = makeLink(label, path);
+      if (location.pathname === new URL(link.href).pathname) link.setAttribute('aria-current', 'page');
+      nav.append(link);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'roma-customer-header-actions';
+    const accountLink = makeLink(signIn, loginPath);
+    accountLink.className = 'roma-customer-account-link';
+    let picker = header.querySelector('select');
+    // The storefront selector has its own route handler. Keep the original control and its listeners.
+    if (!picker) {
+      picker = document.createElement('select');
+      picker.add(new Option('العربية', 'ar'));
+      picker.add(new Option('English', 'en'));
+      if (!specialtyPage) picker.add(new Option('اردو', 'ur'));
+      picker.value = language;
+      picker.addEventListener('change', () => {
+        const target = new URL(location.href);
+        target.searchParams.set('lang', picker.value);
+        location.assign(target.href);
+      });
+    }
+    picker.setAttribute('aria-label', languageLabel);
+    const signOut = header.querySelector('#customerSignOut');
+    actions.append(picker, accountLink);
+    if (signOut) actions.append(signOut);
+    row.append(logo, nav, actions);
+    header.prepend(row);
+    header.classList.add('roma-customer-header');
+    placeMenu('.roma-customer-header-actions');
+    return accountLink;
+  }
+
+  function placeMenu(selector, keepAttached = false) {
+    let toggle;
+    const placeMenu = () => {
+      toggle ||= document.querySelector('.roma-nav-toggle');
+      const actions = document.querySelector(selector);
+      if (!toggle || !actions) return false;
+      toggle.classList.remove('roma-nav-floating', 'roma-nav-public-toggle');
+      if (toggle.parentElement !== actions) actions.append(toggle);
+      return true;
+    };
+    if (!placeMenu() || keepAttached) {
+      const observer = new MutationObserver(() => { if (placeMenu() && !keepAttached) observer.disconnect(); });
+      observer.observe(document.body, {childList:true, subtree:true});
     }
   }
 
@@ -139,14 +196,25 @@
   }
 
   function start() {
-    addFooter(false);
-    updateHeader(false);
+    const accountLinks = [];
+    if (!isPortal) {
+      document.body.classList.add('roma-customer-chrome');
+      accountLinks.push(mountHeader(), mountFooter());
+    }
     session.then(current => {
+      if (isPortal && current?.user?.role !== 'customer') return;
       const approved = current?.user?.role === 'customer' && current.user.status === 'approved';
+      if (isPortal) {
+        document.body.classList.add('roma-customer-order-portal');
+        accountLinks.push(mountFooter());
+        placeMenu('.roma-website-header .roma-header-ops', true);
+      }
       if (approved) {
         document.body.dataset.romaApprovedCustomer = 'true';
-        addFooter(true);
-        updateHeader(true);
+        for (const link of accountLinks) {
+          link.href = accountPath;
+          link.textContent = account;
+        }
         const homeAccount = document.querySelector('[data-roma-home-account]');
         if (homeAccount) {
           homeAccount.href = accountPath;
