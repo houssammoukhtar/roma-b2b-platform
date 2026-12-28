@@ -72,6 +72,13 @@ document.addEventListener('click',e=>{
  document.head.appendChild(style);
  }
  document.head.appendChild(design);
+ if(storefront && /\/catalog\/?$/i.test(location.pathname)){
+  const desktopCatalog=document.createElement('link');
+  desktopCatalog.rel='stylesheet';
+  desktopCatalog.media='(min-width: 1024px)';
+  desktopCatalog.href='/business/assets/roma-catalog-desktop.css?v=1';
+  document.head.appendChild(desktopCatalog);
+ }
  const navigationStyle=document.createElement('link');
  navigationStyle.rel='stylesheet';
  navigationStyle.href='/business/assets/roma-navigation.css?v=3';
