@@ -832,15 +832,19 @@ try{
         },false);
      }elseif($action==='my'){
         $result=transaction(function($db){$app=b2bGetMine($db);return ['ok'=>true,'application'=>$app?b2bVisibleApplication($app,false,false):null];},false);
-     }elseif($action==='download'){
+     }elseif(in_array($action,['download','preview_file'],true)){
         $docId=b2bValue($_GET['doc']??'',120,true);
-        $doc=transaction(function($db)use($docId){
+        $preview=$action==='preview_file';
+        $applicationId=$preview?b2bValue($_GET['id']??'',100,true):null;
+        $doc=transaction(function($db)use($docId,$applicationId,$preview){
            $u=auth($db);$allowed=false;
-           foreach($db['b2b_applications']??[] as $application){
+           $staff=in_array(b2bRole($db),['admin','reviewer','accountant'],true);
+           if($preview)requireThat($staff,'forbidden',403);
+           $applications=$preview?[b2bRecord($db,$applicationId)]:($db['b2b_applications']??[]);
+           foreach($applications as $application){
               foreach($application['documents']??[] as $entry){
                  if(($entry['id']??'')!==$docId)continue;
-                 $staff=in_array(b2bRole($db),['admin','reviewer','accountant'],true);
-                 $allowed=$application['user_id']===$u['id'] || ($staff&&b2bCanViewApplication($db,$application,$u));
+                 $allowed=(!$preview&&$application['user_id']===$u['id']) || ($staff&&b2bCanViewApplication($db,$application,$u));
                  break 2;
               }
            }
@@ -848,11 +852,21 @@ try{
            $d=$db['documents'][$docId]??null;requireThat(is_array($d),'not_found',404);
            return $d;
         },false);
-        $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','image/heic'=>'heic','image/heif'=>'heif','application/pdf'=>'pdf'][$doc['mime']]??'bin';
+        session_write_close();
         $path=config()['dir'].'/'.$doc['id'].'.php';requireThat(is_file($path),'not_found',404);
+        $bytes=decryptBytes((string)file_get_contents($path));
+        if($preview){
+           requireThat(in_array($doc['mime'],['application/pdf','image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'],true),
+               'document_review_format',422);
+           ['mime'=>$mime,'bytes'=>$bytes]=romaDocumentBrowserFormat(['mime'=>$doc['mime'],'bytes'=>$bytes]);
+           header('Content-Type: '.$mime);
+           header('Content-Disposition: inline');
+           echo $bytes;exit;
+        }
+        $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','image/heic'=>'heic','image/heif'=>'heif','application/pdf'=>'pdf'][$doc['mime']]??'bin';
         header('Content-Type: '.$doc['mime']);
         header('Content-Disposition: attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/','',$doc['id']).'.'.$ext.'"');
-        echo decryptBytes((string)file_get_contents($path));exit;
+        echo $bytes;exit;
      }elseif($action==='document_policy'){
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDocumentPolicyResponse(romaIntegrationSettings());

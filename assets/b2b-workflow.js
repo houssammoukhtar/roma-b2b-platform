@@ -139,6 +139,15 @@ const labels={
  translationCenter:['مركز الترجمة','Translation center','ترجمہ مرکز'],
  language:['لغة اللوحة','Dashboard language','ڈیش بورڈ کی زبان'],
  downloadDocument:['تحميل المستند','Download document','دستاویز ڈاؤن لوڈ کریں'],
+ previewDocuments:['المستندات','Documents','دستاویزات'],
+ previewPrevious:['السابق','Previous','پچھلا'],
+ previewNext:['التالي','Next','اگلا'],
+ previewPage:['صفحة','Page','صفحہ'],
+ previewZoom:['تكبير','Zoom in','بڑا کریں'],
+ previewFit:['ملاءمة العرض','Fit width','چوڑائی کے مطابق'],
+ previewLoading:['جارٍ تحميل المعاينة…','Loading preview…','پیش نظارہ لوڈ ہو رہا ہے…'],
+ previewUnavailable:['تعذّرت معاينة هذا الملف. يمكنك تحميل النسخة الأصلية.','This file could not be previewed. You can download the original.','اس فائل کا پیش نظارہ دستیاب نہیں۔ اصل فائل ڈاؤن لوڈ کریں۔'],
+ approvalProgress:['الأقسام المعتمدة','Approved sections','منظور شدہ حصے'],
  documentsEmpty:['لم تُرفع مستندات لهذا الطلب بعد.','No documents have been uploaded.','ابھی کوئی دستاویز اپ لوڈ نہیں ہوئی۔'],
  historyEmpty:['لا توجد إجراءات حتى الآن.','No activity yet.','ابھی کوئی کارروائی نہیں ہوئی۔'],
  draft_created:['إنشاء مسودة','Draft created','مسودہ بنایا گیا'],
@@ -265,6 +274,7 @@ const labels={
 const copyIndex={ar:0,en:1,ur:2}[locale];
 const label=(key)=>labels[key]?.[copyIndex]||key;
 const docText=key=>window.romaDocumentText?.(key,locale);
+const reviewDocuments=page==='review'?window.romaReviewDocuments($('#reviewDocumentPanel'),label):null;
 const options=[['ar','العربية'],['en','English'],['ur','اردو']];
 const localePicker=document.createElement('select');
 localePicker.setAttribute('aria-label',label('language'));
@@ -402,6 +412,15 @@ function modernPanels(app,staff=false,canFollowUp=false){
  extra.replaceChildren();
  if(!app.section_review)return;
  const sections=panel(extra,label('sectionReview'));
+ const total=Object.keys(app.section_review).length;
+ if(total){
+  const approved=Object.values(app.section_review).filter(section=>section.status==='approved').length;
+  const progress=document.createElement('progress');
+  progress.className='desk-approval-progress';
+  progress.max=total;progress.value=approved;
+  progress.setAttribute('aria-label',label('approvalProgress'));
+  sections.append(row(label('approvalProgress'),approved+' / '+total),progress);
+ }
  const rejectedSections=rejectedDocumentSections(app);
  for(const [key,section] of Object.entries(app.section_review)){
   const card=staff?document.createElement('section'):sections;
@@ -766,6 +785,7 @@ function showStaffView(view){
  $('#deskSubtitle').textContent=isQueue&&!approvalDesk?label('staffPrivacy'):'';
  $('#deskNoAccess').hidden=!!view;
  $('#reviewDetail').hidden=true;
+ reviewDocuments.close();
  $('#staffQueue').hidden=!isQueue;
  $('#approvalGuide').hidden=view!=='review';
  for(const [name,selector] of Object.entries(viewPanels))$(selector).hidden=name!==view||staffRole!=='admin';
@@ -901,9 +921,17 @@ async function detail(id){
  const statusBadge=$('#detailStatus');
  statusBadge.textContent=label(selected.status);
  statusBadge.dataset.status=selected.status;
- $('#detailOverview').replaceChildren(...miniSummary(selected).map(([a,b])=>row(a,b)));
+ const overviewLabels=['accountType','requestedLimit','requestedDays','productValue','approvedLimit','code'].map(label);
+ $('#detailOverview').replaceChildren(...miniSummary(selected).filter(([name])=>overviewLabels.includes(name)).map(([a,b])=>row(a,b)));
  $('#detailData').replaceChildren(...flatten(selected.data).map(([a,b])=>row(a,b)));
- documents($('#detailDocuments'),selected.documents);timeline($('#detailTimeline'),selected.history);
+ const attachments=Object.entries(selected.documents||{}).map(([slot,doc])=>({
+  id:doc.id,title:docNames[slot]?.[copyIndex]||doc.name||slot.replace(/_/g,' '),
+  status:doc.review?.status,
+  review:[docText(doc.review?.status),doc.review?.status==='rejected'?docText('document_'+doc.review.reason):''].filter(Boolean).join(' · ')
+ })).filter(doc=>doc.id);
+ $('#documentCount').textContent=countFormat.format(attachments.length);
+ reviewDocuments.show(selected.id,attachments);
+ timeline($('#detailTimeline'),selected.history);
  const modern=!!selected.section_review;
  const buttons=selected.approval_link_test?[]:modern?(staffRole==='admin'&&staffGroup==='review'&&['submitted','under_review'].includes(selected.status)
    ? [...(selected.status==='submitted'?['begin_review']:[]),'reject',
@@ -913,6 +941,8 @@ async function detail(id){
  $$('[data-decision]').forEach(button=>button.hidden=!buttons.includes(button.dataset.decision));
  $('#decisionPanel').hidden=!buttons.some(x=>x!=='activate');
  $('#accountingPanel').hidden=!buttons.includes('activate');
+ $('#reviewSectionsLink').hidden=!modern;
+ $('#reviewDecisionLink').hidden=!buttons.length;
  const accounts=selected.accounting||{};
  $('#accountCustomerCode').value=accounts.customer_code||'';
  $('#accountRepresentative').value=accounts.representative||'';
