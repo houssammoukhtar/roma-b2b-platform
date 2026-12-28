@@ -1,5 +1,9 @@
 Options -Indexes
 DirectoryIndex index.html index.php
+<IfModule mod_mime.c>
+AddType text/javascript .mjs
+AddType application/wasm .wasm
+</IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule (^|/)\.git(/|$) - [F,L,NC]
