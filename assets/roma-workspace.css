@@ -73,4 +73,10 @@
   .desk-journey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
   .desk-journey a { min-height: 44px; padding-inline: .35rem; font-size: .83rem; }
   .roma-review.roma-portal .desk-heading { padding: .65rem .75rem; }
+  .roma-review.roma-portal[data-approval-desk] .desk-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  #staffQueue .desk-metric { padding: .55rem .45rem; min-height: 64px; line-height: 1.35; }
+  #staffQueue .desk-metric strong { font-size: 1.35rem; }
+  #staffQueue .desk-metric span { font-size: .75rem; }
+  #staffQueue .desk-filters { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .55rem; }
+  #staffQueue .desk-filters label { font-size: .76rem; }
 }
