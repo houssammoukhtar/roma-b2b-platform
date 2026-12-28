@@ -1007,6 +1007,13 @@ try{
            $actor=auth($db,['admin']);
            requireThat(strtolower($actor['username']??'')==='maher.muzin','forbidden',403);
            $phone=b2bStaffPhone($payload['phone']??'');
+           if(($payload['mode']??null)==='probe_staff_phone'){
+              $matches=array_values(array_filter($db['users'],static fn($person)=>romaBirdPhone((string)($person['phone']??''))===$phone));
+              $account=count($matches)===1?$matches[0]:null;
+              return ['ok'=>true,'unique'=>count($matches)===1,'count'=>count($matches),
+                 'staff'=>$account!==null&&in_array($account['role'],['admin','rep','staff'],true),
+                 'eligible'=>$account!==null&&romaBirdRecoveryPhone($account)===$phone];
+           }
            foreach($db['users'] as $existingUser){
               requireThat(romaBirdPhone((string)($existingUser['phone']??''))!==$phone,'staff_phone_exists',409);
               requireThat(($existingUser['email']??'')!=='roma-launch-rehearsal@example.invalid','application_already_submitted',409);
