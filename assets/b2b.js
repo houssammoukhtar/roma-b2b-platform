@@ -57,6 +57,7 @@ function applyTranslations(){
   a.href="/portal.php?lang="+(lang==="ur"?"en":lang)+"#"+h;
  });
  $$("a[href$='/catalog'],[data-catalog-link]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/catalog");
+ $$("[data-public-path]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/"+a.dataset.publicPath);
  $$("a[href$='/privacy'],a[href$='/terms']").forEach(a=>{
   const suffix=a.getAttribute("href").endsWith("privacy")?"privacy":"terms";
   a.href="/"+(lang==="ur"?"en":lang)+"/"+suffix;

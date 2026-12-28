@@ -42,11 +42,23 @@
 .company-overview-grid h2 { margin: 0; font-size: clamp(1.65rem,3vw,2.45rem); }
 .company-overview-grid p { margin: 0; color: var(--roma-secondary-text); }
 .company-overview-grid .company-overview-signature { color: var(--roma-brand); font-size: .84rem; font-weight: 700; }
+.company-overview-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .roma-company .roma-business-card:hover, .roma-company .brand-logo-card:hover { border-color: var(--roma-brand); }
 .roma-company .roma-business-card { border-radius: var(--roma-card-radius); }
 .roma-company .site-footer { background: var(--roma-deep); }
 .roma-company :is(.site-footer,.site-footer p,.site-footer a,.site-footer h3) { color: #f3f8f2; }
 .roma-company #contact { scroll-margin-block-start: 105px; }
+.roma-company-static .site-shell { background: var(--roma-background); }
+.roma-company-static .site-shell .section-cap {
+  color: var(--roma-deep); background: var(--roma-mint); border: 1px solid var(--roma-border);
+  border-radius: var(--roma-card-radius); box-shadow: none;
+}
+.roma-company-static .site-shell .section-cap :is(h1,p,a,.cap-index) { color: var(--roma-deep); }
+.roma-company-static .site-shell .static-content {
+  max-width: 900px; margin-inline: auto; padding: clamp(1.25rem,4vw,3.5rem); border: 1px solid var(--roma-border);
+  background: white; border-radius: var(--roma-card-radius); box-shadow: var(--roma-panel-shadow);
+}
+.roma-company-static .site-shell .static-content :is(h2,h3,a) { color: var(--roma-brand); }
 
 /* Wholesale discovery and detail pages */
 .roma-catalog-page .site-shell, .roma-catalog-product .site-shell { background: #f6f8f6; }

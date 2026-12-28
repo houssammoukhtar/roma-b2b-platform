@@ -126,6 +126,9 @@
   if (/\/product\/[^/]+\/?$/.test(location.pathname) && document.querySelector('.product-info')) {
     document.body.classList.add('roma-catalog-product');
   }
+  if (/\/(?:about|contact)\/?$/.test(location.pathname) && document.querySelector('.static-content')) {
+    document.body.classList.add('roma-company-static');
+  }
 
   const page = document.body.dataset.page;
   if (!['review', 'status'].includes(page)) return;
