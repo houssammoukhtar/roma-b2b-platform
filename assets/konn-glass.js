@@ -90,12 +90,12 @@ document.documentElement.lang=isArabic(lang)?'ar':'en';document.documentElement.
 document.title=alt(item,lang)+' | Roma B2B';
 const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=copy(item,lang);
 const main=document.createElement('main');main.className='rgk-detail';
-const bar=document.createElement('div');bar.className='rgk-detail-bar';
+const bar=document.createElement('header');bar.className='rgk-detail-bar';
 const nav=document.createElement('div');nav.className='rgk-detail-bar-inner';
 const brand=document.createElement('a');brand.className='rgk-detail-brand';brand.href='/';
 const romaLogo=makeImage('/assets.7903/branding/roma-group-logo.png','Roma Group');brand.appendChild(romaLogo);
 const span=document.createElement('span');span.textContent='B2B / KONN';brand.appendChild(span);
-const barActions=document.createElement('div');barActions.className='rgk-detail-bar-actions';
+const barActions=document.createElement('div');barActions.className='rgk-detail-bar-actions header-actions';
 const goCatalog=document.createElement('a');goCatalog.href='/'+(isArabic(lang)?'ar':'en')+'/catalog?brand=konn';goCatalog.textContent=t.goCatalog;
 const register=document.createElement('a');register.href='/business/apply.html?lang='+encodeURIComponent(lang);register.textContent=t.business;
 barActions.append(goCatalog,register);nav.append(brand,barActions);bar.appendChild(nav);
@@ -123,6 +123,10 @@ products.forEach(p=>{const a=document.createElement('a');a.className='rgk-flavor
 flavors.append(caption,links);
 const info=document.createElement('p');info.className='rgk-footnote';info.textContent=t.source;container.append(breadcrumb,detailCard,flavors,info);
 main.append(bar,container);root.appendChild(main);
+const navigation=document.createElement('script');
+navigation.src='/business/assets/roma-navigation.js?v=5';
+document.head.appendChild(navigation);
+document.dispatchEvent(new Event('roma:product-ready'));
 }
 async function boot(){
 const wantsHome=!!document.querySelector('section.brands-section#brands');

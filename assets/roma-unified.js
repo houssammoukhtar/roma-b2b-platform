@@ -58,7 +58,8 @@ document.addEventListener('click',e=>{
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
- const storefront = /\/(?:catalog|product\/[^/]+|about|contact|brands|trade|blog|help)\/?$/i.test(location.pathname) && document.querySelector('.site-shell');
+ const storefront = /\/(?:catalog|about|contact|brands|trade|help|privacy|terms|blog(?:\/[^/]+)?|(?:product|category|brand)\/[^/]+)\/?$/i.test(location.pathname)
+  && document.querySelector('.site-shell');
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
  if(!storefront&&!legacy)return;
  if(legacy)document.body.classList.add('roma-legacy');
@@ -81,8 +82,12 @@ document.addEventListener('click',e=>{
  const experience = storefront && addStyle('roma-experience.css?v=20261228-system');
  const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
- addStyle('roma-navigation.css?v=3').then(loaded => {
-  if(loaded)addScript('roma-navigation.js?v=3');
+ if(storefront){
+  addStyle('roma-customer-shell.css?v=1');
+  addScript('roma-customer-shell.js?v=1');
+ }
+ addStyle('roma-navigation.css?v=5').then(loaded => {
+  if(loaded)addScript('roma-navigation.js?v=5');
  });
  if(catalog){
   // Keep the server-rendered catalog intact if a required sheet cannot load.

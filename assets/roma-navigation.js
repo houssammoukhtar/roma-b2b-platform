@@ -102,7 +102,12 @@
     );
 
     const storefrontLocale = ['ar', 'en', 'fr', 'de', 'es'].includes(locale()) ? locale() : 'ar';
-    const publicLinks = [[2,'/'], [3,`/${storefrontLocale}/catalog`], [11,`/${storefrontLocale}/about`], [12,`/${storefrontLocale}/contact`], [4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html'], [6,'/business/staff-login.php']];
+    const publicLinks = [[2,'/'], [3,`/${storefrontLocale}/catalog`], [11,`/${storefrontLocale}/about`], [12,`/${storefrontLocale}/contact`]];
+    if (document.body.dataset.romaApprovedCustomer === 'true') {
+      publicLinks.push([10,'/business/status.html']);
+    } else {
+      publicLinks.push([4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html'], [6,'/business/staff-login.php']);
+    }
     const section = document.createElement('section');
     const heading = document.createElement('h2');
     heading.textContent = copy(7);

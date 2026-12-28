@@ -1,0 +1,42 @@
+.roma-customer-footer {
+  background: #11382e; color: #fff; border-block-start: 1px solid #315b4d;
+}
+.roma-customer-footer-inner {
+  width: min(1240px, calc(100% - 2rem)); margin-inline: auto; padding-block: 1rem;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem 1rem;
+  font: 500 .88rem/1.5 var(--roma-font, 'Segoe UI', Arial, sans-serif);
+}
+.roma-customer-footer-inner strong { font-size: .86rem; direction: ltr; }
+.roma-customer-footer-inner nav { display: flex; flex-wrap: wrap; gap: .15rem .65rem; }
+.roma-customer-footer-inner a {
+  display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none;
+}
+.roma-customer-footer-inner a:hover { text-decoration: underline; }
+.roma-customer-footer-inner a:focus-visible { outline: 2px solid #deebaa; outline-offset: 3px; }
+.roma-customer-product-price { color: #11382e; }
+.roma-catalog-product .site-shell .product-main { align-items: start; }
+.roma-catalog-product .site-shell .spec-list > div { padding-inline: .7rem; }
+.roma-catalog-product .site-shell .spec-list span { color: #4a6358; }
+.rgk-detail-price.roma-customer-product-price {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .6rem;
+}
+.rgk-detail-bar .roma-nav-toggle { flex: none; }
+@media (min-width: 1024px) {
+  .roma-catalog-product .site-shell .header-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 68px;
+  }
+  .roma-catalog-product .site-shell .site-logo, .roma-catalog-product .site-shell .header-actions { flex: none; }
+  .roma-catalog-product .site-shell .main-nav { display: flex; flex: 1; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .rgk-detail-bar .roma-nav-toggle { justify-content: center; min-width: 44px; padding: 0; font-size: 0; }
+  .roma-customer-footer-inner { align-items: flex-start; flex-direction: column; }
+  .roma-catalog-product .site-shell .crumb { padding-block: .7rem .4rem; }
+  .roma-catalog-product .site-shell .product-main { padding-block-start: .6rem; gap: .75rem; }
+  .roma-catalog-product .site-shell .photo-stage { min-height: 0; padding: 1.7rem .8rem .7rem; }
+  .roma-catalog-product .site-shell .photo-stage .product-photo-main { height: 170px; }
+  .roma-catalog-product .site-shell .product-info h1 { font-size: clamp(1.2rem, 5.4vw, 1.55rem); line-height: 1.45; }
+  .roma-catalog-product .site-shell .spec-list { margin-block: .8rem; }
+  .roma-catalog-product .site-shell .spec-list > div { padding-block: .5rem; }
+  .roma-catalog-product .site-shell .product-info .actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
