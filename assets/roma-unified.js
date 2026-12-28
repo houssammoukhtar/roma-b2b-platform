@@ -83,7 +83,7 @@ document.addEventListener('click',e=>{
  const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront){
-  addStyle('roma-customer-shell.css?v=1');
+  addStyle('roma-customer-shell.css?v=2');
   addScript('roma-customer-shell.js?v=1');
  }
  addStyle('roma-navigation.css?v=5').then(loaded => {
