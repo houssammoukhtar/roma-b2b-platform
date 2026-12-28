@@ -1,15 +1,8 @@
-:root {
-  --roma-ink: #142b21;
-  --roma-forest: #173c2b;
-  --roma-action: #24613f;
-  --roma-leaf: #dce8a4;
-  --roma-canvas: #f5f4ed;
-  --roma-surface: #fffef9;
-  --roma-line: #dce3d8;
-  --roma-muted: #536657;
-  --roma-radius: 18px;
-  --roma-shadow: 0 16px 40px rgb(28 53 37 / 8%);
-}
+@import url('/business/assets/roma-tokens.css?v=1');
+@import url('/business/assets/roma-backoffice.css?v=1');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+
+html body:has(.site-shell) { font-family: var(--roma-font); }
 
 body[data-page="home"], .roma-catalog-page .site-shell, body.application-page {
   background: var(--roma-canvas);
@@ -294,52 +287,6 @@ body[data-page="home"] .section-head h2 span, body[data-page="home"] .how-intro 
 .roma-legacy-links summary { cursor: pointer; color: var(--roma-forest); font-weight: 700; }
 .roma-legacy-links > div { display: flex; flex-wrap: wrap; gap: .45rem; margin-block-start: .65rem; }
 .roma-legacy-links a { padding: .45rem .65rem; }
-
-/* Legacy dashboard surfaces load the same palette after their own layout styles. */
-:is(.workspace, .studio-layout, .cc-embedded) { background: var(--roma-canvas); color: var(--roma-ink); }
-:is(.workspace, .studio-layout, .cc-embedded) .sidebar {
-  background: var(--roma-forest);
-  color: var(--roma-surface);
-  border-color: var(--roma-forest);
-}
-body:has(.workspace) :is(.admin-kpi, .admin-brand-tile, .admin-panel, .work-main) {
-  background-color: var(--roma-surface);
-  border-color: var(--roma-line);
-  color: var(--roma-ink);
-}
-body:has(.workspace) .admin-welcome {
-  background: var(--roma-forest);
-  color: var(--roma-surface);
-}
-body:has(.workspace) .admin-page-nav :is(a, button)[aria-current],
-:is(.studio-layout, .cc-embedded) :is(.btn-primary, .btn-main) {
-  background: var(--roma-action);
-  border-color: var(--roma-action);
-  color: var(--roma-surface);
-}
-.cc-shell, .cms-shell, .ops-layout, body:has(.media-frame) {
-  background: var(--roma-canvas);
-  color: var(--roma-ink);
-}
-.cc-shell :is(.cc-main, .cc-topbar),
-.cms-shell :is(.cms-main, .cms-head),
-.ops-layout .ops-main { background: var(--roma-canvas); color: var(--roma-ink); }
-.cc-shell .cc-sidebar, .cms-shell .cms-side, .ops-layout .ops-side,
-body:has(.media-frame) .hero:has(.hero-actions) {
-  background: var(--roma-forest);
-  border-color: var(--roma-forest);
-  color: var(--roma-surface);
-}
-.cms-shell .panel, .ops-layout .ops-panel, body:has(.media-frame) :is(.panel, .asset-card, .product-card) {
-  background: var(--roma-surface);
-  border-color: var(--roma-line);
-}
-.cc-shell .cc-button-primary, .cms-main .btn:not(.outline), .ops-main .ops-btn:not(.ops-outline),
-body:has(.media-frame) .btn.solid {
-  background: var(--roma-action);
-  border-color: var(--roma-action);
-  color: var(--roma-surface);
-}
 
 @media (max-width: 1000px) {
   .roma-catalog-page .site-shell .roma-catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

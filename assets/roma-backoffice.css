@@ -1,0 +1,79 @@
+body:has(.cc-shell,.cms-shell,.ops-layout,.media-frame,.import-box,.studio-layout,.studio-nav-quick,.workspace) {
+  background: var(--roma-background);
+  color: var(--roma-ink);
+  font-family: var(--roma-font);
+}
+
+:is(.cc-shell,.cms-shell,.ops-layout,.studio-layout,.workspace,.cc-embedded,body:has(.media-frame,.import-box,.studio-nav-quick))
+ :is(input,select,textarea,button) { font-family: var(--roma-font); }
+
+:is(.cc-main,.cms-main,.ops-main,.studio-layout .content,.workspace .work-main) {
+  min-inline-size: 0;
+  background: var(--roma-background);
+  color: var(--roma-ink);
+}
+:is(.cc-topbar,.cms-head,.ops-header,.studio-layout .top) { background: var(--roma-white); color: var(--roma-deep); border-color: var(--roma-border); }
+:is(.cc-sidebar,.cms-side,.ops-side,.studio-layout .sidebar,.workspace .sidebar,body:has(.studio-nav-quick) .sidebar) {
+  background: var(--roma-deep);
+  border-color: var(--roma-deep);
+  color: var(--roma-white);
+}
+:is(.cc-sidebar,.cms-side,.ops-side,.studio-layout .sidebar,.workspace .sidebar,body:has(.studio-nav-quick) .sidebar)
+ :is(.cc-nav-item,.studio-nav-quick,.cc-brand,a[href]) { color: var(--roma-white); }
+:is(.cc-sidebar,.cms-side,.ops-side,.studio-layout .sidebar,.workspace .sidebar,body:has(.studio-nav-quick) .sidebar)
+ :is(.active,.current,.on,[aria-current="page"]) {
+  background: var(--roma-mint);
+  border-color: var(--roma-mint);
+  color: var(--roma-deep);
+  border-radius: var(--roma-button-radius);
+}
+:is(.cc-sidebar,.cms-side,.ops-side,.studio-layout .sidebar,.workspace .sidebar,body:has(.studio-nav-quick) .sidebar)
+ :is(a,button):focus-visible { outline: 2px solid var(--roma-lime); outline-offset: 2px; }
+
+:is(.cms-shell,.ops-layout,.studio-layout,.workspace,body:has(.media-frame,.import-box,.studio-nav-quick))
+ :is(.panel,.ops-panel,.admin-panel,.admin-kpi,.admin-brand-tile,.asset-card,.product-card,.import-box) {
+  background: var(--roma-white);
+  border-color: var(--roma-border);
+  border-radius: var(--roma-card-radius);
+}
+:is(.workspace .admin-welcome,body:has(.media-frame) .hero:has(.hero-actions)) {
+  background: linear-gradient(125deg,var(--roma-deep),var(--roma-brand));
+  color: var(--roma-white);
+}
+
+:is(.cc-shell,.cms-main,.ops-main,.studio-layout,.workspace,body:has(.media-frame,.import-box,.studio-nav-quick))
+ :is(.cc-button,.btn,.ops-btn,.button) {
+  min-height: var(--roma-tap-target);
+  border-radius: var(--roma-button-radius);
+}
+:is(.cc-shell .cc-button-primary,.cms-main .btn:not(.outline,.danger),.ops-main .ops-btn:not(.ops-outline,.danger),
+body:has(.media-frame,.import-box) .btn.solid,body:has(.studio-nav-quick) .button:not(.outline,.danger),
+.studio-layout :is(.btn-primary,.btn-main),.workspace .admin-page-nav [aria-current]) {
+  background: var(--roma-brand);
+  border-color: var(--roma-brand);
+  color: var(--roma-white);
+}
+:is(.cc-shell .cc-button-primary,.cms-main .btn:not(.outline,.danger),.ops-main .ops-btn:not(.ops-outline,.danger),
+body:has(.media-frame,.import-box) .btn.solid,body:has(.studio-nav-quick) .button:not(.outline,.danger),
+.studio-layout :is(.btn-primary,.btn-main)):hover { background: var(--roma-deep); border-color: var(--roma-deep); }
+:is(.cc-shell .cc-button-light,.cms-main .btn.outline,.ops-main .ops-outline,body:has(.media-frame,.import-box) .btn.white,
+body:has(.studio-nav-quick) .button.outline) {
+  background: var(--roma-white); border-color: var(--roma-control-border); color: var(--roma-deep);
+}
+:is(.cc-shell .cc-button-light,.cms-main .btn.outline,.ops-main .ops-outline,body:has(.media-frame,.import-box) .btn.white,
+body:has(.studio-nav-quick) .button.outline):hover { background: var(--roma-mint); }
+:is(.cms-main,.ops-main,.studio-layout,.workspace,body:has(.media-frame,.import-box,.studio-nav-quick))
+ :is(button,.btn,.button).danger {
+  background: var(--roma-danger-soft); color: var(--roma-danger); border-color: var(--roma-danger);
+}
+:is(.cc-main,.cms-main,.ops-main,.studio-layout .content,.workspace .work-main,body:has(.media-frame,.import-box,.studio-nav-quick) .panel)
+ :is(a,button,input,select,textarea,summary):focus-visible {
+  outline: 2px solid var(--roma-focus);
+  outline-offset: 2px;
+}
+:is(.cc-main,.cms-main,.ops-main,.studio-layout .content,.workspace .work-main,body:has(.media-frame,.import-box,.studio-nav-quick) .panel)
+ :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea) {
+  border-color: var(--roma-control-border);
+  border-radius: var(--roma-button-radius);
+}
+:is(.cc-main,.cms-main,.ops-main,.studio-layout .content,.workspace .work-main) th { background: var(--roma-mint); color: var(--roma-deep); }

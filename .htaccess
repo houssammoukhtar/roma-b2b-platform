@@ -15,4 +15,7 @@ Require all denied
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
+<FilesMatch "^roma-(experience\.css|unified\.js)$">
+Header always set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
 </IfModule>

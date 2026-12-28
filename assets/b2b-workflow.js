@@ -590,6 +590,7 @@ async function showStatus(){
  $('#statusApp').hidden=false;
  $('#statusCompany').textContent=app.data.legal.company;
  $('#statusPill').textContent=label(app.status);
+ $('#statusPill').dataset.status=app.status;
  $('#statusCode').textContent=app.id;
  $('#customerDemoBadge').hidden=!app.demo;
  const note=$('#statusNote');note.hidden=!app.review_note;note.textContent=app.review_note||'';

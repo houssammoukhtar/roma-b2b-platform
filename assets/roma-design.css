@@ -1,25 +1,12 @@
-:root {
-  --roma-brand: #1c6249;
-  --roma-deep: #11382e;
-  --roma-ink: #193129;
-  --roma-secondary-text: #4a6358;
-  --roma-border: #d4e1d9;
-  --roma-white: #fff;
-  --roma-mint: #eaf5ed;
-  --roma-lime: #deebaa;
-  --roma-background: #f3f6f3;
-  --roma-card-radius: 14px;
-  --roma-panel-shadow: 0 10px 30px rgb(17 56 46 / 7%);
-  --roma-action: var(--roma-brand);
-  --roma-forest: var(--roma-deep);
-  --roma-surface: var(--roma-white);
-  --roma-muted: var(--roma-secondary-text);
-  --roma-line: var(--roma-border);
-  --roma-canvas: var(--roma-background);
-  --roma-danger: #923b35;
-  --roma-danger-soft: #f9eeec;
-  --roma-focus: #247d5c;
-  --roma-button-radius: 9px;
+@import url('/business/assets/roma-tokens.css?v=1');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+
+:is(.roma-company,.roma-company-static,.roma-catalog-page,.roma-catalog-product,.roma-portal) {
+  color: var(--roma-ink);
+  font-family: var(--roma-font);
+}
+:is(.roma-company-static,.roma-catalog-page,.roma-catalog-product) .site-shell {
+  font-family: var(--roma-font);
 }
 
 :is(.roma-company,.roma-company-static,.roma-catalog-page,.roma-catalog-product,.roma-portal,.roma-legacy) :is(a,button,input,select,textarea,summary):focus-visible {
@@ -42,7 +29,26 @@
 .roma-portal [data-decision="reject"] { border-color: #cb9a95; color: var(--roma-danger); }
 .roma-portal [data-decision="reject"]:hover { background: var(--roma-danger-soft); color: var(--roma-danger); }
 .roma-portal :is(.btn,.flow-secondary):disabled { opacity: .55; cursor: not-allowed; }
-.roma-portal :is(.field,.upload-field) :is(input,select,textarea) { border-color: var(--roma-border); }
+.roma-portal :is(.btn,.flow-secondary) { min-height: var(--roma-tap-target); font-family: var(--roma-font); }
+.roma-portal :is(.field,.upload-field) :is(input,select,textarea) { border-color: var(--roma-control-border); font-family: var(--roma-font); }
+.roma-portal .field :is(input:not([type="checkbox"],[type="radio"],[type="file"]),select) { min-height: var(--roma-tap-target); }
+.roma-portal :is(.flow-banner,.flow-status-box,.flow-counter) {
+  background: var(--roma-mint); border-color: var(--roma-border); color: var(--roma-deep);
+}
+.roma-portal :is(.flow-status-box.error,.form-error.visible) { background: var(--roma-danger-soft); color: var(--roma-danger); }
+.roma-portal .flow-progress span { background: var(--roma-border); }
+.roma-portal .flow-progress span.active { background: var(--roma-brand); }
+.roma-portal :is(.type-card,.upload-field) { background: var(--roma-background); color: var(--roma-ink); border-color: var(--roma-control-border); }
+.roma-portal :is(.type-card:has(input:checked),.upload-field.has-upload) { background: var(--roma-mint); border-color: var(--roma-brand); }
+.roma-portal .upload-field input::file-selector-button {
+  min-height: 36px; background: var(--roma-mint); color: var(--roma-deep); border-radius: var(--roma-button-radius); font-family: var(--roma-font);
+}
+.roma-portal .flow-step-label { display: none; }
+.roma-portal #statusPill[data-status] { background: var(--roma-mint); color: var(--roma-deep); }
+.roma-portal #statusPill:is([data-status="submitted"],[data-status="under_review"],[data-status="waiting_customer"],[data-status="accounting_pending"]) {
+  background: var(--roma-warning-soft); color: var(--roma-warning);
+}
+.roma-portal #statusPill:is([data-status="changes_requested"],[data-status="rejected"]) { background: var(--roma-danger-soft); color: var(--roma-danger); }
 .roma-review.roma-portal {
   --desk-forest: var(--roma-deep); --desk-green: var(--roma-brand); --desk-bg: var(--roma-background);
   --desk-line: var(--roma-border); --desk-muted: var(--roma-secondary-text); --desk-soft: var(--roma-mint);
@@ -180,7 +186,22 @@ body.roma-portal { font-family: Inter, Arial, sans-serif; }
 }
 .portal-account-sidebar a:is(:hover,:focus-visible) { background: var(--roma-mint); }
 .portal-account-workspace :is(#accountOverview,#customerDocumentsPanel,#customerMessagesPanel,#customerHistoryPanel) { scroll-margin-block-start: 2rem; }
-.roma-portal .customer-account { background: var(--roma-deep); border-radius: var(--roma-card-radius); }
+.roma-portal .customer-account {
+  background: linear-gradient(125deg,var(--roma-deep),var(--roma-brand)); border-radius: var(--roma-card-radius);
+}
+.roma-portal .customer-header-actions :is(a,select),.roma-portal .desk-top-actions select { min-height: var(--roma-tap-target); }
+.roma-portal .customer-header-actions a { display: inline-flex; align-items: center; }
+.roma-doc-config .desk-main { max-width: 1120px; }
+.roma-doc-config .desk-panel-head {
+  background: linear-gradient(125deg,var(--roma-deep),var(--roma-brand)); color: var(--roma-white);
+  border-start-start-radius: inherit; border-start-end-radius: inherit;
+}
+.roma-doc-config .desk-panel-head h1 { margin: 0; color: var(--roma-white); }
+.roma-doc-config .desk-panel-head p { color: #edf7ee; }
+.roma-doc-config .flow-upload-section {
+  padding: clamp(.75rem,2vw,1.15rem); border: 1px solid var(--roma-border); border-radius: var(--roma-card-radius);
+  background: var(--roma-background);
+}
 .portal-signin-layout {
   display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: stretch;
   max-width: 1040px; border: 1px solid var(--roma-border); border-radius: 22px;
