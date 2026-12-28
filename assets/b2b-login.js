@@ -12,6 +12,8 @@
   document.body.dataset.loginAudience = employeeEntrance ? 'staff' : 'customer';
   const copy = {
     title:employeeEntrance?['دخول الموظفين','Employee sign-in','ملازمین کا سائن ان']:['دخول العملاء','Customer sign-in','صارفین کا سائن ان'],
+    portalTitle:employeeEntrance?['بوابة الموظفين','Employee portal','ملازمین کا پورٹل']:['بوابة حسابات الأعمال','Business account portal','کاروباری اکاؤنٹ پورٹل'],
+    portalDescription:employeeEntrance?['راجع الطلبات والمستندات حسب صلاحيات حسابك.','Review applications and documents according to your permissions.','اپنی رسائی کے مطابق درخواستوں اور دستاویزات کا جائزہ لیں۔']:['تابع حالة طلبك ومستنداتك وشروط التوريد.','Track your application, documents and supply terms.','اپنی درخواست، دستاویزات اور سپلائی کی شرائط دیکھیں۔'],
     apply:['فتح حساب أعمال','Apply for a business account','کاروباری اکاؤنٹ کے لیے درخواست دیں'],
     identifier:['البريد الإلكتروني أو رقم الجوال المسجّل','Registered email or mobile number','رجسٹرڈ ای میل یا موبائل نمبر'],
     channel:['طريقة استلام الرمز','Receive the code by','کوڈ وصول کرنے کا طریقہ'],

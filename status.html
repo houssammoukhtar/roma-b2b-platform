@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261223-design">
   <link rel="stylesheet" href="assets/customer-dashboard.css?v=3">
   <script defer src="assets/document-screening.js?v=2"></script>
-  <script defer src="assets/b2b-workflow.js?v=20261227-customer-v2"></script>
-</head>
-<body data-page="status" class="application-page roma-customer-page">
+  <script defer src="assets/b2b-workflow.js?v=20261228-design"></script>
+<link rel="stylesheet" href="/business/assets/roma-design.css?v=1"></head>
+<body data-page="status" class="application-page roma-customer-page roma-portal">
   <header class="customer-header">
     <div class="container">
       <a href="/" class="brand-home"><img src="/assets.7903/branding/roma-group-logo.png" alt="Roma Trading Group" width="145" height="47"></a>
@@ -35,6 +35,17 @@
       <a id="customerApplyLink" class="btn btn-main" href="apply.html?lang=ar" data-customer-text="apply">فتح حساب أعمال</a>
     </div>
     <div id="statusApp" hidden>
+      <div class="portal-customer-layout">
+        <aside class="portal-account-sidebar">
+          <nav id="customerAccountNav" aria-labelledby="customerNavTitle">
+            <h2 id="customerNavTitle" data-customer-text="title">حسابي</h2>
+            <a href="#accountOverview" data-customer-text="accountOverview">نظرة عامة</a>
+            <a href="#customerDocumentsPanel" data-customer-text="docs">المستندات</a>
+            <a href="#customerMessagesPanel" data-customer-text="messages">رسائل روما</a>
+            <a href="#customerHistoryPanel" data-customer-text="timeline">سجل الطلب</a>
+          </nav>
+        </aside>
+        <div class="portal-account-workspace">
       <section class="customer-account" id="accountOverview" aria-labelledby="statusCompany">
         <div class="customer-account-head">
           <div>
@@ -74,23 +85,24 @@
         </div>
       </div>
       <div class="customer-content">
-        <section class="flow-panel customer-documents" aria-labelledby="documentsHeading">
+        <section class="flow-panel customer-documents" id="customerDocumentsPanel" aria-labelledby="documentsHeading">
           <div class="customer-panel-head"><h2 id="documentsHeading" data-customer-text="docs">المستندات</h2><a id="statusPrint" href="application-print.php" target="_blank" rel="noopener" class="flow-secondary" data-customer-text="print">طباعة ملخص الطلب</a></div>
           <div id="statusDocs" class="flow-doc-list"></div>
           <details id="customerSections" hidden><summary data-customer-text="sections">نتيجة مراجعة البيانات</summary><div id="customerSectionsList"></div></details>
         </section>
         <div class="customer-updates">
-          <section class="flow-panel" aria-labelledby="customerMessagesHeading">
+          <section class="flow-panel" id="customerMessagesPanel" aria-labelledby="customerMessagesHeading">
             <h2 id="customerMessagesHeading" data-customer-text="messages">رسائل روما</h2>
             <div id="customerMessages"></div>
           </section>
-          <section class="flow-panel" aria-labelledby="customerTimelineHeading">
+          <section class="flow-panel" id="customerHistoryPanel" aria-labelledby="customerTimelineHeading">
             <h2 id="customerTimelineHeading" data-customer-text="timeline">سجل الطلب</h2>
             <div id="statusTimeline" class="flow-timeline"></div>
           </section>
         </div>
       </div>
     </div>
+    </div></div>
     <div id="statusError" class="form-error" role="alert"></div>
   </main>
   <footer class="customer-footer"><div class="container"><span>© 2026 Roma Trading Group</span><a href="/" data-customer-text="home">الرئيسية</a></div></footer>

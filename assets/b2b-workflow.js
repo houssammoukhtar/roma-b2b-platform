@@ -497,6 +497,7 @@ async function session(){
 }
 const customerLabels={
  title:['حسابي','My account','میرا اکاؤنٹ'],
+ accountOverview:['نظرة عامة','Overview','جائزہ'],
  support:['تواصل مع روما','Contact Roma','روما سے رابطہ کریں'],
  signOut:['تسجيل الخروج','Sign out','سائن آؤٹ'],
  loading:['جارٍ تحميل حسابك…','Loading your account…','آپ کا اکاؤنٹ لوڈ ہو رہا ہے…'],
@@ -682,7 +683,7 @@ function renderRows(){
 }
 function renderMetrics(){
  const available=groupRecords();
- const choices=['',...(groupStates[staffGroup]||[]).slice(0,3)];
+ const choices=approvalDesk?['','submitted','under_review']:['',...(groupStates[staffGroup]||[]).slice(0,3)];
  $('#deskMetrics').replaceChildren(...choices.map(status=>{
   const card=document.createElement('button'),title=document.createElement('span'),count=document.createElement('strong');
   card.className='desk-metric';card.type='button';card.dataset.deskMetric=status;
@@ -877,7 +878,8 @@ function staffNavigation(){
   }
   nav.append(group);
  };
- addGroup('deskWork',Object.entries(groupLabels).filter(([key])=>hasGroup(key)));
+ addGroup('deskWork',Object.entries(groupLabels).filter(([key])=>hasGroup(key)&&(!approvalDesk||key==='review')));
+ if(approvalDesk)return;
  if(staffRole!=='admin')return;
  addGroup('deskManagement',[
   ['people','staffPeople'],['departments','departments'],['delivery','deliveryTitle'],
@@ -915,7 +917,7 @@ async function list(){
  $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
  $('#deskRole').textContent=label({admin:'staffAdmin',reviewer:'reviewerRole',accountant:'accountantRole'}[staffRole]);
  $('#notificationWarning').textContent=out.notifications_queued?label('queued')+' · '+countFormat.format(out.notifications_queued):'';
- if(!approvalDesk)staffNavigation();
+ staffNavigation();
  showStaffView(staffView);
 }
 function allowedButtons(status,role){

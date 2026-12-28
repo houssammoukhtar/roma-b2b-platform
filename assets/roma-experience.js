@@ -5,18 +5,21 @@
     ar: {
       filters: 'البحث والتصفية', results: 'منتجات الجملة', grid: 'شبكة', list: 'قائمة',
       reset: 'إزالة الفلاتر', home: 'الرئيسية', catalog: 'كتالوج الجملة',
+      search: 'بحث', categories: 'الأصناف', showFilters: 'الفلاتر',
       apply: 'فتح حساب أعمال', tracking: 'متابعة الطلب', review: 'مراجعة الطلبات',
       integrations: 'مركز التكاملات', desk: 'لوحة روما للأعمال', customer: 'حسابات الأعمال',
     },
     en: {
       filters: 'Search and filters', results: 'Wholesale products', grid: 'Grid', list: 'List',
       reset: 'Clear filters', home: 'Home', catalog: 'Wholesale catalog',
+      search: 'Search', categories: 'Categories', showFilters: 'Filters',
       apply: 'Apply for an account', tracking: 'Track application', review: 'Review applications',
       integrations: 'Integrations', desk: 'Roma business dashboard', customer: 'Business accounts',
     },
     ur: {
       filters: 'تلاش اور فلٹر', results: 'تھوک مصنوعات', grid: 'گرڈ', list: 'فہرست',
       reset: 'فلٹر صاف کریں', home: 'مرکزی صفحہ', catalog: 'تھوک کیٹلاگ',
+      search: 'تلاش کریں', categories: 'اقسام', showFilters: 'فلٹرز',
       apply: 'کاروباری اکاؤنٹ کی درخواست', tracking: 'درخواست کی پیروی', review: 'درخواستوں کا جائزہ',
       integrations: 'انضمام کا مرکز', desk: 'روما کاروباری ڈیش بورڈ', customer: 'کاروباری اکاؤنٹس',
     },
@@ -38,6 +41,45 @@
     if (listing && form && !listing.classList.contains('roma-catalog-layout')) {
       const results = element('div', 'roma-catalog-results');
       const toolbar = element('div', 'roma-catalog-toolbar');
+      const browse = element('div', 'roma-catalog-browse');
+      const query = new URLSearchParams(location.search);
+      const input = form.querySelector('[name="q"]');
+      if (input) {
+        form.id = 'romaCatalogFiltersForm';
+        input.setAttribute('form', form.id);
+        const search = element('div', 'roma-catalog-search');
+        const submit = element('button', '', text.search);
+        submit.type = 'submit';
+        submit.setAttribute('form', form.id);
+        search.append(input, submit);
+        browse.append(search);
+      }
+      const category = form.querySelector('[name="category"]');
+      if (category?.options.length > 1) {
+        const categories = element('nav', 'roma-category-links');
+        categories.setAttribute('aria-label', text.categories);
+        for (const option of category.options) {
+          const url = new URL(location.href);
+          if (option.value) url.searchParams.set('category', option.value);
+          else url.searchParams.delete('category');
+          url.searchParams.delete('page');
+          const link = element('a', '', option.textContent);
+          link.href = url.pathname + url.search;
+          if (option.selected) link.setAttribute('aria-current', 'page');
+          categories.append(link);
+        }
+        browse.append(categories);
+      }
+      filters.id = 'romaCatalogFilters';
+      const filterToggle = element('button', 'roma-catalog-filter-toggle', text.showFilters);
+      filterToggle.type = 'button';
+      filterToggle.setAttribute('aria-controls', filters.id);
+      filterToggle.setAttribute('aria-expanded', String(query.has('brand') || query.has('category')));
+      filterToggle.addEventListener('click', () => {
+        const expanded = filterToggle.getAttribute('aria-expanded') === 'true';
+        filterToggle.setAttribute('aria-expanded', String(!expanded));
+      });
+      browse.append(filterToggle);
       const count = listing.querySelector('.results-count');
       const titleGroup = element('div', 'roma-catalog-result-title');
       titleGroup.append(element('h2', '', text.results));
@@ -66,16 +108,19 @@
       }
       results.prepend(toolbar);
       filters.prepend(element('h2', 'roma-filter-title', text.filters));
-      const query = new URLSearchParams(location.search);
       if (['q', 'category', 'brand'].some(parameter => query.get(parameter))) {
         const clear = element('a', 'roma-filter-reset', text.reset);
         clear.href = location.pathname;
         form.append(clear);
       }
       listing.classList.add('roma-catalog-layout');
+      listing.prepend(browse);
       listing.append(results);
       document.body.classList.add('roma-catalog-page');
     }
+  }
+  if (/\/product\/[^/]+\/?$/.test(location.pathname) && document.querySelector('.product-info')) {
+    document.body.classList.add('roma-catalog-product');
   }
 
   const page = document.body.dataset.page;

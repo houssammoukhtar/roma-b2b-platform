@@ -58,12 +58,16 @@ document.addEventListener('click',e=>{
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
- if (!/\/catalog\/?$/i.test(location.pathname) || !document.querySelector('.site-shell .filters')) return;
+ if (!/\/(?:catalog\/?|product\/[^/]+\/?)$/i.test(location.pathname) || !document.querySelector('.site-shell')) return;
  const style = document.createElement('link');
  style.rel = 'stylesheet';
  style.href = '/business/assets/roma-experience.css?v=20261223-design';
  document.head.appendChild(style);
+ const design = document.createElement('link');
+ design.rel = 'stylesheet';
+ design.href = '/business/assets/roma-design.css?v=1';
+ document.head.appendChild(design);
  const script = document.createElement('script');
- script.src = '/business/assets/roma-experience.js?v=20261223-design';
+ script.src = '/business/assets/roma-experience.js?v=20261228-design';
  document.head.appendChild(script);
 })();

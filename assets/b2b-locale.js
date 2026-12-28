@@ -132,3 +132,9 @@ Object.assign(window.ROMA_B2B_I18N.es,{
  homeProcessReview:'Seguir la revisión',homeProcessReviewCopy:'Los cambios solicitados aparecen junto a la sección correspondiente.',
  homeProcessConfirm:'Revisar condiciones',homeProcessConfirmCopy:'Si cambia el límite o el plazo, acepta las nuevas condiciones antes de la activación.',
 });
+
+for (const [language, title] of Object.entries({
+ ar:'عن روما', en:'About Roma', fr:'À propos de Roma', de:'Über Roma', es:'Sobre Roma', ur:'روما کے بارے میں'
+})) {
+ if (window.ROMA_B2B_I18N[language]) window.ROMA_B2B_I18N[language].aboutRoma = title;
+}
