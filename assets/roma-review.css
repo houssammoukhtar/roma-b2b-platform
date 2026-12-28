@@ -249,7 +249,7 @@
 }
 .roma-review[data-approval-desk] .desk-main { max-width: 1220px; }
 .roma-review[data-approval-desk] .desk-layout { display: block; }
-.roma-review[data-approval-desk] :is(.desk-sidebar, .desk-role, #deskMetrics, .desk-top-actions a[href="/"], .desk-top-actions a[href^="status.html"]) {
+.roma-review[data-approval-desk] :is(.desk-role, .desk-top-actions a[href="/"], .desk-top-actions a[href^="status.html"]) {
   display: none;
 }
 .roma-review[data-approval-desk] .desk-heading { margin-block: .75rem 1rem; }
