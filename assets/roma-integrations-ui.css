@@ -13,22 +13,10 @@
 .roma-integrations .integration-languages a[aria-current="page"] {
   background: var(--roma-mint); color: var(--roma-deep);
 }
-.roma-integrations .integration-navigation.roma-nav-replaced { display: none; }
-.integration-navigation { display: inline-block; position: relative; }
-.integration-navigation summary { list-style: none; justify-content: center; }
-.integration-navigation summary::-webkit-details-marker { display: none; }
-.integration-navigation:not([open]) .roma-nav-items { display: none; }
-.integration-navigation[open] summary { background: var(--roma-mint); color: var(--roma-deep); }
-.integration-navigation[open] summary::before { content: '×'; }
-.integration-navigation .roma-nav-items {
-  position: absolute; z-index: 5; inset-block-start: calc(100% + .4rem); inset-inline-end: 0;
-  width: min(300px, calc(100vw - 32px));
-  padding: .65rem; color: var(--roma-ink); background: var(--roma-background);
-  border: 1px solid var(--roma-border); border-radius: var(--roma-card-radius); box-shadow: var(--roma-panel-shadow);
-}
-.integration-navigation .roma-nav-items a { color: var(--roma-deep); padding: .5rem .65rem; }
-.roma-integrations .roma-nav-dialog .roma-nav-items { display: grid; }
-.roma-integrations .roma-nav-dialog .roma-nav-items a { color: var(--roma-deep); }
+.roma-integrations .integration-navigation .roma-nav-items { display: grid; }
+.roma-integrations .integration-navigation .roma-nav-items a { color: var(--roma-deep); }
+.roma-integrations .integration-navigation::backdrop { pointer-events: auto; }
+.roma-integrations:has(.integration-navigation:popover-open) { overflow: hidden; }
 .roma-integrations .title { margin-block: clamp(.9rem, 2vw, 1.5rem); }
 .roma-integrations .grid { align-items: start; }
 .integration-provider { scroll-margin-block-start: 1rem; }

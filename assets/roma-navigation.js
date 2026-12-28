@@ -12,7 +12,6 @@
   const element = (tag, className) => Object.assign(document.createElement(tag), {className});
   const publicHeader = document.querySelector('.site-shell .site-header, .roma-company .site-header');
   const originalMenu = publicHeader?.querySelector('.menu-toggle, #mobileToggle');
-  const integrationMenu = document.querySelector('.integration-navigation');
   const staffMenu = document.querySelector('#staffHeaderToggle');
   const staffLinks = document.querySelector('#staffHeaderLinks');
   const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
@@ -22,15 +21,13 @@
   toggle.setAttribute('aria-controls', 'romaNavigation');
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
-  if (integrationMenu) {
-    integrationMenu.before(toggle);
-  } else if (originalMenu) {
+  if (placement === document.body) toggle.classList.add('roma-nav-floating');
+  if (originalMenu) {
     toggle.classList.add('roma-nav-public-toggle');
     const publicActions = publicHeader.querySelector('.header-actions');
     if (publicActions) publicActions.append(toggle);
     else originalMenu.before(toggle);
   } else {
-    if (placement === document.body) toggle.classList.add('roma-nav-floating');
     placement.prepend(toggle);
   }
 
@@ -72,14 +69,6 @@
   function rebuild() {
     navigation.replaceChildren();
     navigation.setAttribute('aria-label', copy(0));
-    if (integrationMenu) {
-      for (const original of integrationMenu.querySelectorAll('a[href]')) {
-        const anchor = link(original.textContent.trim(), original.href);
-        if (original.hasAttribute('aria-current')) anchor.setAttribute('aria-current', 'page');
-        navigation.append(anchor);
-      }
-      return;
-    }
     const staffLinks = document.querySelector('#deskJourney a')
       ? '#deskJourney a, #staffManagement a, #staffManagement button, #staffTools a'
       : '#staffGroups a, #staffGroups button';
@@ -162,5 +151,4 @@
     if (!document.activeElement || dialog.contains(document.activeElement) || document.activeElement === document.body) toggle.focus();
   });
   if (originalMenu) originalMenu.classList.add('roma-nav-replaced');
-  if (integrationMenu) integrationMenu.classList.add('roma-nav-replaced');
 })();
