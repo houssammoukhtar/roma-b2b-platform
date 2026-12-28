@@ -46,6 +46,51 @@ function romaDocumentPolicyResponse(array $settings): array
     ];
 }
 
+function romaDocumentReferences(string $slot, bool $withFiles = false): array
+{
+    requireThat(isset(romaDocumentRules()[$slot]), 'invalid_input', 422);
+    return transaction(function ($db) use ($slot, $withFiles) {
+        if (!$withFiles) auth($db, ['admin']);
+        $references = array_values($db['b2b_document_references'][$slot] ?? []);
+        if ($withFiles) {
+            foreach ($references as &$reference) {
+                $path = config()['dir'] . '/' . $reference['id'] . '.php';
+                $encrypted = is_readable($path) ? file_get_contents($path) : false;
+                requireThat(is_string($encrypted), 'document_review_unavailable', 503);
+                $reference['bytes'] = decryptBytes($encrypted);
+            }
+        }
+        return $references;
+    }, false);
+}
+
+function romaChangeDocumentReference(string $slot, ?array $file, string $name, string $id): array
+{
+    requireThat(isset(romaDocumentRules()[$slot]), 'invalid_input', 422);
+    $result = transaction(function (&$db) use ($slot, $file, $name, $id) {
+        $actor = auth($db, ['admin']);
+        $references = $db['b2b_document_references'][$slot] ?? [];
+        $removed = null;
+        if ($file !== null) {
+            requireThat(count($references) < 2, 'reference_limit', 409);
+            $id = saveDocument($db, $file, $actor['id'], 'b2b_reference_'.$slot);
+            $references[$id] = ['id'=>$id, 'name'=>$name, 'mime'=>$file['mime']];
+            audit($db, $actor['id'], 'document_reference_added', ['slot'=>$slot, 'reference'=>$id]);
+        } elseif (isset($references[$id])) {
+            $removed = $references[$id]['id'];
+            unset($references[$id], $db['documents'][$removed]);
+            audit($db, $actor['id'], 'document_reference_removed', ['slot'=>$slot, 'reference'=>$removed]);
+        }
+        $db['b2b_document_references'][$slot] = $references;
+        return ['references'=>array_values($references), 'removed'=>$removed];
+    });
+    if ($result['removed'] !== null) {
+        $path = config()['dir'] . '/' . $result['removed'] . '.php';
+        if (is_file($path) && !@unlink($path)) error_log('Roma document reference cleanup failed');
+    }
+    return ['ok'=>true, 'references'=>$result['references']];
+}
+
 function romaDocumentPolicyInput(array $input, array $settings): array
 {
     $provider = $input['provider'] ?? null;

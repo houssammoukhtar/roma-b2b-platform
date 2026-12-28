@@ -17,7 +17,18 @@
     slot: ['نوع المستند', 'Document type', 'دستاویز کی قسم'],
     rule: ['معايير قبول المستند', 'Acceptance criteria', 'قبولیت کا معیار'],
     example: ['مثال مرجعي للذكاء الاصطناعي', 'AI reference example', 'اے آئی کے لیے حوالہ مثال'],
-    exampleHint: ['اكتب مثالًا ببيانات وهمية يوضح أسماء الحقول وشكلها. جرّب ملف PDF منفصلًا لمراجعة الخانات التي قرأها النموذج.', 'Use fictitious values to show the labels and formats. Test a separate PDF to review the fields the model read.', 'فرضی ڈیٹا سے خانوں کے نام اور فارمیٹ دکھائیں۔ ماڈل کے پڑھے ہوئے خانے جانچنے کے لیے الگ پی ڈی ایف آزمائیں۔'],
+    exampleHint: ['اكتب مثالًا ببيانات وهمية يوضح أسماء الحقول وصيغتها.', 'Use fictitious values to show the field names and formats.', 'فرضی ڈیٹا سے خانوں کے نام اور فارمیٹ دکھائیں۔'],
+    referenceTitle: ['أمثلة مرئية', 'Visual references', 'بصری حوالے'],
+    referenceHelp: ['أضف حتى ملفين PDF أو صورة لهذا النوع، بحد أقصى 5 ميجابايت للملف. استخدم بيانات وهمية أو مطموسة. بمجرد الإضافة، يستخدم النموذج الملفات مع النص لفهم الشكل، ويقرأ القيم من المستند المقدَّم.', 'Add up to two PDFs or images for this type, 5 MB each. Use fictitious or redacted data. Once added, the model uses the files and text to understand the layout and extracts values from the submitted document.', 'اس قسم کے لیے دو پی ڈی ایف یا تصاویر شامل کریں، ہر فائل زیادہ سے زیادہ ۵ ایم بی۔ فرضی یا چھپایا گیا ڈیٹا استعمال کریں۔ ماڈل شکل سمجھنے کے لیے فائل اور متن پڑھتا ہے اور اصل اقدار جمع شدہ دستاویز سے لیتا ہے۔'],
+    referenceFile: ['ملف مرجعي', 'Reference file', 'حوالہ فائل'],
+    addReference: ['أضف الملف المرجعي', 'Add reference file', 'حوالہ فائل شامل کریں'],
+    removeReference: ['إزالة الملف', 'Remove file', 'فائل ہٹائیں'],
+    confirmRemove: ['إزالة هذا الملف من أمثلة الفحص؟', 'Remove this file from the screening references?', 'یہ فائل جانچ کے حوالوں سے ہٹائیں؟'],
+    emptyReferences: ['لسه مفيش أمثلة مرئية لهذا النوع.', 'No visual references for this type yet.', 'اس قسم کے لیے ابھی کوئی بصری حوالہ موجود نہیں۔'],
+    referenceAdded: ['تم إضافة الملف لهذا النوع.', 'Reference added for this type.', 'اس قسم کے لیے حوالہ شامل ہو گیا۔'],
+    referenceRemoved: ['تمت إزالة الملف.', 'Reference removed.', 'حوالہ ہٹا دیا گیا۔'],
+    reference_limit: ['يمكن إضافة ملفين لهذا النوع. أزل ملفًا لإضافة غيره.', 'This type supports two references. Remove one before adding another.', 'اس قسم میں دو حوالے شامل ہو سکتے ہیں۔ نیا شامل کرنے سے پہلے ایک ہٹائیں۔'],
+    file_too_large: ['اختر ملفًا صالحًا بحجم لا يتجاوز 5 ميجابايت.', 'Choose a valid file no larger than 5 MB.', 'درست فائل منتخب کریں جو ۵ ایم بی سے بڑی نہ ہو۔'],
     save: ['حفظ قواعد الفحص', 'Save screening rules', 'جانچ کے قواعد محفوظ کریں'],
     testTitle: ['تجربة مستند', 'Test a document', 'دستاویز آزمائیں'],
     testHelp: ['الاختبار يستخدم الإعدادات المعروضة. ارفع ملفًا تجريبيًا بدون بيانات حقيقية.', 'The test uses the settings on this page. Use a synthetic file with no real personal data.', 'آزمائش اس صفحے کی ترتیبات استعمال کرتی ہے۔ حقیقی معلومات کے بغیر فرضی فائل دیں۔'],
@@ -61,7 +72,8 @@
   const form = $('policyForm');
   const provider = $('provider'), model = $('model'), slot = $('slot'), rule = $('rule'), sample = $('sample');
   const example = $('example');
-  let csrf = '', configured = {}, rules = {}, examples = {}, busy = false;
+  const referenceFile = $('referenceFile'), referenceList = $('referenceList');
+  let csrf = '', configured = {}, rules = {}, examples = {}, busy = false, referenceRequest = 0;
   const models = {openai: 'gpt-4.1-mini', claude: ''};
   const report = message => { $('outcome').textContent = message; };
   document.documentElement.lang = locale;
@@ -103,8 +115,59 @@
     $('testResult').textContent='';
     $('testFields').replaceChildren();
     sample.value = '';
+    referenceFile.value = '';
     sample.accept = slot.value.startsWith('store_') ? '.pdf,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif' : '.pdf';
+    loadReferences(slot.value);
   }
+  async function loadReferences(key) {
+    const request = ++referenceRequest;
+    referenceList.replaceChildren();
+    try {
+      const {references} = await api('document_references&slot=' + encodeURIComponent(key));
+      if (request === referenceRequest) showReferences(references);
+    } catch (error) {
+      if (request === referenceRequest) report(text(error.message));
+    }
+  }
+  function showReferences(references) {
+    referenceList.replaceChildren();
+    if (!references.length) {
+      const item = document.createElement('li');
+      item.textContent = text('emptyReferences');
+      referenceList.append(item);
+    }
+    for (const reference of references) {
+      const item = document.createElement('li'), name = document.createElement('bdi'), remove = document.createElement('button');
+      name.textContent = reference.name;
+      remove.type = 'button';
+      remove.className = 'flow-secondary';
+      remove.dataset.decision = 'reject';
+      remove.textContent = text('removeReference');
+      remove.setAttribute('aria-label', remove.textContent + ' ' + reference.name);
+      remove.addEventListener('click', () => {
+        if (confirm(text('confirmRemove'))) changeReference('remove', reference.id, 'referenceRemoved');
+      });
+      item.append(name, remove);
+      referenceList.append(item);
+    }
+  }
+  function changeReference(field, value, message) {
+    run(async () => {
+      const body = new FormData();
+      body.set('slot', slot.value);
+      body.set(field, value);
+      const {references} = await api('document_reference', body);
+      referenceRequest++;
+      showReferences(references);
+      referenceFile.value = '';
+      report(text(message));
+    }, false);
+  }
+  $('addReference').addEventListener('click', () => {
+    const file = referenceFile.files[0];
+    if (!file) { report(text('needFile')); referenceFile.focus(); return; }
+    changeReference('file', file, 'referenceAdded');
+  });
   provider.addEventListener('change', () => { model.value = models[provider.value]; showProvider(); });
   model.addEventListener('input', () => { models[provider.value] = model.value; });
   slot.addEventListener('change', showSlot);
@@ -112,10 +175,10 @@
   example.addEventListener('input', () => { examples[slot.value] = example.value; });
   const payload = () => ({provider: provider.value, model: model.value.trim(), rules, examples});
 
-  async function run(operation) {
-    if (busy || !form.reportValidity()) return;
+  async function run(operation, validate = true) {
+    if (busy || (validate && !form.reportValidity())) return;
     busy = true;
-    const controls = [...form.elements];
+    const controls = [...form.elements].filter(control => !control.disabled);
     controls.forEach(control => { control.disabled = true; });
     report(text('busy'));
     try { await operation(); }

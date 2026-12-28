@@ -315,7 +315,7 @@ function b2bHandleStart(array &$db,array $in):array {
     b2bAudit($db,$appId,$u['id'],'draft_created',['type'=>$data['account_type']]);
     return ['ok'=>true,'application'=>b2bSummary($db['b2b_applications'][$appId]),'new_account'=>$newAccount];
 }
-function b2bValidateFile(array $file,string $slot):array {
+function b2bValidateFile(array $file,string $slot,bool $reference=false):array {
     requireThat(($file['error']??UPLOAD_ERR_NO_FILE)===UPLOAD_ERR_OK,'upload_failed',422);
     $size=(int)($file['size']??0);
     requireThat($size>32 && $size<=5242880,'file_too_large',413);
@@ -329,7 +329,7 @@ function b2bValidateFile(array $file,string $slot):array {
       return ['bytes'=>$data,'mime'=>'application/pdf'];
     }
     $photoSlots=['store_sign','store_inside_1','store_inside_2','store_outside'];
-    requireThat(in_array($slot,$photoSlots,true),'invalid_file',422);
+    requireThat($reference||in_array($slot,$photoSlots,true),'invalid_file',422);
     $formats=[
       'image/jpeg'=>['jpg','jpeg'],
       'image/png'=>['png'],
@@ -870,6 +870,9 @@ try{
      }elseif($action==='document_policy'){
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDocumentPolicyResponse(romaIntegrationSettings());
+     }elseif($action==='document_references'){
+        $slot=b2bValue($_GET['slot']??'',90,true);
+        $result=['ok'=>true,'references'=>romaDocumentReferences($slot)];
      }elseif($action==='delivery_settings'){
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDeliveryStatus(romaIntegrationSettings());
@@ -936,6 +939,15 @@ try{
         session_write_close();
         $review=romaDocumentReview($slot,$file,romaIntegrationSettings(),true);
         $result=['ok'=>true,'review'=>array_intersect_key($review,array_flip(['status','reason','fields']))];
+     }elseif($action==='document_reference'){
+        transaction(fn($db)=>auth($db,['admin']),false);
+        $slot=b2bValue($_POST['slot']??'',90,true);
+        $id=b2bValue($_POST['remove']??'',100);
+        $upload=$_FILES['file']??null;
+        requireThat(is_array($upload) ? $id==='' : $id!=='','invalid_input',422);
+        $name=is_array($upload)?b2bValue($upload['name']??'',160,true):'';
+        $file=is_array($upload)?romaDocumentBrowserFormat(b2bValidateFile($upload,$slot,true)):null;
+        $result=romaChangeDocumentReference($slot,$file,$name,$id);
      }elseif($action==='document_test'){
         transaction(function(&$db){
            auth($db,['admin']);

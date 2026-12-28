@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="assets/b2b.css?v=20261103-v3">
   <link rel="stylesheet" href="assets/b2b-flow.css?v=20261103-v4">
-  <link rel="stylesheet" href="assets/roma-review.css?v=2">
-  <script src="assets/document-review-admin.js?v=2" defer></script>
-<link rel="stylesheet" href="/business/assets/roma-design.css?v=4"></head>
+  <link rel="stylesheet" href="assets/roma-review.css?v=10">
+  <script src="assets/document-review-admin.js?v=3" defer></script>
+<link rel="stylesheet" href="/business/assets/roma-design.css?v=5"></head>
 <body class="roma-review roma-portal">
 <header class="desk-top">
   <a class="desk-brand" href="/"><img src="/assets.7903/branding/roma-group-logo.png" width="118" alt="Roma Trading Group"><span dir="ltr">B2B</span></a>
@@ -47,6 +47,15 @@
           </label>
         </div>
         <button class="btn btn-main" type="submit" data-copy="save">حفظ قواعد الفحص</button>
+        <section class="flow-upload-section" aria-labelledby="referenceTitle">
+          <h2 id="referenceTitle" data-copy="referenceTitle">أمثلة مرئية</h2>
+          <p class="flow-description" id="referenceHelp" data-copy="referenceHelp"></p>
+          <ul id="referenceList" class="document-reference-list" aria-live="polite"></ul>
+          <label class="field"><span data-copy="referenceFile">ملف مرجعي</span>
+            <input type="file" id="referenceFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif" aria-describedby="referenceHelp">
+          </label>
+          <button type="button" id="addReference" class="flow-secondary" data-copy="addReference">أضف الملف المرجعي</button>
+        </section>
         <section class="flow-upload-section">
           <h2 data-copy="testTitle">تجربة مستند</h2>
           <p class="flow-description" data-copy="testHelp"></p>

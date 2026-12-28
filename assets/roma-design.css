@@ -47,6 +47,8 @@
   --desk-forest: var(--roma-deep); --desk-green: var(--roma-brand); --desk-bg: var(--roma-background);
   --desk-line: var(--roma-border); --desk-muted: var(--roma-secondary-text); --desk-soft: var(--roma-mint);
 }
+.roma-review.roma-portal :is(.desk-sidebar,.desk-request-head) :focus-visible { outline-color: var(--roma-lime); }
+.roma-review .desk-documents-list button:hover { background: var(--roma-mint); border-color: var(--roma-brand); }
 .roma-legacy .roma-control-sidebar { background: var(--roma-deep); }
 .roma-legacy .roma-control-sidebar .cc-nav-item.active { background: var(--roma-mint); color: var(--roma-deep); }
 
