@@ -16,13 +16,16 @@
   const staffLinks = document.querySelector('#staffHeaderLinks');
   const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
 
-  const toggle = element('button', 'roma-nav-toggle');
+  const existingToggle = publicHeader?.querySelector('[data-roma-server-toggle]');
+  const toggle = existingToggle || element('button', 'roma-nav-toggle');
   toggle.type = 'button';
   toggle.setAttribute('aria-controls', 'romaNavigation');
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
   if (placement === document.body) toggle.classList.add('roma-nav-floating');
-  if (originalMenu) {
+  if (existingToggle) {
+    // Already in its final layout position before navigation initializes.
+  } else if (originalMenu) {
     toggle.classList.add('roma-nav-public-toggle');
     const publicActions = publicHeader.querySelector('.header-actions');
     if (publicActions) publicActions.append(toggle);

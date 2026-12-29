@@ -71,6 +71,8 @@
   }
 
   function mountHeader() {
+    const serverHeader = document.querySelector('.roma-customer-header[data-roma-server-chrome]');
+    if (serverHeader) return serverHeader.querySelector('.roma-customer-account-link');
     let header = document.querySelector('.site-header, .customer-header, .rgk-detail-bar');
     if (!header) {
       header = document.createElement('header');
@@ -150,31 +152,28 @@
   async function updateProduct(approved) {
     if (!approved) return;
     const specialty = document.querySelector('.rgk-detail-copy');
+    let productId, button, pricing, specs;
     if (specialty) {
-      const button = specialty.querySelector('.rgk-actions .rgk-link');
-      const price = specialty.querySelector('.rgk-detail-price');
-      if (!button || !price) return;
-      button.href = contactPath;
-      button.textContent = enquire;
-      showPrice(price, priceLabel, quotePrice);
-      return;
+      productId = specialty.dataset.productId;
+      button = specialty.querySelector('.rgk-actions .rgk-link');
+      pricing = specialty.querySelector('.rgk-detail-price');
+    } else {
+      productId = location.pathname.match(/\/product\/([a-z0-9_-]+)\/?$/i)?.[1];
+      const details = document.querySelector('.product-info');
+      button = details?.querySelector('.actions .action-primary');
+      specs = details?.querySelector('.spec-list');
+      pricing = specs?.lastElementChild;
     }
-    const match = location.pathname.match(/\/product\/([a-z0-9_-]+)\/?$/i);
-    const details = document.querySelector('.product-info');
-    if (!match || !details) return;
-    const button = details.querySelector('.actions .action-primary');
-    const specs = details.querySelector('.spec-list');
-    if (!button || !specs) return;
-    const pricing = specs.lastElementChild;
+    if (!productId || !button || !pricing) return;
     button.href = contactPath;
     button.textContent = enquire;
     showPrice(pricing, priceLabel, quotePrice);
 
     const data = await get('/api.php?action=state').catch(() => null);
     if (data?.user?.role !== 'customer' || data.user.status !== 'approved') return;
-    const product = data.products?.find(item => item.id === match[1]);
+    const product = data.products?.find(item => item.id === productId);
     if (!product) return;
-    if (Number(product.units_per_carton) > 0 && !specs.querySelector('.roma-carton-units')) {
+    if (specs && Number(product.units_per_carton) > 0 && !specs.querySelector('.roma-carton-units')) {
       const row = document.createElement('div');
       row.className = 'roma-carton-units';
       const label = document.createElement('span');

@@ -108,6 +108,7 @@ breadcrumb.append(homeLink,' / ',catalogLink,' / ',crumb);
 const detailCard=document.createElement('div');detailCard.className='rgk-product-detail-grid';
 const media=document.createElement('div');media.className='rgk-detail-media';const photo=makeImage(item.detail_image||item.image,alt(item,lang));photo.loading='eager';media.appendChild(photo);
 const body=document.createElement('div');body.className='rgk-detail-copy';
+body.dataset.productId='roma-'+item.source_id;
 const over=document.createElement('span');over.className='rgk-overline';over.textContent=t.overline;
 const h=document.createElement('h1');h.textContent=alt(item,lang);
 const d=document.createElement('p');d.textContent=copy(item,lang);

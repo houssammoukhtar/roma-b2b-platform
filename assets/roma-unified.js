@@ -48,13 +48,13 @@ document.addEventListener('click',e=>{
 })();
 
 /* ROMA_BRAND_FILTER_LOADER_V2: replace prior category icons with brand marks. */
-(()=>{const s=document.createElement('script');s.src='/business/assets/roma-brand-filter.js?v=20261105-b2';s.defer=true;document.head.appendChild(s);})();
+(()=>{if(document.querySelector('.roma-catalog-stable'))return;const s=document.createElement('script');s.src='/business/assets/roma-brand-filter.js?v=20261105-b2';s.defer=true;document.head.appendChild(s);})();
 
 /* Align the legacy root homepage KONN brand tile with the supplied official logo. */
 (()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')){img.src='/assets.7903/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
 
 /* ROMA_KONN_GLASS_LOADER_V1: feature KONN 330ml glass cartons in homepage & catalog. */
-(()=>{if(!/\/catalog\/?$/i.test(location.pathname))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=20261105-g1';document.head.appendChild(script);})();
+(()=>{if(!/\/catalog\/?$/i.test(location.pathname)||document.querySelector('.roma-catalog-stable'))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=20261105-g1';document.head.appendChild(script);})();
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
@@ -78,13 +78,17 @@ document.addEventListener('click',e=>{
   script.src = '/business/assets/' + asset;
   document.head.appendChild(script);
  };
+ if(document.querySelector('.roma-catalog-stable')){
+  addScript('roma-customer-shell.js?v=5');
+  return;
+ }
 
  const experience = storefront && addStyle('roma-experience.css?v=20261228-system');
  const design = addStyle('roma-design.css?v=8');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
   addStyle('roma-customer-shell.css?v=4');
-  addScript('roma-customer-shell.js?v=4');
+  addScript('roma-customer-shell.js?v=5');
  }
  if(location.pathname === '/portal.php'){
   addStyle('roma-draft.css?v=1');
