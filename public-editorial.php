@@ -26,23 +26,23 @@ function romaEditorialPage(string $page, string $language, string $title, array 
         'ar' => [
             ['تصفح الأصناف', 'استعرض المنتجات والعبوات واحفظ رموز الأصناف المطلوبة.'],
             ['افتح حساب أعمال', 'سجّل بيانات منشأتك وأرفق المستندات المطلوبة.'],
-            ['تابع الاعتماد', 'تابع حالة الطلب من حسابك. بعد الاعتماد، اطّلع على الأسعار المتفق عليها أو اطلب عرض سعر.'],
-            ['اطلب بالكرتون', 'حدّد الكمية وتابع تنفيذ طلب التوريد من حسابك.'],
+            ['تابع الاعتماد', 'تابع حالة اعتماد حساب أعمالك من صفحة الطلب.'],
+            ['تواصل بشأن التوريد', 'شارك رموز الأصناف والكميات المطلوبة مع فريق روما.'],
         ],
         'ur' => [
             ['مصنوعات دیکھیں', 'اشیا، پیکنگ اور پروڈکٹ کوڈ دیکھیں۔'],
             ['کاروباری اکاؤنٹ کھولیں', 'اپنے کاروبار کی تفصیلات درج کریں اور مطلوبہ دستاویزات منسلک کریں۔'],
-            ['منظوری کی پیروی کریں', 'اپنے اکاؤنٹ میں درخواست کی حالت دیکھیں۔ منظوری کے بعد طے شدہ قیمتیں دیکھیں یا قیمت کی درخواست کریں۔'],
-            ['کارٹن کے حساب سے آرڈر کریں', 'مقدار منتخب کریں اور اپنے اکاؤنٹ سے آرڈر کی پیروی کریں۔'],
+            ['منظوری کی پیروی کریں', 'اپنے اکاؤنٹ میں منظوری کی درخواست کی حالت دیکھیں۔'],
+            ['سپلائی کے لیے رابطہ کریں', 'پروڈکٹ کوڈ اور مطلوبہ مقدار روما ٹیم کو بتائیں۔'],
         ],
-        'fr' => [['Parcourez le catalogue', 'Consultez les produits, les conditionnements et les références.'], ['Créez votre compte', 'Renseignez votre entreprise et joignez les documents requis.'], ['Suivez la validation', 'Consultez les tarifs convenus ou demandez un devis après validation.'], ['Commandez par carton', 'Indiquez vos quantités et suivez la commande depuis votre compte.']],
-        'de' => [['Katalog durchsuchen', 'Prüfen Sie Produkte, Verpackungen und Artikelnummern.'], ['Firmenkonto eröffnen', 'Geben Sie Ihre Firmendaten an und reichen Sie die erforderlichen Unterlagen ein.'], ['Freigabe verfolgen', 'Rufen Sie nach der Freigabe Ihre Preise ab oder fordern Sie ein Angebot an.'], ['Kartonweise bestellen', 'Wählen Sie die Menge und verfolgen Sie die Bestellung im Konto.']],
-        'es' => [['Consulta el catálogo', 'Revisa los productos, los formatos y las referencias.'], ['Abre una cuenta empresarial', 'Introduce los datos de tu empresa y adjunta la documentación.'], ['Sigue la aprobación', 'Una vez aprobada, consulta tus precios acordados o solicita un presupuesto.'], ['Pide por cajas', 'Indica la cantidad y sigue el pedido desde tu cuenta.']],
+        'fr' => [['Parcourez le catalogue', 'Consultez les produits, les conditionnements et les références.'], ['Créez votre compte', 'Renseignez votre entreprise et joignez les documents requis.'], ['Suivez la validation', 'Consultez l’état de votre demande dans votre compte.'], ['Contactez Roma', 'Transmettez les références et quantités à notre équipe.']],
+        'de' => [['Katalog durchsuchen', 'Prüfen Sie Produkte, Verpackungen und Artikelnummern.'], ['Firmenkonto eröffnen', 'Geben Sie Ihre Firmendaten an und reichen Sie die erforderlichen Unterlagen ein.'], ['Freigabe verfolgen', 'Prüfen Sie den Antragsstatus in Ihrem Konto.'], ['Roma kontaktieren', 'Teilen Sie unserem Team Artikelnummern und Mengen mit.']],
+        'es' => [['Consulta el catálogo', 'Revisa los productos, los formatos y las referencias.'], ['Abre una cuenta empresarial', 'Introduce los datos de tu empresa y adjunta la documentación.'], ['Sigue la aprobación', 'Consulta el estado de la solicitud en tu cuenta.'], ['Contacta con Roma', 'Comparte las referencias y cantidades con nuestro equipo.']],
         default => [
             ['Browse the catalog', 'Check product codes, pack sizes and the items you need.'],
             ['Open a business account', 'Enter your company details and upload the required documents.'],
-            ['Track the approval', 'Check your application in your account. Once approved, view your agreed prices or request a quote.'],
-            ['Order by carton', 'Choose your quantities and follow your wholesale order from your account.'],
+            ['Track the approval', 'Check your business account application status.'],
+            ['Contact Roma about supply', 'Share your product codes and estimated quantities with the Roma team.'],
         ],
     };
 

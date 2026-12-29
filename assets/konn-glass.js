@@ -16,10 +16,10 @@ function ensureStyles(){if(document.getElementById('roma-konn-glass-css'))return
 function labels(lang){
 if(isArabic(lang))return{
 overline:'تشكيلة كُن الزجاجية · جملة',heading:'كُن شعير داكن زجاج 330 مل',desc:'خمس اختيارات من كُن في عبوات زجاجية، كل اختيار كرتون 24 زجاجة. تعرّف على النكهات واختر ما يناسب نشاطك التجاري.',
-browse:'عرض كتالوج كُن',business:'فتح حساب أعمال',glass:'زجاج 330 مل',perCarton:'كرتون 24 عبوة',prices:'سعر الجملة بعد اعتماد الحساب',details:'تفاصيل المنتج',original:'كلاسيك وقهوة وكراميل وفانيليا ومنوّع',feature:'منتجات كُن الزجاجية',status:'التوفر والسعر حسب اتفاق التوريد',note:'التوفر يؤكد عند تقديم الطلب',pack:'24 زجاجة / كرتون',volume:'330 مل / زجاجة',brand:'مشروبات شعير كُن',flavors:'اكتشف جميع نكهات كُن الزجاجية',source:'مواصفات وصور المنتجات مأخوذة من كتالوج كُن الرسمي.',goCatalog:'العودة لكتالوج الجملة',home:'الرئيسية',caption:'منتجات مناسبة لطلبات الجملة'};
+browse:'عرض كتالوج كُن',business:'فتح حساب أعمال',glass:'زجاج 330 مل',perCarton:'كرتون 24 عبوة',details:'تفاصيل المنتج',original:'كلاسيك وقهوة وكراميل وفانيليا ومنوّع',feature:'منتجات كُن الزجاجية',status:'تعرّف على مواصفات العبوات والنكهات',note:'العبوة زجاجية بحجم 330 مل',pack:'24 زجاجة / كرتون',volume:'330 مل / زجاجة',brand:'مشروبات شعير كُن',flavors:'اكتشف جميع نكهات كُن الزجاجية',source:'مواصفات وصور المنتجات مأخوذة من كتالوج كُن الرسمي.',goCatalog:'العودة لكتالوج الجملة',home:'الرئيسية',caption:'منتجات مناسبة لطلبات الجملة'};
 return{
 overline:'KONN glass collection · Wholesale',heading:'KONN Dark Malt · 330 ml Glass',desc:'Five KONN glass-bottle options, each packed in cartons of 24 bottles. Explore the flavors for your business.',
-browse:'Explore KONN catalog',business:'Open business account',glass:'330 ml glass',perCarton:'24 bottles / carton',prices:'Wholesale pricing is available after account approval',details:'Product details',original:'Classic, Coffee, Caramel, Vanilla and Mixed',feature:'KONN glass collection',status:'Availability and pricing are confirmed with your supply agreement',note:'Availability confirmed per order',pack:'24 bottles / carton',volume:'330 ml / bottle',brand:'KONN dark malt drinks',flavors:'Explore all glass flavors',source:'Product information and photography sourced from the official KONN catalog.',goCatalog:'Back to wholesale catalog',home:'Home',caption:'For wholesale supply inquiries'};
+browse:'Explore KONN catalog',business:'Open business account',glass:'330 ml glass',perCarton:'24 bottles / carton',details:'Product details',original:'Classic, Coffee, Caramel, Vanilla and Mixed',feature:'KONN glass collection',status:'Explore flavors and carton specifications',note:'330 ml glass bottle',pack:'24 bottles / carton',volume:'330 ml / bottle',brand:'KONN dark malt drinks',flavors:'Explore all glass flavors',source:'Product information and photography sourced from the official KONN catalog.',goCatalog:'Back to wholesale catalog',home:'Home',caption:'For wholesale supply inquiries'};
 }
 function makeImage(src,altText){
 const img=document.createElement('img');img.src=src;img.alt=altText;img.loading='lazy';img.decoding='async';
@@ -35,8 +35,8 @@ const content=document.createElement('div');content.className='rgk-card-content'
 const kicker=document.createElement('div');kicker.className='rgk-card-kicker';kicker.textContent='KONN · 24 × 330 ml';
 const title=document.createElement('h3');title.className='rgk-card-title';const name=document.createElement('a');name.href=detailUrl(p.slug,lang);name.textContent=alt(p,lang);title.appendChild(name);
 const note=document.createElement('p');note.className='rgk-card-note';note.textContent=t.note;
-const bottom=document.createElement('div');bottom.className='rgk-card-bottom';const price=document.createElement('span');price.textContent=t.prices;
-const more=document.createElement('a');more.href=detailUrl(p.slug,lang);more.textContent='↗';more.setAttribute('aria-label',t.details+': '+alt(p,lang));bottom.append(price,more);
+const bottom=document.createElement('div');bottom.className='rgk-card-bottom';
+const more=document.createElement('a');more.href=detailUrl(p.slug,lang);more.textContent='↗';more.setAttribute('aria-label',t.details+': '+alt(p,lang));bottom.append(more);
 content.append(kicker,title,note,bottom);article.append(figure,content);return article;
 }
 function mountHomepage(products,lang){
@@ -67,9 +67,8 @@ const micro=document.createElement('p');micro.className='micro';micro.textConten
 const h=document.createElement('h3'),link=document.createElement('a');link.href=detailUrl(p.slug,lang);link.textContent=alt(p,lang);h.appendChild(link);
 const note=document.createElement('p');note.className='p-note';note.textContent=t.note;
 const bottom=document.createElement('div');bottom.className='p-bottom';
-const info=document.createElement('span');info.textContent=t.prices;
 const go=document.createElement('a');go.className='round-btn';go.href=detailUrl(p.slug,lang);go.textContent='↗';go.setAttribute('aria-label',t.details+': '+alt(p,lang));
-bottom.append(info,go);body.append(micro,h,note,bottom);item.append(figure,body);return item;
+bottom.append(go);body.append(micro,h,note,bottom);item.append(figure,body);return item;
 }
 function mountCatalog(products,lang){
 const grid=document.querySelector('.site-shell .product-grid'),filters=document.querySelector('.site-shell .filters form');
@@ -113,11 +112,9 @@ const over=document.createElement('span');over.className='rgk-overline';over.tex
 const h=document.createElement('h1');h.textContent=alt(item,lang);
 const d=document.createElement('p');d.textContent=copy(item,lang);
 const specs=document.createElement('div');specs.className='rgk-specs';for(const spec of [t.glass,t.pack,t.volume]){const tag=document.createElement('span');tag.textContent=spec;specs.appendChild(tag);}
-const pricing=document.createElement('p');pricing.className='rgk-detail-price';pricing.textContent=t.prices+' · '+t.note;
 const callToAction=document.createElement('div');callToAction.className='rgk-actions';
-const apply=document.createElement('a');apply.className='rgk-link';apply.href=register.href;apply.textContent=t.business+' ←';
-const back=document.createElement('a');back.className='rgk-link rgk-link-ghost';back.href=goCatalog.href;back.textContent=t.goCatalog;
-callToAction.append(apply,back);body.append(over,h,d,specs,pricing,callToAction);detailCard.append(media,body);
+const back=document.createElement('a');back.className='rgk-link';back.href=goCatalog.href;back.textContent=t.goCatalog;
+callToAction.append(back);body.append(over,h,d,specs,callToAction);detailCard.append(media,body);
 const flavors=document.createElement('div');flavors.className='rgk-flavors';const caption=document.createElement('h2');caption.textContent=t.flavors;
 const links=document.createElement('div');links.className='rgk-flavor-grid';
 products.forEach(p=>{const a=document.createElement('a');a.className='rgk-flavor';a.href=detailUrl(p.slug,lang);if(p.slug===item.slug)a.setAttribute('aria-current','page');a.append(makeImage(p.image,alt(p,lang)));const name=document.createElement('span');name.textContent=alt(p,lang);a.appendChild(name);links.appendChild(a);});

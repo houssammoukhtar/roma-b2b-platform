@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{
 (()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')){img.src='/assets.7903/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
 
 /* ROMA_KONN_GLASS_LOADER_V1: feature KONN 330ml glass cartons in homepage & catalog. */
-(()=>{if(!/\/catalog\/?$/i.test(location.pathname)||document.querySelector('.roma-catalog-stable'))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=20261105-g1';document.head.appendChild(script);})();
+(()=>{if(!/\/catalog\/?$/i.test(location.pathname)||document.querySelector('.roma-catalog-stable'))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=showcase';document.head.appendChild(script);})();
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{
   document.head.appendChild(script);
  };
  if(document.querySelector('.roma-catalog-stable') || document.body.classList.contains('roma-catalog-product')){
-  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=5');
+  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=6');
   return;
  }
 
@@ -88,7 +88,7 @@ document.addEventListener('click',e=>{
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
   addStyle('roma-customer-shell.css?v=4');
-  addScript('roma-customer-shell.js?v=5');
+  addScript('roma-customer-shell.js?v=6');
  }
  if(storefront){
   addStyle('roma-page-layout.css?v=1');
