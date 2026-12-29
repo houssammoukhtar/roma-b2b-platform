@@ -86,3 +86,26 @@
   .roma-company .roma-business-grid { grid-template-columns: 1fr; }
   .roma-company .roma-business-card { padding: .8rem; }
 }
+
+/* Keep the signed-in label from changing the width of the header controls. */
+.roma-company .roma-customer-account-link { justify-content: center; width: 8.25rem; }
+.roma-company .roma-hero {
+  background: radial-gradient(ellipse at 94% 5%, #e3f1e6, transparent 54%), var(--roma-background);
+}
+.roma-company .roma-hero-actions .roma-button-accent {
+  background: var(--roma-brand); border-color: var(--roma-brand); color: var(--roma-white);
+  box-shadow: 0 5px 14px rgb(17 56 46 / 15%);
+}
+.roma-company .roma-hero-actions .roma-button-accent:hover { background: var(--roma-deep); }
+.roma-company .roma-hero-actions .roma-button-ghost {
+  background: var(--roma-white); color: var(--roma-deep); border-color: var(--roma-control-border);
+}
+.roma-company .roma-hero-actions .roma-button-ghost:hover { background: var(--roma-mint); }
+.roma-company .roma-hero-actions .btn { transition: background-color .16s ease, box-shadow .16s ease; }
+.roma-company .roma-hero-actions .btn:focus-visible { outline: 2px solid var(--roma-focus); outline-offset: 3px; }
+@media (max-width: 620px) {
+  .roma-company .roma-customer-account-link { width: 6.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roma-company .roma-hero-actions .btn { transition: none; }
+}

@@ -1,0 +1,36 @@
+.roma-catalog-product .roma-customer-account-link { width: 8.25rem; justify-content: center; }
+.roma-catalog-product .site-shell .product-main { box-shadow: var(--roma-panel-shadow); }
+.roma-catalog-product .site-shell .photo-stage {
+  padding: clamp(.85rem, 2vw, 1.45rem);
+  border: 1px solid var(--roma-border);
+  border-radius: var(--roma-card-radius);
+  background: linear-gradient(145deg, var(--roma-white), var(--roma-mint));
+}
+.roma-catalog-product .photo-stage .stage-label { position: static; margin-block-end: .55rem; color: var(--roma-secondary-text); }
+.roma-catalog-product .photo-stage .product-photo-main { width: 100%; object-fit: contain; }
+.roma-catalog-product .product-info .spec-list {
+  border: 1px solid var(--roma-border); border-radius: var(--roma-button-radius);
+}
+.roma-catalog-product .product-info .spec-list > div { min-height: 40px; }
+.roma-catalog-product .product-info .actions > a {
+  min-height: 46px; border-radius: var(--roma-button-radius); padding: .55rem .9rem;
+  font-weight: 750; transition: background-color .16s ease, border-color .16s ease;
+}
+.roma-catalog-product .product-info .actions .action-primary {
+  color: var(--roma-white); background: var(--roma-brand); border-color: var(--roma-brand);
+}
+.roma-catalog-product .product-info .actions .action-primary:hover { background: var(--roma-deep); }
+.roma-catalog-product .product-info .actions .action-ghost {
+  color: var(--roma-deep); background: var(--roma-white); border-color: var(--roma-control-border);
+}
+.roma-catalog-product .product-info .actions .action-ghost:hover { background: var(--roma-mint); }
+.roma-catalog-product :is(.actions > a, .photo-thumb):focus-visible {
+  outline: 2px solid var(--roma-focus); outline-offset: 3px;
+}
+@media (max-width: 620px) {
+  .roma-catalog-product .roma-customer-account-link { width: 6.35rem; }
+  .roma-catalog-product .product-info .actions .action-primary { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roma-catalog-product .product-info .actions > a { transition: none; }
+}

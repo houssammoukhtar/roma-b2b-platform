@@ -78,8 +78,8 @@ document.addEventListener('click',e=>{
   script.src = '/business/assets/' + asset;
   document.head.appendChild(script);
  };
- if(document.querySelector('.roma-catalog-stable')){
-  addScript('roma-customer-shell.js?v=5');
+ if(document.querySelector('.roma-catalog-stable') || document.body.classList.contains('roma-catalog-product')){
+  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=5');
   return;
  }
 
@@ -89,10 +89,6 @@ document.addEventListener('click',e=>{
  if(storefront || location.pathname === '/portal.php'){
   addStyle('roma-customer-shell.css?v=4');
   addScript('roma-customer-shell.js?v=5');
- }
- if(location.pathname === '/portal.php'){
-  addStyle('roma-draft.css?v=1');
-  addScript('roma-draft.js?v=1');
  }
  if(storefront){
   addStyle('roma-page-layout.css?v=1');

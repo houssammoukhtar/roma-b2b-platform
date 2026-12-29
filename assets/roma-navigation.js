@@ -14,7 +14,7 @@
   const originalMenu = publicHeader?.querySelector('.menu-toggle, #mobileToggle');
   const staffMenu = document.querySelector('#staffHeaderToggle');
   const staffLinks = document.querySelector('#staffHeaderLinks');
-  const placement = document.querySelector('.desk-top-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
+  const placement = document.querySelector('.desk-top-actions, .roma-customer-header-actions, .customer-header-actions, .header-actions, .site-header .header-inner, .site-shell .site-header, .roma-login-page .flow-card, .cc-topbar, .cms-head, .ops-header, .studio-layout .top, body:has(.import-box) .top') || document.body;
 
   const existingToggle = publicHeader?.querySelector('[data-roma-server-toggle]');
   const toggle = existingToggle || element('button', 'roma-nav-toggle');

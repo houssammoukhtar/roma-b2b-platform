@@ -123,3 +123,19 @@
   #modal-root .roma-draft .form-actions button { flex: 1; padding-inline: .35rem; }
   #modal-root .roma-draft textarea { font-size: 1rem; }
 }
+
+#modal-root .roma-draft {
+  color: var(--roma-ink); background: var(--roma-background);
+  border-color: var(--roma-border); box-shadow: 0 24px 72px rgb(14 39 31 / 22%);
+}
+#modal-root .roma-draft-backdrop { backdrop-filter: none; background: rgb(13 34 28 / 54%); }
+#modal-root .roma-draft .roma-draft-summary { background: var(--roma-mint); border-color: var(--roma-border); }
+#modal-root .roma-draft .form-actions button[type="submit"] {
+  background: var(--roma-brand); border-color: var(--roma-brand);
+}
+#modal-root .roma-draft .form-actions button[type="submit"]:hover { background: var(--roma-deep); }
+#modal-root .roma-draft .form-actions button { transition: background-color .16s ease; }
+#modal-root .roma-draft :focus-visible { outline-color: var(--roma-focus); }
+@media (prefers-reduced-motion: reduce) {
+  #modal-root .roma-draft .form-actions button { transition: none; }
+}
