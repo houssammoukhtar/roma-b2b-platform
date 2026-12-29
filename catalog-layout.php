@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+function romaCatalogDetailsLabel(string $lang): string
+{
+    return match ($lang) {
+        'ar' => 'عرض الصنف', 'ur' => 'آئٹم دیکھیں', 'fr' => 'Voir le produit',
+        'de' => 'Artikel ansehen', 'es' => 'Ver producto', default => 'View product',
+    };
+}
+
 function romaCatalogLayout(string $lang, string $route, string $title, string $subtitle, array $data, array $products, array $filtered, array $query, int $page, int $pages, int $per): string
 {
     [$browse, $filters, $brand, $reset, $grid, $list, $search] = match ($lang) {
