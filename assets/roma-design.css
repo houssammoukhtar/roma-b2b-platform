@@ -104,7 +104,7 @@
   max-width: 900px; margin-inline: auto; padding: clamp(1.25rem,4vw,3.5rem); border: 1px solid var(--roma-border);
   background: white; border-radius: var(--roma-card-radius); box-shadow: var(--roma-panel-shadow);
 }
-.roma-company-static .site-shell .static-content :is(h2,h3,a) { color: var(--roma-brand); }
+.roma-company-static .site-shell .static-content :is(h2,h3,a:not(.action-primary,.action-ghost)) { color: var(--roma-brand); }
 
 /* Wholesale discovery and detail pages */
 .roma-catalog-page .site-shell, .roma-catalog-product .site-shell { background: #f6f8f6; }

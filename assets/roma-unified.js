@@ -58,7 +58,7 @@ document.addEventListener('click',e=>{
 
 // The live PHP catalog reuses the same design assets as the business pages.
 (() => {
- const storefront = /\/(?:catalog|about|contact|brands|trade|help|privacy|terms|blog(?:\/[^/]+)?|(?:product|category|brand)\/[^/]+)\/?$/i.test(location.pathname)
+ const storefront = /\/(?:catalog|about|contact|brands|trade|help(?:\/[^/]+)?|privacy|terms|blog(?:\/[^/]+)?|(?:product|category|brand)\/[^/]+)\/?$/i.test(location.pathname)
   && document.querySelector('.site-shell');
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
  if(!storefront&&!legacy)return;
@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
  };
 
  const experience = storefront && addStyle('roma-experience.css?v=20261228-system');
- const design = addStyle(catalog ? 'roma-design.css?v=7' : 'roma-design.css?v=6');
+ const design = addStyle('roma-design.css?v=8');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
   addStyle('roma-customer-shell.css?v=4');
