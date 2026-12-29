@@ -3,6 +3,9 @@
 .site-shell .site-footer a:hover { text-decoration: underline; }
 .site-shell:has(.roma-editorial) { display: flex; flex-direction: column; min-block-size: 100dvh; }
 .site-shell:has(.roma-editorial) > main { flex: 1; }
+.site-shell main a.action-primary { background: #195c46 !important; border-color: #195c46 !important; color: #fff !important; }
+.site-shell main a.action-primary:hover { background: #103d30 !important; border-color: #103d30 !important; }
+.site-shell main a.action-primary:focus-visible { outline: 2px solid #287451; outline-offset: 3px; }
 
 .roma-editorial {
   width: min(1220px, calc(100% - 2rem)); margin: clamp(1.15rem, 3vw, 3rem) auto;
