@@ -48,8 +48,7 @@ const labels={
  deliveryPending:['استنى تحقق Bird من دومين البريد قبل تشغيل الإرسال.','Bird must verify the email domain before delivery can be enabled.','پیغام رسانی سے پہلے Bird کو ای میل ڈومین کی تصدیق کرنا ہوگی۔'],
  deliveryUnavailable:['إعدادات Bird غير متاحة حاليًا.','Bird settings are currently unavailable.','Bird کی ترتیبات فی الحال دستیاب نہیں ہیں۔'],
  approvals:['الطلبات بانتظار الاعتماد','Applications awaiting approval','منظوری کی منتظر درخواستیں'],
- openManagement:['إدارة المنصة','Manage platform','پلیٹ فارم کا انتظام'],
- openApprovals:['قائمة الاعتماد','Approval queue','منظوری کی فہرست'],
+ allApplications:['جميع الطلبات','All applications','تمام درخواستیں'],
  approvalAlert:['إشعار طلب اعتماد جديد','New approval alerts','نئی منظوری کی اطلاع'],
  approvalEmail:['بريد أو اسم مستخدم الأدمن المسؤول','Approving administrator email or username','منتظم کی ای میل یا صارف نام'],
  approvalPhone:['واتساب المسؤول مع رمز الدولة','Approver’s WhatsApp number with country code','ملکی کوڈ کے ساتھ منتظم کا واٹس ایپ نمبر'],
@@ -859,6 +858,10 @@ const viewPanels={people:'#staffGrantPanel',delivery:'#deliveryControl',departme
 const viewLabels={...groupLabels,people:'staffPeople',delivery:'deliveryTitle',departments:'departments'};
 function renderStaffJourney(){
  const nav=$('#deskJourney');
+ const all=$('#deskMode');
+ const fullQueue=staffView==='review'&&!all.hidden&&!approvalDesk&&$('#reviewFilter').value!=='waiting_customer';
+ if(fullQueue)all.setAttribute('aria-current','page');
+ else all.removeAttribute('aria-current');
  const options=[
   ['review','deskInbox',true,''],
   ['review','deskWaiting',false,'waiting_customer'],
@@ -874,7 +877,7 @@ function renderStaffJourney(){
   if(status)url.searchParams.set('state',status);
   link.href=url.href;
   const active=staffView===group&&(group!=='review'||(status ? $('#reviewFilter').value===status : $('#reviewFilter').value!=='waiting_customer'));
-  if(active)link.setAttribute('aria-current','page');
+  if(active&&!fullQueue)link.setAttribute('aria-current','page');
   const glyphs={
    deskInbox:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 8h6M9 13l2 2 4-4',
    deskWaiting:'M5 18l-2 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5ZM8 9h8m-8 4h5',
@@ -996,9 +999,9 @@ async function list(){
  approvalDesk=pageQuery.get('view')!=='management'&&hasGroup('review')&&(staffRole==='admin'||hasRight('review'));
  document.body.toggleAttribute('data-approval-desk',approvalDesk);
  const switcher=$('#deskMode');
- switcher.hidden=staffRole!=='admin';
- switcher.textContent=label(approvalDesk?'openManagement':'openApprovals');
- switcher.href='review.html?lang='+locale+(approvalDesk?'&view=management':'');
+ switcher.hidden=staffRole!=='admin'||!hasGroup('review');
+ switcher.textContent=label('allApplications');
+ switcher.href='review.html?lang='+locale+'&view=management&panel=review';
  const requested=pageQuery.get('panel');
  const allowedPanel=hasGroup(requested)||(staffRole==='admin'&&Object.hasOwn(viewPanels,requested));
  const initial=allowedPanel&&!approvalDesk?requested:staffAccess.groups[0]||(staffRole==='admin'?'people':'');
