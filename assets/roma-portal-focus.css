@@ -181,10 +181,12 @@
   .roma-review #staffQueue #reviewRows .desk-status { padding: .35rem .65rem; border-radius: 999px; }
 }
 @media (max-width: 810px) {
-  .roma-review.roma-portal #deskJourney:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .roma-review.roma-portal #deskJourney a { gap: .35rem; padding-inline: .2rem; }
+  .roma-review.roma-portal .desk-layout:not(:has(#reviewDetail:not([hidden]))) #deskJourney:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roma-review.roma-portal #deskJourney a { white-space: normal; gap: .35rem; padding-inline: .2rem; }
   .roma-review #deskJourney svg { width: 17px; height: 17px; }
 }
 @media (max-width: 640px) {
   .roma-review #staffQueue #deskMetrics .desk-metric { justify-items: center; text-align: center; gap: .3rem; }
 }
+
+.roma-review.roma-portal .desk-layout:has(#reviewDetail:not([hidden])) #deskJourney { display: none; }
