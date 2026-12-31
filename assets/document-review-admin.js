@@ -226,6 +226,7 @@
         report(text('denied'));
         return;
       }
+      document.body.dataset.staffNavigation = 'admin';
       csrf = session.csrf;
       const data = await api('document_policy');
       ({configured} = data);

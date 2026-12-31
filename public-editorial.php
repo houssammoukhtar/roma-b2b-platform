@@ -10,6 +10,14 @@ function romaEditorialPage(string $page, string $language, string $title, array 
         . '<a class="roma-editorial-secondary" href="' . $catalog . '">' . pubH(pubTxt($language, 'show')) . '</a></div>';
 
     if ($page === 'about') {
+        $affiliation = match ($language) {
+            'ar' => 'إحدى شركات مجموعة العالمية',
+            'ur' => 'العالمیہ گروپ کی رکن کمپنی',
+            'fr' => 'Une société du groupe Al Alamia',
+            'de' => 'Ein Unternehmen der Al Alamia Group',
+            'es' => 'Una empresa del Grupo Al Alamia',
+            default => 'A member of Al Alamia Group',
+        };
         $products = ['roma-2075596046' => 'Santé', 'roma-2103341297' => 'KONN', 'roma-2090362896' => 'The Holy Sauce'];
         $media = '<div class="roma-editorial-products">';
         foreach ($products as $id => $brand) {
@@ -18,7 +26,8 @@ function romaEditorialPage(string $page, string $language, string $title, array 
         }
         return '<div class="roma-editorial roma-editorial-about"><section class="roma-editorial-hero">'
             . '<div class="roma-public-copy"><p class="roma-editorial-label">' . pubH($title) . '</p><h1>'
-            . pubH($copy[0]) . '</h1><p class="roma-editorial-intro">' . pubH($copy[1]) . '</p><p>'
+            . pubH($copy[0]) . '</h1><p class="roma-editorial-affiliation">' . pubH($affiliation) . '</p>'
+            . '<p class="roma-editorial-intro">' . pubH($copy[1]) . '</p><p>'
             . pubH($copy[2]) . '</p>' . $actions . '</div>' . $media . '</div></section></div>';
     }
 

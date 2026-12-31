@@ -1,10 +1,7 @@
 (() => {
   'use strict';
 
-  const specialtyLanguage = document.getElementById('rgk-detail-root')
-    && new URLSearchParams(location.search).get('lang') === 'en';
-  const specialtyPage = Boolean(document.getElementById('rgk-detail-root'));
-  const language = specialtyLanguage ? 'en' : document.documentElement.lang.split('-')[0] || 'ar';
+  const language = document.documentElement.lang.split('-')[0] || 'ar';
   const labels = {
     ar: ['حسابي', 'دخول العملاء', 'كتالوج الجملة', 'تواصل معنا', 'الخصوصية', 'الشروط', 'روابط العميل'],
     en: ['My account', 'Customer sign-in', 'Wholesale catalog', 'Contact Roma', 'Privacy', 'Terms', 'Customer links'],
@@ -24,6 +21,32 @@
     ur: ['ہوم', 'ہمارے برانڈز', 'سپلائی کے حل', 'ریٹیل اسٹور', 'زبان', 'روما کا تعارف'],
   };
   const [home, brands, trade, retail, languageLabel, about] = copy[language] || copy.en;
+  const affiliations = {
+    ar: 'إحدى شركات مجموعة العالمية',
+    en: 'A member of Al Alamia Group',
+    ur: 'العالمیہ گروپ کی رکن کمپنی',
+    fr: 'Une société du groupe Al Alamia',
+    de: 'Ein Unternehmen der Al Alamia Group',
+    es: 'Una empresa del Grupo Al Alamia'
+  };
+  // Both the server-rendered storefront and the account portal can supply a logo.
+  // Reuse the existing caption on translated pages and on portal rerenders.
+  function labelGroup(container) {
+    if (!container) return;
+    const code = document.documentElement.lang.split('-')[0];
+    const text = window.ROMA_B2B_I18N?.[code]?.groupAffiliation || affiliations[code] || affiliations.ar;
+    let caption = container.querySelector('.roma-group-affiliation');
+    if (!caption) {
+      caption = document.createElement('span');
+      caption.className = 'roma-group-affiliation';
+      container.append(caption);
+    }
+    if (caption.textContent !== text) caption.textContent = text;
+  }
+  function updateGroup() {
+    labelGroup(document.querySelector('.roma-customer-header .roma-customer-logo, .roma-customer-order-portal .roma-website-logo'));
+    labelGroup(document.querySelector('.roma-customer-footer .roma-customer-footer-brand'));
+  }
   async function get(path) {
     const response = await fetch(path, {credentials:'same-origin', cache:'no-store'});
     if (!response.ok) throw new Error('Customer view unavailable');
@@ -87,6 +110,8 @@
     image.src = '/assets/roma-b2b/brands/roma-v1.webp';
     image.alt = 'Roma Trading Group';
     logo.append(image);
+    const caption = header.querySelector('.brand-side .roma-group-affiliation');
+    if (caption) logo.append(caption);
     const nav = document.createElement('nav');
     nav.className = 'roma-customer-header-nav';
     nav.setAttribute('aria-label', footerLabel);
@@ -106,7 +131,7 @@
       picker = document.createElement('select');
       picker.add(new Option('العربية', 'ar'));
       picker.add(new Option('English', 'en'));
-      if (!specialtyPage) picker.add(new Option('اردو', 'ur'));
+      picker.add(new Option('اردو', 'ur'));
       picker.value = language;
       picker.addEventListener('change', () => {
         const target = new URL(location.href);
@@ -128,6 +153,7 @@
   function placeMenu(selector, keepAttached = false) {
     let toggle;
     const placeMenu = () => {
+      if (isPortal) labelGroup(document.querySelector('.roma-customer-order-portal .roma-website-logo'));
       toggle ||= document.querySelector('.roma-nav-toggle');
       const actions = document.querySelector(selector);
       if (!toggle || !actions) return false;
@@ -146,6 +172,11 @@
     if (!isPortal) {
       document.body.classList.add('roma-customer-chrome');
       accountLinks.push(mountHeader(), mountFooter());
+      updateGroup();
+    }
+    // The application form switches language in place.
+    if (document.body.dataset.page === 'apply' || isPortal) {
+      new MutationObserver(updateGroup).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
     }
     if (document.body.dataset.loginAudience === 'staff') {
       for (const link of accountLinks) link.remove();
@@ -158,6 +189,7 @@
       if (isPortal) {
         document.body.classList.add('roma-customer-order-portal');
         accountLinks.push(mountFooter());
+        updateGroup();
         placeMenu('.roma-website-header .roma-header-ops', true);
       }
       if (signedInCustomer) {

@@ -94,21 +94,21 @@
       "roma-review.css",
       "roma-design.css",
       "roma-workspace.css",
-      "roma-navigation.css",
       "roma-page-layout.css",
       "roma-approval-workspace.css",
       "roma-portal-focus.css",
       "roma-interface.css",
-      "roma-desk.css"
+      "roma-desk.css",
+      "roma-staff-sidebar.css"
     ],
     "js": [
       "document-screening.js",
       "roma-dialing-codes.js",
       "review-documents.js",
       "b2b-workflow.js",
-      "roma-navigation.js",
       "roma-interface.js",
-      "roma-desk.js"
+      "roma-desk.js",
+      "roma-staff-sidebar.js"
     ]
   },
   "konn-glass": {
@@ -131,13 +131,13 @@
       "b2b-flow.css",
       "roma-review.css",
       "roma-design.css",
-      "roma-navigation.css",
-      "roma-interface.css"
+      "roma-interface.css",
+      "roma-staff-sidebar.css"
     ],
     "js": [
       "document-review-admin.js",
-      "roma-navigation.js",
-      "roma-interface.js"
+      "roma-interface.js",
+      "roma-staff-sidebar.js"
     ]
   },
   "catalog": {

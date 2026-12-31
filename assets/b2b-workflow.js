@@ -297,7 +297,7 @@ localePicker.setAttribute('aria-label',label('language'));
 for(const [code,name] of options)localePicker.add(new Option(name,code));
 localePicker.value=locale;
 localePicker.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('lang',localePicker.value);location.href=url;});
-($('#staffHeaderLinks')||$('.header-actions'))?.prepend(localePicker);
+$('.desk-top-actions, .header-actions')?.prepend(localePicker);
 function showError(message){statusError.textContent=message;statusError.classList.add('visible');statusError.scrollIntoView({block:'nearest'});}
 function clearError(){statusError.textContent='';statusError.classList.remove('visible');}
 function staffError(error){showError(labels[error.message]?label(error.message):label('staffError'));}
@@ -890,6 +890,7 @@ function renderStaffJourney(){
   return link;
  }));
  nav.hidden=!nav.childElementCount;
+ $('#staffDaily').hidden=nav.hidden&&$('#deskMode').hidden;
 }
 function showStaffView(view){
  detailRequest++;
@@ -947,56 +948,42 @@ async function showDepartments(){
 function staffNavigation(){
  const nav=$('#staffGroups');
  nav.setAttribute('aria-label',label('deskNav'));
+ const expanded=nav.querySelector('#staffTools')?.open;
  nav.replaceChildren();
- const more=$('#deskMore');
- more.hidden=staffRole!=='admin';
- const addGroup=(title,items,id)=>{
-  if(!items.length)return;
-  const group=document.createElement('section'),heading=document.createElement('h2');
-  if(id){group.id=id;group.className='desk-management';}
-  heading.textContent=label(title);group.append(heading);
-  for(const [key,title,href] of items){
-   const item=document.createElement(href?'a':'button');
-   item.textContent=label(title);
-   if(href){
-    const url=new URL(href,location.origin);
-    url.searchParams.set('lang',locale);
-    item.href=url.pathname+url.search+url.hash;
-   }else{
-    item.type='button';item.dataset.staffView=key;
-    item.addEventListener('click',()=>{
-     clearError();
-     showStaffView(key);
-     if(id&&matchMedia('(max-width: 920px)').matches){
-      more.setAttribute('aria-expanded','false');
-      more.closest('.desk-sidebar').removeAttribute('data-tools-open');
-      $('#deskTitle').focus();
-     }
-    });
-   }
+ // Only the authenticated administrator receives management destinations.
+ // Open the full management view for these links, never reuse the approvals-only list.
+ if(staffRole!=='admin')return;
+ function section(id,title,items,foldable=false){
+  const group=document.createElement(foldable?'details':'section');
+  const heading=document.createElement(foldable?'summary':'h2');
+  group.id=id;
+  if(foldable)group.open=!!expanded;
+  heading.textContent=label(title);
+  group.append(heading);
+  for(const [name,icon,href,panel] of items){
+   const item=document.createElement('a');
+   const url=new URL(href||'review.html?view=management',location.href);
+   url.searchParams.set('lang',locale);
+   if(panel){url.searchParams.set('panel',panel);item.dataset.staffView=panel;}
+   item.href=url.pathname+url.search+url.hash;
+   item.textContent=label(name);
+   item.dataset.navIcon=icon;
    group.append(item);
   }
   nav.append(group);
- };
- addGroup('deskWork',Object.entries(groupLabels).filter(([key])=>hasGroup(key)&&(!approvalDesk||key==='review')));
- if(approvalDesk)return;
- if(staffRole!=='admin')return;
- addGroup('deskManagement',[
-  ['people','staffPeople'],['departments','departments'],['delivery','deliveryTitle'],
-  [null,'documentExamples','/business/document-review.html'],[null,'integrations','/roma-integrations/'],
-  [null,'operations','/operations.php'],[null,'catalogManager','/catalog-manager.php']
- ],'staffManagement');
- addGroup('deskTools',[
-  [null,'controlCenter','/control-center.php'],[null,'legacyDashboard','/portal.php#admin'],
-  [null,'bulkManager','/bulk-manager.php'],[null,'mediaLibrary','/media-library.php'],
-  [null,'studio','/studio.php'],[null,'translationCenter','/translation-center.php']
- ],'staffTools');
+ }
+ section('staffManagement','deskManagement',[
+  ['staffPeople','users',null,'people'],['departments','building',null,'departments'],
+  ['deliveryTitle','send',null,'delivery'],['documentExamples','files','/business/document-review.html'],
+  ['integrations','layers','/roma-integrations/']
+ ]);
+ section('staffTools','deskTools',[
+  ['operations','activity','/operations.php'],['catalogManager','box','/catalog-manager.php'],
+  ['controlCenter','grid','/control-center.php'],['legacyDashboard','store','/portal.php#admin'],
+  ['bulkManager','list','/bulk-manager.php'],['mediaLibrary','eye','/media-library.php'],
+  ['studio','edit','/studio.php'],['translationCenter','globe','/translation-center.php']
+ ],true);
 }
-$('#deskMore')?.addEventListener('click',event=>{
- const button=event.currentTarget;
- const expanded=button.closest('.desk-sidebar').toggleAttribute('data-tools-open');
- button.setAttribute('aria-expanded',String(expanded));
-});
 async function list(){
  clearError();
  const defaultView=pageQuery.get('view')!=='management';
@@ -1013,11 +1000,13 @@ async function list(){
  switcher.textContent=label(approvalDesk?'openManagement':'openApprovals');
  switcher.href='review.html?lang='+locale+(approvalDesk?'&view=management':'');
  const requested=pageQuery.get('panel');
- const initial=hasGroup(requested)&&!approvalDesk?requested:staffAccess.groups[0]||(staffRole==='admin'?'people':'');
+ const allowedPanel=hasGroup(requested)||(staffRole==='admin'&&Object.hasOwn(viewPanels,requested));
+ const initial=allowedPanel&&!approvalDesk?requested:staffAccess.groups[0]||(staffRole==='admin'?'people':'');
  const keepView=hasGroup(staffView)||(staffRole==='admin'&&Object.hasOwn(viewPanels,staffView));
  $('#reviewLoading').hidden=true;$('#reviewMain').hidden=false;$('#reviewDenied').hidden=true;
  $('#deskRole').textContent=label({admin:'staffAdmin',reviewer:'reviewerRole',accountant:'accountantRole'}[staffRole]);
  $('#notificationWarning').textContent=out.notifications_queued?label('queued')+' · '+countFormat.format(out.notifications_queued):'';
+ document.body.dataset.staffNavigation=staffRole;
  staffNavigation();
  showStaffView(keepView?staffView:approvalDesk?'review':initial);
 }
@@ -1276,16 +1265,6 @@ $('#detailClose')?.addEventListener('click',()=>{
 });
 if(page==='status')showStatus().catch(()=>{$('#statusLoading').hidden=true;showError(customerText('unavailable'));});
 if(page==='review'){
- const menu=$('#staffHeaderToggle');
- const headerLinks=$('#staffHeaderLinks');
- const closeMenu=()=>menu.setAttribute('aria-expanded','false');
- menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true')));
- document.addEventListener('click',event=>{
-  if(!menu.contains(event.target)&&!headerLinks.contains(event.target))closeMenu();
- });
- document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}
- });
  $('#showDocumentSection').addEventListener('click',()=>openDocumentSection());
  $('#showDocumentDecision').addEventListener('click',()=>{showReviewStep('decision');$('#reviewDecisionTab').focus();});
  $('#documentReturn').addEventListener('click',()=>openDocumentSection(true));
@@ -1345,7 +1324,19 @@ if(page==='review')session().then(async s=>{
   const link=$('#ownStaffProfileLink');
   link.href='review.html?view=profile&lang='+locale;
   link.hidden=false;
-  if(pageQuery.get('view')==='profile'||(!s.staff_role&&!id)){await showOwnStaffProfile();return;}
+  document.body.dataset.staffNavigation=s.staff_role||'profile';
+  if(pageQuery.get('view')==='profile'||(!s.staff_role&&!id)){
+   link.setAttribute('aria-current','page');
+   if(s.staff_role){
+    const back=$('#deskMode');
+    back.textContent=label('deskJourney');
+    back.href='review.html?lang='+locale;
+    back.hidden=false;
+    $('#staffDaily').hidden=false;
+    staffNavigation();
+   }
+   await showOwnStaffProfile();return;
+  }
   if(!s.staff_role&&id){
    $('#reviewMain').hidden=false;
    $('#reviewLoading').hidden=true;

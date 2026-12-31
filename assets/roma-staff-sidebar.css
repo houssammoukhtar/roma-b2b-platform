@@ -1,0 +1,154 @@
+/* Staff navigation follows the document's writing direction. The original links
+   live in one sidebar, docked on wide screens and inside a modal on touch screens. */
+body.roma-review.roma-portal {
+  --rail-width:clamp(252px,19vw,294px);
+  --staff-bar:72px;
+  --staff-ink:#192f3c;
+  --staff-line:#dfe8ee;
+}
+body.roma-review.roma-portal .desk-top {
+  position:sticky; inset-block-start:0; z-index:42; background:white;
+  min-height:0; height:var(--staff-bar); display:flex; flex-wrap:nowrap;
+  gap:12px; padding:0 clamp(16px,1.8vw,34px); border:0; border-block-end:1px solid var(--staff-line);
+  box-shadow:none;
+}
+.staff-start {display:flex;align-items:center;gap:18px;min-width:0}
+.staff-start .desk-brand {display:flex;align-items:center}
+.staff-start .desk-brand img {width:106px;height:auto;max-height:38px}
+.staff-start .desk-brand span {display:none}
+.staff-start .staff-affiliation {
+  border-inline-start:1px solid #dce6ea; padding-inline-start:18px;
+  color:#406357; font-size:.83rem; font-weight:600; line-height:1.5;
+}
+body.roma-review .desk-top-actions {margin-inline-start:auto;flex:none}
+body.roma-review .desk-top-actions select {
+  cursor:pointer; min-height:42px; line-height:1.5; background:#fff;
+  border:1px solid #dbe6ec; border-radius:11px; color:#294552; max-width:126px;
+}
+.roma-review #staffHeaderToggle:not([hidden]),.roma-review #staffDrawerClose {
+  display:inline-grid; place-items:center; flex:none; padding:0; width:44px; height:44px;
+  border:1px solid #d7e6e1; border-radius:12px; color:#076d50; background:#f2f9f6; cursor:pointer;
+}
+.roma-review #staffHeaderToggle:not([hidden]):hover,#staffDrawerClose:hover {background:#dff4ec;color:#064932}
+.staff-toggle .roma-symbol {width:22px;height:22px;display:block}
+:dir(rtl) #staffHeaderToggle .roma-symbol {transform:scaleX(-1)}
+body.roma-review.roma-portal .desk-main {min-width:0}
+body.roma-review.roma-portal #reviewMain:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0;
+}
+body.roma-review.roma-portal #reviewMain .desk-workspace {min-width:0}
+body.roma-review.roma-portal #reviewMain:has(#reviewDetail:not([hidden])) .desk-heading {display:none}
+body.roma-review.roma-portal[data-staff-docked] > .desk-main {
+  margin-inline:var(--rail-width) 0; width:auto; max-width:none;
+  padding:clamp(16px,1.75vw,32px);
+}
+body.roma-doc-config[data-staff-docked] .desk-main > .desk-surface {max-width:1120px;margin-inline:auto}
+#ownStaffProfilePanel {max-width:1000px;margin-inline:auto}
+.staff-dock {display:none}
+[data-staff-docked] .staff-dock {
+  position:fixed;inset-inline-start:0;inset-block:var(--staff-bar) 0;
+  z-index:35;display:block;width:var(--rail-width);border-inline-end:1px solid var(--staff-line);
+  background:white;
+}
+#staffSidebar:not([hidden]) {
+  display:flex; flex-direction:column; height:100%; min-width:0; width:100%;
+  overflow:hidden; background:white; color:var(--staff-ink); text-align:start;
+  font-family:var(--roma-font,inherit);
+}
+#staffSidebar [hidden],#staffHeaderToggle[hidden],#staffDrawer:not([open]),
+#staffSidebar #deskJourney[hidden],#staffSidebar #staffTools:not([open]) > a {display:none}
+.staff-rail-head {
+  display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 22px;
+  border-bottom:1px solid #ebf0f4; flex:none;
+}
+.staff-rail-head strong {font-size:1.02rem;font-weight:780}
+.staff-rail-head > svg {color:#078055}
+#staffSidebar .staff-links-scroll {
+  display:block; min-height:0; flex:1; width:100%; padding:12px 14px 18px;
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#d2e0db transparent;
+}
+#staffSidebar #staffHeaderLinks {
+  position:static; display:grid; flex:none; gap:2px; padding:9px 14px max(10px,env(safe-area-inset-bottom));
+  box-shadow:0 -5px 12px #1d455203; background:white; border:0; border-radius:0;
+  border-block-start:1px solid var(--staff-line); margin:0; min-width:0; width:100%; max-width:none;
+}
+#staffSidebar #staffGroups, #staffSidebar #deskJourney:not([hidden]) {
+  display:block; padding:0; margin:0; border:0; border-radius:0; background:none; box-shadow:none;
+}
+#staffSidebar #staffManagement, #staffSidebar #staffTools {
+  border-block-start:1px solid #e8eff1; margin-top:13px; padding-top:11px;
+}
+#staffSidebar h2, #staffSidebar summary {
+  font:inherit; font-weight:700; font-size:.78rem; color:#617483;
+  padding:4px 12px 7px; margin:0; line-height:1.6;
+}
+#staffSidebar summary {
+  display:flex; align-items:center; cursor:pointer; min-height:44px; color:#385568;
+  justify-content:space-between; font-size:.9rem; list-style:none; border-radius:10px; padding-block:8px;
+}
+#staffSidebar summary::-webkit-details-marker {display:none}
+#staffSidebar summary::after {
+  content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;
+  border-width:0 1.8px 1.8px 0; transform:rotate(45deg); margin-inline-end:5px;
+}
+#staffSidebar details[open] summary::after {transform:rotate(225deg)}
+#staffSidebar a:not([hidden]),#staffSidebar #deskJourney a {
+  display:flex; flex:none; align-items:center; justify-content:flex-start;
+  min-height:44px; width:100%; white-space:normal; overflow-wrap:anywhere;
+  color:#314959; font-weight:600; font-size:.91rem; line-height:1.55; text-decoration:none;
+  padding:9px 12px; gap:12px; border-radius:11px; margin:2px 0; border:0; background:transparent;
+}
+#staffSidebar a svg {color:#557585;flex:none;inline-size:19px;block-size:19px;margin:0}
+#staffSidebar a:not([aria-current]):hover,#staffSidebar #deskJourney a:not([aria-current]):hover,
+#staffSidebar summary:hover {color:#075e46;background:#edf7f3}
+#staffSidebar a[aria-current="page"],#staffSidebar #deskJourney a[aria-current="page"] {
+  color:white; background:linear-gradient(115deg,#076747,#09805c); font-weight:700;
+  box-shadow:0 4px 10px #075b421c;
+}
+#staffSidebar a[aria-current="page"] svg,#staffSidebar #deskJourney a[aria-current="page"] svg {color:#fff}
+#staffSidebar #staffSignOut,#staffSidebar #staffSignOut svg {color:#a73840}
+#staffSidebar #staffSignOut:hover {background:#fff1f0}
+#staffSidebar :is(a,button,summary):focus-visible,#staffHeaderToggle:focus-visible {
+  outline:3px solid #168967;outline-offset:1px;
+}
+#staffDrawer {
+  margin:0; padding:0; position:fixed; inset-block:0; inset-inline:0 auto;
+  height:100vh; height:100dvh; max-height:none; max-width:none;
+  width:min(328px,calc(100vw - 36px)); border:0; background:white;
+  border-start-end-radius:22px; border-end-end-radius:22px;
+  box-shadow:0 14px 60px #12293145;
+}
+#staffDrawer::backdrop {background:#10263375}
+html:has(#staffDrawer[open]) { overflow:hidden }
+#staffDrawer .staff-rail-head { padding:10px 14px; }
+#staffDrawer #staffDrawerClose {margin-inline-start:auto;}
+@media(min-width:1024px) {
+  .roma-review #staffDrawerClose {display:none}
+  .roma-review #staffHeaderToggle .roma-symbol {width:23px;height:23px}
+  body.roma-review.roma-portal #reviewMain .desk-heading {margin-block-start:0}
+}
+@media(max-height:760px) {
+  #staffSidebar:not([hidden]) { overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin; }
+  #staffSidebar .staff-links-scroll {flex:1 0 auto; overflow:visible}
+  #staffSidebar .staff-rail-head {position:sticky;inset-block-start:0;z-index:1;background:white}
+}
+@media(max-width:680px) {
+  body.roma-review.roma-portal {--staff-bar:60px}
+  body.roma-review.roma-portal .desk-top {padding-inline:10px;gap:6px}
+  .staff-start {gap:9px}
+  .staff-start .desk-brand img {width:80px}
+  .staff-start .staff-affiliation {max-width:140px;font-size:.68rem;padding-inline-start:9px}
+  .roma-review .desk-top-actions select {width:89px}
+}
+@media(max-width:479px) {
+  .staff-start {display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px}
+  #staffHeaderToggle {grid-row:1/3;grid-column:1}
+  .staff-start .desk-brand {grid-column:2;min-height:0;justify-content:start;height:27px}
+  .staff-start .staff-affiliation {grid-column:2; border:0; padding:0; font-size:10px; max-width:none;line-height:1.25}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #staffSidebar a,.staff-toggle,#staffSidebar summary {transition:background-color .15s,color .15s}
+  #staffDrawer[open], [data-staff-docked] .staff-dock {animation:romaStaffReveal .18s ease-out;}
+  :dir(rtl) #staffDrawer, :dir(rtl) .staff-dock {--rail-offset:16px}
+  @keyframes romaStaffReveal {from{opacity:.4;transform:translateX(var(--rail-offset,-16px))}to{opacity:1;transform:none}}
+}

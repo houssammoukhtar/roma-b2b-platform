@@ -7,22 +7,28 @@
   <title>لوحة إدارة روما B2B</title>
   <link rel="icon" href="/assets/roma-b2b/branding/roma-r-64.png" type="image/png">
 <link data-roma-preload rel="preload" as="font" href="/business/assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/business/assets/roma-fast-review.css?v=d26dad655e84">
-<script defer src="/business/assets/roma-fast-review.js?v=229013199ba5"></script>
+<link rel="stylesheet" href="/business/assets/roma-fast-review.css?v=c6bdce8bdc5e">
+<script defer src="/business/assets/roma-fast-review.js?v=ce58d5e8e9d9"></script>
 </head>
 <body data-page="review" class="roma-review roma-portal">
 <header class="desk-top">
   <a class="desk-brand" href="/"><img src="/assets/roma-b2b/brands/roma-v1.webp" width="118" alt="Roma Trading Group"><span dir="ltr">B2B</span></a>
-  <div class="header-actions desk-top-actions">
-    <button type="button" id="staffHeaderToggle" class="flow-secondary" aria-expanded="false" aria-controls="staffHeaderLinks" data-staff-label="headerMenu">القائمة</button>
-    <nav id="staffHeaderLinks">
-      <a href="/" data-staff-label="staffHome">الرئيسية</a>
-      <a id="deskMode" hidden></a>
-      <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" hidden>بيانات حسابي</a>
-      <a href="staff-login.php" id="staffSignOut" hidden>تسجيل الخروج</a>
-    </nav>
-  </div>
+  <div class="header-actions desk-top-actions"></div>
 </header>
+<aside id="staffSidebar" hidden>
+  <div class="staff-links-scroll">
+    <section id="staffDaily" hidden>
+      <h2 data-staff-label="deskWork"></h2>
+      <a id="deskMode" data-nav-icon="grid" hidden></a>
+    </section>
+    <nav id="staffGroups"></nav>
+  </div>
+  <nav id="staffHeaderLinks">
+    <a href="/" data-staff-label="staffHome" data-nav-icon="home">الرئيسية</a>
+    <a href="review.html?view=profile" id="ownStaffProfileLink" data-staff-label="ownStaffProfile" data-nav-icon="person" hidden>بيانات حسابي</a>
+    <a href="staff-login.php" id="staffSignOut" data-nav-icon="logout" hidden>تسجيل الخروج</a>
+  </nav>
+</aside>
 <main class="desk-main">
   <div id="reviewLoading" class="desk-access" role="status" data-staff-label="staffLoading">جارٍ التحقق من صلاحية الدخول…</div>
   <section id="reviewDenied" class="desk-access desk-surface" hidden>
@@ -44,7 +50,6 @@
     </form>
   </section>
   <div id="reviewMain" class="desk-layout" hidden>
-    <aside class="desk-sidebar"><span class="desk-sidebar-title" data-staff-label="staffTitle">لوحة إدارة روما B2B</span><nav id="staffGroups" aria-label="أقسام الإدارة"></nav><button type="button" id="deskMore" aria-controls="staffManagement staffTools" aria-expanded="false" data-staff-label="deskMore" hidden>أقسام الإدارة</button></aside>
     <div class="desk-workspace">
       <header class="desk-heading">
         <div><h1 id="deskTitle" data-staff-label="staffTitle">لوحة إدارة روما B2B</h1><p id="deskSubtitle"></p></div>

@@ -21,6 +21,13 @@
 .roma-editorial .roma-editorial-label { margin: 0 0 .6rem; color: #2c6a51; font-size: .86rem; font-weight: 800; }
 .roma-editorial p { margin: 0 0 .6rem; color: #405e52; font-size: clamp(.95rem, 1.4vw, 1.06rem); line-height: 1.75; }
 .roma-editorial .roma-editorial-intro { color: #244c3b; font-weight: 650; }
+.roma-editorial-about .roma-public-copy .roma-editorial-affiliation {
+  width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 0 1rem;
+  padding: .4rem .85rem; border-inline-start: 3px solid #087451;
+  background: #e8f7ef; color: #07543d; border-radius: .55rem;
+  font-size: clamp(.95rem, 1.35vw, 1.1rem); font-weight: 750; line-height: 1.6;
+  text-wrap: balance; letter-spacing: normal;
+}
 .roma-editorial-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 1.2rem; }
 .roma-editorial-actions a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
