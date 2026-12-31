@@ -2,53 +2,79 @@
 (() => {
   const root = document.querySelector('#statusApp, .roma-review .desk-main, .roma-review main');
   if (!root || !window.RomaUI?.icon) return;
-  const entries = [
-    ['#deskMetrics button', el => ({
-      submitted:'clock', under_review:'clipboard', waiting_customer:'comment',
-      active:'checkCircle', accounting_pending:'wallet', changes_requested:'edit'
-    })[el.dataset.deskMetric] || 'inbox'],
-    ['#reviewDocumentsTab, #documentsHeading, #reviewDocumentsTitle', 'files'],
-    ['#reviewSectionsTab, #customerSections > summary', 'clipboard'],
-    ['#reviewDecisionTab', el => root.querySelector('.desk-code-editor') ? 'wallet' : 'shield'],
-    ['#reviewRefresh', 'rotate'], ['#documentOriginal', 'download'], ['#documentZoom','zoom'],
-    ['#documentApprove', 'check'], ['#documentReturn','edit'],
-    ['#detailDocuments button', 'file'],
-    ['#customerMessagesHeading', 'comment'], ['#customerTimelineHeading', 'history'],
-    ['#customerAccountNav a', el => ({
-      '#accountOverview':'grid', '#customerDocumentsPanel':'files',
-      '#customerMessagesPanel':'comment', '#customerHistoryPanel':'history'
-    })[el.hash]],
-    ['#statusMainFields b', el => {
-      const value = el.nextElementSibling;
-      if (value?.dir === 'ltr') return 'hash';
-      if (/days|يوم|دن/i.test(value?.textContent)) return 'calendar';
-      if (/SAR|ر\.س|ریال/i.test(value?.textContent)) return 'wallet';
-      return el.parentElement.previousElementSibling ? 'building' : 'card';
-    }]
-  ];
-  const decorate = () => {
-    for (const [selector, key] of entries) {
-      root.querySelectorAll(selector).forEach(el => {
-        const name = typeof key === 'string' ? key : key(el);
-        if (!name) return;
-        const prior = el.querySelector(':scope > svg');
-        if (prior && (!prior.dataset.deskGlyph || prior.dataset.deskGlyph === name)) return;
-        const svg = window.RomaUI.icon(name);
-        if (!svg) return;
-        svg.dataset.deskGlyph = name;
-        svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('focusable', 'false');
-        if (prior) prior.replaceWith(svg);
-        else el.prepend(svg);
-      });
-    }
+  const decorate = (el, name) => {
+    if (!el || !name) return;
+    const prior = el.querySelector(':scope > svg');
+    if (prior && (!prior.dataset.deskGlyph || prior.dataset.deskGlyph === name)) return;
+    const svg = window.RomaUI.icon(name);
+    if (!svg) return;
+    svg.dataset.deskGlyph = name;
+    if (prior) prior.replaceWith(svg);
+    else el.prepend(svg);
   };
-  let pending = false;
-  const observer = new MutationObserver(changes => {
-    if (pending || !changes.some(c => [...c.addedNodes].some(n => !n.dataset?.deskGlyph))) return;
-    pending = true;
-    requestAnimationFrame(() => { pending = false; decorate(); });
+
+  // Only observe containers rebuilt by the workflow. Search results, the PDF canvas,
+  // text entry and history changes need no decoration or full workspace scan.
+  const callbacks = new Map();
+  const observer = new MutationObserver(records => {
+    const updated = new Set();
+    for (const {target, addedNodes} of records) {
+      if (addedNodes.length === 1 && addedNodes[0].dataset?.deskGlyph) continue;
+      updated.add(target);
+    }
+    for (const el of updated) callbacks.get(el)(el);
   });
-  decorate();
-  observer.observe(root, {childList:true, subtree:true});
+  const watch = (id, draw) => {
+    const el = root.querySelector('#' + id);
+    if (!el) return;
+    draw(el);
+    callbacks.set(el, draw);
+    observer.observe(el, {childList:true});
+  };
+  if (root.id === 'statusApp') {
+    const anchors = {'#accountOverview':'grid', '#customerDocumentsPanel':'files',
+      '#customerMessagesPanel':'comment', '#customerHistoryPanel':'history'};
+    root.querySelectorAll('#customerAccountNav a').forEach(el => decorate(el, anchors[el.hash]));
+    decorate(root.querySelector('#documentsHeading'), 'files');
+    decorate(root.querySelector('#customerMessagesHeading'), 'comment');
+    decorate(root.querySelector('#customerTimelineHeading'), 'history');
+    decorate(root.querySelector('#customerSections > summary'), 'clipboard');
+    watch('statusDocs', list => list.querySelectorAll('.flow-doc a').forEach(el => decorate(el, 'download')));
+    watch('statusMainFields', fields => {
+      fields.querySelectorAll('b').forEach(el => {
+        const value = el.nextElementSibling;
+        const text = value?.textContent || '';
+        const icon = value?.dir === 'ltr' ? 'hash' : /days|يوم|دن/i.test(text) ? 'calendar'
+          : /SAR|ر\.س|ریال/i.test(text) ? 'wallet' : el.parentElement.previousElementSibling ? 'building' : 'card';
+        decorate(el, icon);
+      });
+    });
+    return;
+  }
+  const icons = {
+    reviewDocumentsTab:'files',reviewDocumentsTitle:'files',reviewSectionsTab:'clipboard',
+    reviewRefresh:'rotate',documentOriginal:'download',documentApprove:'check',documentReturn:'edit',
+    detailClose:'arrow'
+  };
+  for (const [id, name] of Object.entries(icons)) decorate(root.querySelector('#' + id), name);
+  const decisions = {approve:'checkCircle',reject:'close',request_changes:'edit',
+    begin_review:'clipboard',send_to_accounting:'wallet',activate:'check'};
+  root.querySelectorAll('[data-decision]').forEach(button => decorate(button, decisions[button.dataset.decision]));
+  const metrics = {submitted:'clock',under_review:'clipboard',waiting_customer:'comment',
+    active:'checkCircle',accounting_pending:'wallet',changes_requested:'edit'};
+  watch('deskMetrics', group => {
+    for (const button of group.children) decorate(button, metrics[button.dataset.deskMetric] || 'inbox');
+  });
+  watch('documentZoom', button => decorate(button, 'zoom'));
+  watch('detailDocuments', list => {
+    for (const button of list.children) decorate(button, 'file');
+  });
+  watch('reviewExtras', extras => {
+    const editor = extras.querySelector('.desk-code-editor');
+    decorate(root.querySelector('#reviewDecisionTab'), editor ? 'wallet' : 'shield');
+    decorate(editor?.querySelector('button'), 'check');
+    extras.querySelectorAll('.flow-panel:has(.desk-message-time) > h3').forEach(el => decorate(el, 'comment'));
+  });
+  watch('modernWorkflow', panel => panel.querySelectorAll('.desk-section-actions button')
+    .forEach(button => decorate(button, button.nextElementSibling ? 'check' : 'edit')));
 })();

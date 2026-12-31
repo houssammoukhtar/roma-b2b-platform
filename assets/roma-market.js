@@ -10,31 +10,59 @@
     en: ['Previous categories', 'Next categories', 'View product']
   };
   const [back, forward, details] = labels[lang] || labels.en;
+  const [enlarge, close, viewLabel] = ({
+    ar: ['تكبير صورة الصنف', 'إغلاق الصورة', 'طريقة عرض الأصناف'],
+    ur: ['تصویر بڑی کریں', 'تصویر بند کریں', 'مصنوعات دکھانے کا طریقہ'],
+    en: ['Enlarge product image', 'Close image', 'Product display']
+  })[lang] || ['Enlarge product image', 'Close image', 'Product display'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const view = root.querySelector('.roma-view-switch');
+  const grid = root.querySelector('.product-grid');
+  if (view && grid) {
+    grid.id ||= 'roma-market-products';
+    view.setAttribute('role', 'group');
+    view.setAttribute('aria-label', viewLabel);
+    view.querySelectorAll('button').forEach(button => button.setAttribute('aria-controls', grid.id));
+  }
   const search = root.querySelector('.roma-catalog-search input:not([type=hidden])');
   if (search) {
+    search.enterKeyHint = 'search';
+    search.autocapitalize = 'off';
+    search.spellcheck = false;
     const full = search.placeholder;
     const compact = { ar: 'الصنف أو SKU', en: 'Item or SKU', ur: 'مصنوعہ یا SKU' };
     if (!search.getAttribute('aria-label') && !search.labels?.length) search.setAttribute('aria-label', full);
-    const small = matchMedia('(max-width: 520px)');
+    const small = matchMedia('(min-width: 360px) and (max-width: 520px)');
     const refresh = () => { search.placeholder = small.matches ? (compact[lang] || full) : full; };
     small.addEventListener('change', refresh);
     refresh();
   }
   const rail = root.querySelector('.roma-browse-categories');
   if (rail && rail.children.length > 1) {
+    rail.id ||= 'roma-market-categories';
     const bar = document.createElement('div');
     bar.className = 'market-rail';
     const rtl = getComputedStyle(rail).direction === 'rtl';
+    const choices = [...rail.querySelectorAll('a')];
     const step = rtl ? -1 : 1;
+    const align = (index, animate = false) => {
+      // Measure distances between actual chips so fractional gaps never accumulate.
+      const first = choices[0].getBoundingClientRect();
+      const target = choices[index].getBoundingClientRect();
+      rail.scrollTo({ left: target.left - first.left, behavior: animate && !reduced.matches ? 'smooth' : 'instant' });
+    };
     const button = (label, delta) => {
       const control = document.createElement('button');
       control.type = 'button';
       control.title = label;
       control.setAttribute('aria-label', label);
+      control.setAttribute('aria-controls', rail.id);
       control.append(window.RomaUI.icon('chevron'));
       control.addEventListener('click', () => {
-        const motion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        rail.scrollBy({ left: step * delta * Math.max(110, rail.clientWidth * .72), behavior: motion ? 'instant' : 'smooth' });
+        const stride = Math.abs(choices[1].offsetLeft - choices[0].offsetLeft) || 1;
+        const index = Math.round(Math.abs(rail.scrollLeft) / stride);
+        const count = Math.max(1, Math.round(rail.clientWidth / stride));
+        align(Math.max(0, Math.min(index + delta * count, choices.length - 1)), true);
       });
       return control;
     };
@@ -44,23 +72,65 @@
     bar.append(prev, rail, next);
     const sync = () => {
       const pos = Math.abs(rail.scrollLeft);
-      prev.disabled = pos < 2;
-      next.disabled = pos >= rail.scrollWidth - rail.clientWidth - 2;
-      bar.classList.toggle('at-start', prev.disabled);
-      bar.classList.toggle('at-end', next.disabled);
+      const limit = rail.scrollWidth - rail.clientWidth;
+      if (prev.disabled !== (pos < 2)) prev.disabled = pos < 2;
+      if (next.disabled !== (pos >= limit - 2)) next.disabled = pos >= limit - 2;
     };
     rail.addEventListener('scroll', sync, { passive: true });
+    rail.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const current = choices.indexOf(event.target);
+      if (current < 0) return;
+      const index = { Home: 0, End: choices.length - 1, ArrowLeft: current - step, ArrowRight: current + step }[event.key];
+      if (!Number.isInteger(index)) return;
+      event.preventDefault();
+      choices[index]?.focus();
+    });
     if (window.ResizeObserver) new ResizeObserver(sync).observe(rail);
     const selected = rail.querySelector('a[aria-current="page"]');
-    if (selected && selected !== rail.firstElementChild) {
-      const item = selected.getBoundingClientRect();
-      const frame = rail.getBoundingClientRect();
-      rail.scrollLeft += item.left - frame.left - (frame.width - item.width) / 2;
-    }
+    if (selected && selected !== rail.firstElementChild) align(choices.indexOf(selected));
     sync();
   }
+  // Reuse the displayed photo only. No alternative image endpoint or third-party viewer.
+  const stage = root.querySelector('.product-main .photo-stage');
+  const image = stage?.querySelector('img.product-photo-main');
+  if (image && 'HTMLDialogElement' in window && !stage.querySelector('a, button')) {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'market-enlarge';
+    trigger.title = enlarge;
+    trigger.setAttribute('aria-label', enlarge);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.append(window.RomaUI.icon('search'));
+    const available = () => { trigger.hidden = !image.naturalWidth; };
+    image.addEventListener('load', available);
+    image.addEventListener('error', available);
+    available();
+    stage.append(trigger);
+    trigger.addEventListener('click', () => {
+      if (!image.naturalWidth) return;
+      const dialog = document.createElement('dialog');
+      dialog.className = 'market-photo-dialog';
+      dialog.setAttribute('aria-label', root.querySelector('h1')?.textContent.trim() || enlarge);
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.autofocus = true;
+      dismiss.setAttribute('aria-label', close);
+      dismiss.title = close;
+      dismiss.append(window.RomaUI.icon('close'));
+      const photo = new Image();
+      photo.alt = image.alt;
+      photo.src = image.currentSrc || image.src;
+      dialog.append(dismiss, photo);
+      document.body.append(dialog);
+      dismiss.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => dialog.remove(), {once:true});
+      dialog.showModal();
+    });
+  }
   for (const link of root.querySelectorAll('.p-bottom .round-btn')) {
-    if (link.textContent.trim() !== '↗') continue;
+    if (/[\p{L}\p{N}]/u.test(link.textContent)) continue;
     link.textContent = details;
     const name = link.closest('.p-card')?.querySelector('h3')?.textContent.trim();
     link.setAttribute('aria-label', name ? details + ' · ' + name : details);

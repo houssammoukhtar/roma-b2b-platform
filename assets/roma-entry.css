@@ -1,4 +1,20 @@
 /* Sign-in and business account applications only. Keep visibility controlled by the workflow. */
+.roma-login-page header.site-header:empty { min-height: 69px; background: white; }
+.roma-login-page:not(.roma-customer-chrome) .portal-signin-layout :is(.brand-home,.portal-signin-brand > a) { display: none; }
+.roma-login-page .portal-signin-layout .flow-card { min-height: 31rem; }
+.roma-login-page:not([data-login-audience="staff"]) .portal-signin-layout .flow-card { min-height: 36.5rem; }
+.entry-wait { display: grid; gap: 1.25rem; padding-top: .65rem; }
+.entry-wait i { border-radius: 12px; height: 3.15rem; background: #eef3f6; }
+.entry-wait i:last-child { background: #d8f0e7; }
+@media (prefers-reduced-motion:no-preference) {
+  .entry-wait i { animation: entry-pulse 1.3s ease-in-out infinite alternate; }
+  @keyframes entry-pulse { to { opacity:.5; } }
+}
+@media (max-width: 600px) {
+  .roma-login-page header.site-header:empty { min-height: 61px; }
+  .roma-login-page .portal-signin-layout .flow-card { min-height: 28.5rem; }
+  .roma-login-page:not([data-login-audience="staff"]) .portal-signin-layout .flow-card { min-height: 34.5rem; }
+}
 .roma-login-page.roma-portal .apply-background {
   min-height: calc(100svh - 10rem);
   padding-block: clamp(1rem, 4vh, 3rem);

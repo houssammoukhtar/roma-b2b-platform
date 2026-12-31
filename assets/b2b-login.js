@@ -148,5 +148,6 @@
     $('recoveryLink').hidden = !session.whatsapp_login || recovery;
     if ([...channel.options].filter(option => !option.disabled).length===1) channel.closest('.field').hidden=true;
     status.textContent = (mode==='code'&&!firstAvailable)||(recovery&&!session.whatsapp_login) ? text('otp_paused') : '';
-  }).catch(() => { status.textContent = text('generic'); });
+  }).catch(() => { status.textContent = text('generic'); })
+    .finally(() => document.querySelector('.entry-wait')?.remove());
 })();

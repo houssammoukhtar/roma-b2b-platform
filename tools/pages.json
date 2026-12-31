@@ -1,0 +1,206 @@
+{
+  "index": {
+    "css": [
+      "b2b.css",
+      "roma-unified.css",
+      "roma-experience.css",
+      "roma-design.css",
+      "roma-home.css",
+      "roma-navigation.css",
+      "roma-customer-shell.css",
+      "roma-interface.css",
+      "roma-corporate.css"
+    ],
+    "js": [
+      "b2b-locale.js",
+      "b2b.js",
+      "roma-unified.js",
+      "roma-navigation.js",
+      "roma-customer-shell.js",
+      "roma-interface.js"
+    ]
+  },
+  "apply": {
+    "css": [
+      "b2b.css",
+      "roma-unified.css",
+      "b2b-flow.css",
+      "roma-experience.css",
+      "roma-design.css",
+      "roma-navigation.css",
+      "roma-customer-shell.css",
+      "roma-entry.css",
+      "roma-interface.css"
+    ],
+    "js": [
+      "b2b-locale.js",
+      "b2b.js",
+      "roma-unified.js",
+      "b2b-flow-locale.js",
+      "b2b-requirements-locale.js",
+      "document-screening.js",
+      "b2b-flow.js",
+      "roma-navigation.js",
+      "roma-customer-shell.js",
+      "roma-interface.js"
+    ]
+  },
+  "login": {
+    "css": [
+      "b2b.css",
+      "b2b-flow.css",
+      "roma-experience.css",
+      "customer-dashboard.css",
+      "roma-design.css",
+      "roma-navigation.css",
+      "roma-customer-shell.css",
+      "roma-entry.css",
+      "roma-interface.css"
+    ],
+    "js": [
+      "b2b-login.js",
+      "roma-navigation.js",
+      "roma-customer-shell.js",
+      "roma-interface.js"
+    ]
+  },
+  "status": {
+    "css": [
+      "b2b.css",
+      "b2b-flow.css",
+      "roma-experience.css",
+      "customer-dashboard.css",
+      "roma-design.css",
+      "roma-navigation.css",
+      "roma-customer-shell.css",
+      "roma-portal-focus.css",
+      "roma-interface.css",
+      "roma-desk.css"
+    ],
+    "js": [
+      "document-screening.js",
+      "b2b-workflow.js",
+      "roma-navigation.js",
+      "roma-customer-shell.js",
+      "roma-interface.js",
+      "roma-desk.js"
+    ]
+  },
+  "review": {
+    "css": [
+      "b2b.css",
+      "b2b-flow.css",
+      "roma-experience.css",
+      "roma-review.css",
+      "roma-design.css",
+      "roma-workspace.css",
+      "roma-navigation.css",
+      "roma-page-layout.css",
+      "roma-approval-workspace.css",
+      "roma-portal-focus.css",
+      "roma-interface.css",
+      "roma-desk.css"
+    ],
+    "js": [
+      "document-screening.js",
+      "roma-dialing-codes.js",
+      "review-documents.js",
+      "b2b-workflow.js",
+      "roma-navigation.js",
+      "roma-interface.js",
+      "roma-desk.js"
+    ]
+  },
+  "konn-glass": {
+    "css": [
+      "konn-glass.css",
+      "roma-tokens.css",
+      "roma-navigation.css",
+      "roma-customer-shell.css",
+      "roma-interface.css"
+    ],
+    "js": [
+      "konn-glass.js",
+      "roma-customer-shell.js",
+      "roma-interface.js"
+    ]
+  },
+  "document-review": {
+    "css": [
+      "b2b.css",
+      "b2b-flow.css",
+      "roma-review.css",
+      "roma-design.css",
+      "roma-navigation.css",
+      "roma-interface.css"
+    ],
+    "js": [
+      "document-review-admin.js",
+      "roma-navigation.js",
+      "roma-interface.js"
+    ]
+  },
+  "catalog": {
+    "css": [
+      "roma-tokens.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-catalog-stable.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css",
+      "roma-market.css"
+    ],
+    "js": [
+      "roma-catalog-stable.js",
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js",
+      "roma-market.js"
+    ],
+    "dynamic": true
+  },
+  "product": {
+    "css": [
+      "roma-tokens.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-page-layout.css",
+      "roma-product-flow.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css",
+      "roma-market.css"
+    ],
+    "js": [
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js",
+      "roma-market.js"
+    ],
+    "dynamic": true
+  },
+  "info": {
+    "css": [
+      "roma-tokens.css",
+      "roma-experience.css",
+      "roma-design.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-page-layout.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css"
+    ],
+    "js": [
+      "roma-experience.js",
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js"
+    ],
+    "dynamic": true
+  }
+}

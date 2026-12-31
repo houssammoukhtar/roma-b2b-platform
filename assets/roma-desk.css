@@ -62,7 +62,19 @@
 #staffQueue .flow-table td:first-child span { font-family:Inter,Arial,sans-serif; color:#36546d; }
 .roma-review #staffQueue .desk-filters :is(input,select) { border-color:#cfdce5; color:var(--rd-ink); }
 .roma-review #staffQueue .desk-filters { background:#f7fafc; }
-#staffQueue #reviewResult { color:var(--rd-muted); }
+#staffQueue #reviewResult { color:var(--rd-muted); font-variant-numeric:tabular-nums; }
+#staffQueue .flow-table th { color:#3a5367; border-block-end:1px solid var(--rd-rule); }
+#staffQueue #reviewRows td { font-size:.91rem; line-height:1.55; color:#385066; }
+#staffQueue #reviewRows td:first-child span { font-size:.86rem; font-weight:600; }
+#staffQueue #reviewRows .desk-company { color:#102f3d; line-height:1.5; }
+#staffQueue #reviewRows tr:nth-child(even) { background-color:#fafcfe; }
+#staffQueue #reviewRows tr:focus-within { background:#eef8f6; }
+#staffQueue .desk-panel-head h2 { font-size:1.22rem; }
+#staffQueue #approvalGuide { border-color:#d2e0eb; border-radius:11px; }
+#staffQueue #approvalGuide summary { color:#23475d; font-size:.89rem; cursor:pointer; }
+#staffQueue #approvalGuide[open] { max-width:48rem; background:#f4f9fe; }
+#staffQueue #approvalGuide[open] ol { padding-inline:2rem 1rem; line-height:1.8; }
+#staffQueue #reviewRows .desk-table-action .btn { font-size:.94rem; }
 #staffQueue #reviewRefresh, #reviewDetail :is(#documentOriginal,#documentZoom) { color:var(--rd-green); }
 
 /* One visual vocabulary for request, file and account statuses. */
@@ -98,13 +110,97 @@
 #reviewDetail #reviewSteps button[aria-selected="true"] {
   box-shadow:0 1px 5px #224e5a14,inset 0 -2px var(--rd-green); color:#056c4d; border-color:#cfe2de;
 }
+#reviewDetail #reviewSteps [role="tab"]:focus-visible {
+  outline:2px solid #127960; outline-offset:-2px; box-shadow:inset 0 -3px #127960;
+}
+#reviewDetail #reviewSteps button:not([aria-selected="true"]) svg {color:#365c77}
+#reviewDetail #detailClose { color:#104b3f; border-color:transparent; font-weight:700; }
+[dir="ltr"] #detailClose svg {transform:rotate(180deg)}
 #reviewDetail :is(.desk-file-picker,.desk-file-viewer,.flow-panel,.desk-section) { border-color:var(--rd-rule); }
 #reviewDetail #documentCount { background:#e6f0ff; color:#1756ab; }
 #reviewDetail #detailDocuments button { border-color:#dce6ee; border-radius:10px; }
 #reviewDetail #detailDocuments button[aria-pressed="true"] { background:#eaf8f3; border-color:#86c8b2; }
 #reviewDetail #detailDocuments button:has(> svg) { grid-template-columns:auto minmax(0,1fr); align-items:center; }
-#reviewDetail #detailDocuments button > svg { color:var(--rd-green); grid-row:1 / span 2; }
+#reviewDetail #detailDocuments button > svg {
+  color:#245c95; grid-row:1 / span 2; background:#e6f1ff; padding:.38rem;
+  width:2rem; height:2rem; border-radius:9px; box-sizing:border-box;
+}
+#reviewDetail #detailDocuments [aria-pressed="true"] > svg { background:#087451; color:#fff; }
+#reviewDetail #detailDocuments button:has([data-status="rejected"]) > svg { background:#ffebed; color:#a33443; }
 #reviewDetail #detailDocuments button > :is(span,strong,small) {grid-column:2}
+#reviewDetail #detailDocuments button > strong {font-size:.92rem; line-height:1.55}
+#reviewDetail #detailDocuments button small, #reviewDetail #mobileDocumentStatus {
+  font-size:.8rem; font-weight:550; line-height:1.45;
+}
+#reviewDetail :is(#detailDocuments button small,#mobileDocumentStatus)[data-status="rejected"] { color:#a12a3c; }
+#reviewDetail :is(#detailDocuments button small,#mobileDocumentStatus):is([data-status="accepted"],[data-status="approved"]) { color:#096748; }
+#reviewDetail #reviewDocumentsTitle svg {color:#2062a7}
+#reviewDetail #documentViewport {
+  background:#e6edf3; border-color:#d4e0ea; box-shadow:inset 0 1px 5px #133b530b;
+}
+#reviewDetail #documentViewport :is(canvas,img) { box-shadow:0 2px 7px #122a3e1f; }
+#reviewDetail #documentPage { font-variant-numeric:tabular-nums; font-size:.81rem; font-weight:650; color:#354e65; }
+#reviewDetail #documentOriginal, #reviewDetail #documentControls button {
+  min-width:44px; min-height:44px; background:#f2f7fc; border:1px solid #cfdeeb; color:#1d537d;
+  font-weight:700; border-radius:10px;
+}
+#reviewDetail #documentZoom { background:#e4f6ee; color:#075b40; border-color:#bcded1; }
+#reviewDetail #documentViewer .desk-document-actions {
+  border-color:#d9e5ee; background:#f4f8fb; padding:.32rem; gap:.45rem;
+}
+#reviewDetail :is(.desk-section-actions button,#documentReviewActions button,[data-decision],#reviewExtras button) {
+  min-height:46px; border-radius:10px; line-height:1.45; font-weight:700;
+}
+#reviewDetail #documentApprove:not(:disabled), #reviewDetail .desk-section-actions button:not(:last-child),
+#reviewDetail [data-decision="approve"] { background:#087451; border-color:#087451; color:#fff; }
+#reviewDetail #documentReturn, #reviewDetail .desk-section-actions button:last-child,
+#reviewDetail [data-decision="request_changes"] { color:#8b4305; background:#fff4e6; border:1px solid #e9bc83; }
+#reviewDetail [data-decision="reject"] { color:#9b263b; background:#fff2f3; border:1px solid #f2bbc5; }
+#reviewDetail #documentApprovalBlocker { font-size:.84rem; color:#823c04; }
+#reviewDetail .desk-section-actions { gap:.55rem; }
+#reviewDetail #modernWorkflow .desk-section {
+  border:1px solid #d8e4ed; padding:.7rem .9rem; border-radius:13px; background:#fff;
+}
+#reviewDetail #modernWorkflow .desk-section:has([data-status="changes_requested"]) { border-inline-start:4px solid #c56a17; }
+#reviewDetail #modernWorkflow .desk-section:has([data-status="approved"]) { border-inline-start:4px solid #1d9773; }
+#reviewDetail #modernWorkflow .desk-section > .flow-review-row:first-child { padding-block:.2rem; border:0; }
+#reviewDetail #modernWorkflow .desk-section > .flow-review-row:first-child b { flex-basis:auto; font-size:1rem; }
+#reviewDetail #modernWorkflow .desk-section > .flow-review-row + .flow-review-row {
+  padding:.65rem; background:#fff6e9; border-radius:9px; color:#854008; border:0;
+}
+#reviewDetail :is(.desk-section,#reviewDataDetails,#reviewDecision) summary {
+  cursor:pointer; padding:.6rem .72rem; min-height:44px; line-height:1.55;
+  border-radius:10px; color:#184d74; background:#eff6fc;
+}
+#reviewDetail .flow-review-grid, #reviewDetail #reviewDecisionStatus {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  gap:.64rem; border:0; padding:0; margin-block-start:.6rem; background:transparent;
+}
+#reviewDetail :is(.flow-review-grid,#reviewDecisionStatus) > .flow-review-row {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:.25rem;
+  padding:.6rem .8rem; border:1px solid #e0e9f1; border-radius:10px; background:#f7fafd;
+}
+#reviewDetail :is(.flow-review-grid,#reviewDecisionStatus) > .flow-review-row b {
+  font-size:.82rem; color:#465f76; line-height:1.55;
+}
+#reviewDetail :is(.flow-review-grid,#reviewDecisionStatus) > .flow-review-row span {
+  color:#14354b; font-weight:700; text-align:start; white-space:pre-wrap; unicode-bidi:plaintext;
+}
+#reviewDetail #reviewDecisionStatus > .flow-review-row:first-child { background:#edf9f4; border-color:#c6ebde; }
+#reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.55rem;
+}
+#reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) h3 {grid-column:1/-1; margin-block-end:0}
+#reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) .flow-review-row {
+  display:grid; align-content:start; gap:.2rem; border:0; background:#f5f8fb; border-radius:10px; padding:.6rem .8rem;
+}
+#reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) span {
+  text-align:start; font-variant-numeric:tabular-nums; color:#154e71; font-weight:700;
+}
+#reviewDetail #reviewExtras .flow-review-row:has(.desk-message-time) span {text-align:start; white-space:pre-wrap}
+#reviewDetail #reviewExtras h3 [data-desk-glyph] {color:#6945a6}
+#reviewDetail #reviewDecision :is(button,input,select,textarea) {font-size:.96rem}
+#reviewDetail #reviewDecision .flow-actions-inline { gap:.55rem; flex-wrap:wrap; }
 #reviewDetail #reviewDecision .desk-code-editor { background:linear-gradient(105deg,#eff8ff,#eaf8f2); }
 #reviewDetail .desk-approval-progress { accent-color:var(--rd-green); }
 
@@ -118,7 +214,7 @@
 #statusMainFields .flow-review-row b svg { color:#83edc4; }
 #statusMainFields .flow-review-row:nth-child(3n+2) b svg {color:#afd9ff}
 #statusMainFields .flow-review-row:nth-child(3n+3) b svg {color:#ffcf8b}
-#customerAccountNav a { gap:.35rem; color:#294757; }
+#customerAccountNav a { gap:.35rem; color:#294757; min-height:44px; }
 #customerAccountNav a svg { margin:0; color:#087451; }
 #customerAccountNav a:nth-of-type(2) svg,#documentsHeading svg {color:#226ad0}
 #customerAccountNav a:nth-of-type(3) svg,#customerMessagesHeading svg {color:#7651cc}
@@ -126,7 +222,24 @@
 #customerAccountNav a:is(:hover,:focus-visible) { color:#075e42; background:#ddf5eb; }
 #statusApp #customerSections summary { color:#086248; }
 #statusApp .flow-doc { border-color:#dee7ef; background:#fbfcfe; color:#324e62; }
-#statusApp .flow-doc a { flex-shrink:0; color:#076948; }
+#statusApp .flow-doc a {
+  flex-shrink:0; color:#075e46; background:#e7f6f0; border:1px solid #c4e5d9;
+  padding:.45rem .65rem; border-radius:10px; min-height:44px; display:inline-flex;
+  align-items:center; justify-content:center; text-align:center;
+}
+#statusApp #statusDocs .flow-doc { font-size:.83rem; line-height:1.6; }
+#statusApp #statusDocs .flow-doc > span { min-width:0; overflow-wrap:anywhere; }
+#statusApp #statusDocs .flow-doc small {font-size:.78rem; color:#425d71}
+#statusApp .customer-content h2 [data-desk-glyph] {
+  width:2rem; height:2rem; padding:.36rem; border-radius:10px; box-sizing:border-box; vertical-align:middle;
+}
+#statusApp #documentsHeading svg { color:#175594; background:#e7f2ff; }
+#statusApp #customerMessagesHeading svg { color:#6038ad; background:#f1ebff; }
+#statusApp #customerTimelineHeading svg { color:#934703; background:#ffefd9; }
+#statusApp #customerSectionsList .flow-review-row span {color:#263f50}
+#statusApp #customerSectionsList [data-status="changes_requested"] .flow-review-row span {color:#743700; font-weight:650}
+#statusApp #customerMessages span {color:#234361}
+#statusApp .desk-message-time, #reviewDetail .desk-message-time {color:#445e76; font-variant-numeric:tabular-nums}
 #customerMessages .flow-review-row, #reviewExtras .flow-review-row:has(.desk-message-time) {
   padding:.72rem .85rem; background:#f0f5ff; border:1px solid #e1eafd; border-radius:12px;
   margin-block:.45rem; display:grid; gap:.28rem; color:var(--rd-ink);
@@ -134,6 +247,28 @@
 #statusApp .flow-event, #reviewDetail .flow-event { background:#f6f9fc; border-color:#6fb6a5; }
 :is(#statusApp,#reviewDetail) .flow-event small { color:#506577; }
 
+@media(min-width:901px){
+  #reviewDetail #modernWorkflow > .flow-panel {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem;}
+  #reviewDetail #modernWorkflow > .flow-panel > :not(.desk-section),
+  #reviewDetail #modernWorkflow .desk-section:has(details[open]) {grid-column:1/-1}
+  #reviewDetail #modernWorkflow .desk-section {margin:0}
+  #reviewDetail #modernWorkflow .desk-approval-progress {margin:0}
+  #reviewDetail #reviewExtras .flow-panel, #reviewDetail #reviewDecisionState {padding:1.05rem 1.2rem}
+}
+@media(max-width:800px){
+  #reviewDetail #detailClose svg {display:none}
+  #reviewDetail #documentViewer .desk-document-actions { padding:.2rem; gap:.38rem; }
+  #reviewDetail #documentControls { gap:.25rem; }
+  #reviewDetail #documentViewer .desk-preview-tools { column-gap:.38rem; }
+  #reviewDetail #documentViewer .desk-preview-tools:not(:has(#documentPrevious:enabled:not([hidden]),#documentNext:enabled:not([hidden]))) #documentControls {
+    flex:1; justify-content:space-between;
+  }
+  #statusApp .flow-doc {flex-wrap:wrap; gap:.55rem; padding:.7rem}
+  #statusApp .flow-doc a {flex:1 0 100%}
+}
+@media(min-width:801px) and (max-width:1099px){
+  #statusApp .flow-doc {flex-wrap:wrap}
+}
 @media(max-width:640px){
   .roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric[aria-pressed] {
     grid-template-areas:"name name" "number badge"; padding:.46rem .5rem; gap:.3rem .2rem;
@@ -143,11 +278,44 @@
   .roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric strong {font-size:1.28rem}
   #staffQueue #deskMetrics .desk-metric > svg { width:26px; height:26px; padding:5px; }
   #staffQueue .flow-table tr:has(.desk-table-action) td:nth-child(2) { background:#f1f5fb; }
-  #reviewDetail #reviewSteps button svg, #reviewDetail #documentReviewActions button svg {display:none}
+  #reviewDetail #reviewSteps button svg {display:none}
+  #reviewDetail #reviewDecisionStatus {grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;}
+  #reviewDetail #reviewDecisionStatus > .flow-review-row:first-child {
+    grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  }
+  #reviewDetail #reviewDecisionStatus > .flow-review-row:nth-child(n+4) {grid-column:1/-1}
+  #reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;
+  }
+  #reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) b {font-size:.81rem}
+  #reviewDetail #reviewDecision .flow-panel, #reviewDetail #modernWorkflow > .flow-panel {padding:.82rem}
+  #reviewDetail #reviewDecision :is(.flow-actions-inline,.desk-section-actions) button,
+  #reviewDetail #modernWorkflow .desk-section-actions button {flex:1 1 8rem; padding-inline:.45rem; font-size:.88rem;}
+  #reviewDetail #modernWorkflow .desk-section {padding:.65rem}
+  #reviewDetail #documentViewer #documentReviewActions button {font-size:.82rem; padding-inline:.25rem}
+  #reviewDetail #documentViewer #documentReviewActions svg {margin-inline-end:.2rem}
+  #reviewDetail #mobileDocumentSelect {font-size:1rem; font-weight:650}
+  #staffQueue #reviewRows td {font-size:.87rem}
+  #staffQueue #reviewRows td:first-child span {font-size:.8rem}
+  #staffQueue #reviewRows tr:has(.desk-table-action) {border-color:#d7e3ec; border-radius:12px; padding:.35rem;}
+  #staffQueue #reviewRows .desk-company {font-weight:750}
+  #staffQueue #reviewRows .desk-table-action button {min-height:46px}
   #statusMainFields .flow-review-row b svg { width:1em; height:1em; margin-inline-end:.25em; }
 }
 @media(max-width:400px) {
   #staffQueue #reviewRefresh svg, #statusMainFields .flow-review-row b svg {display:none}
+}
+@media(max-width:359px) {
+  #reviewDetail #documentReviewActions button svg {display:none}
+  #reviewDetail #reviewDecisionStatus,
+  #reviewDetail #reviewExtras > .flow-panel:not(:has(.desk-message-time,.field)) {grid-template-columns:minmax(0,1fr)}
+}
+@media(hover:hover){
+  #staffQueue #reviewRows tr:hover {background:#f0f8fa}
+  #reviewDetail #detailDocuments button:not([aria-pressed="true"]):hover {background:#f1f6fc;border-color:#99b7d4}
+  #reviewDetail :is(#documentOriginal,#documentControls button:not(:disabled)):hover {background:#deedf9; border-color:#93b9d8}
+  #reviewDetail #documentReturn:hover,#reviewDetail .desk-section-actions button:last-child:hover {background:#ffead0}
+  #reviewDetail #documentApprove:enabled:hover,#reviewDetail .desk-section-actions button:not(:last-child):hover {background:#06573e}
 }
 @media(prefers-reduced-motion:no-preference){
   :is(#staffQueue,#reviewDetail,#statusApp,#deskJourney) :is(a,button,.flow-doc,svg) {

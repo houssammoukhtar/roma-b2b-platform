@@ -29,7 +29,10 @@
     if (!response.ok) throw new Error('Customer view unavailable');
     return response.json();
   }
-  const session = get('/business/b2b-api.php?action=session').catch(() => null);
+  // The login controller already checks the session and redirects authenticated visitors.
+  const session = document.body.classList.contains('roma-login-page')
+    ? Promise.resolve(null)
+    : get('/business/b2b-api.php?action=session').catch(() => null);
 
   function makeLink(label, href) {
     const link = document.createElement('a');
@@ -81,7 +84,7 @@
     const logo = makeLink('', homePath);
     logo.className = 'roma-customer-logo';
     const image = new Image(148, 48);
-    image.src = '/assets/roma-b2b/branding/roma-group-logo.png';
+    image.src = '/assets/roma-b2b/brands/roma-v1.webp';
     image.alt = 'Roma Trading Group';
     logo.append(image);
     const nav = document.createElement('nav');

@@ -1,0 +1,68 @@
+{
+  "catalog": {
+    "css": "/business/assets/roma-fast-catalog.css?v=350f1a288376",
+    "js": "/business/assets/roma-fast-catalog.js?v=80a2827b5cbc",
+    "styles": [
+      "roma-tokens.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-catalog-stable.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css",
+      "roma-market.css"
+    ],
+    "scripts": [
+      "roma-catalog-stable.js",
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js",
+      "roma-market.js"
+    ]
+  },
+  "product": {
+    "css": "/business/assets/roma-fast-product.css?v=375c1df0a02d",
+    "js": "/business/assets/roma-fast-product.js?v=8facd4e2b4e3",
+    "styles": [
+      "roma-tokens.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-page-layout.css",
+      "roma-product-flow.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css",
+      "roma-market.css"
+    ],
+    "scripts": [
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js",
+      "roma-market.js"
+    ]
+  },
+  "info": {
+    "css": "/business/assets/roma-fast-info.css?v=8326e864cb39",
+    "js": "/business/assets/roma-fast-info.js?v=66fd526a98a6",
+    "styles": [
+      "roma-tokens.css",
+      "roma-experience.css",
+      "roma-design.css",
+      "roma-customer-shell.css",
+      "roma-navigation.css",
+      "roma-page-layout.css",
+      "roma-unified.css",
+      "roma-public-editorial.css",
+      "roma-interface.css"
+    ],
+    "scripts": [
+      "roma-experience.js",
+      "roma-customer-shell.js",
+      "roma-navigation.js",
+      "roma-unified.js",
+      "roma-interface.js"
+    ]
+  }
+}

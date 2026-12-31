@@ -37,7 +37,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 let raf=0;const observer=new MutationObserver(records=>{
  if(!records.some(r=>r.addedNodes.length>0))return;
  if(raf)return;raf=requestAnimationFrame(()=>{raf=0;enhance();});
-});observer.observe(document.body,{childList:true,subtree:true});
+});if(document.getElementById("app"))observer.observe(document.body,{childList:true,subtree:true});
 window.addEventListener('pageshow',enhance);
 document.addEventListener('click',e=>{
  const link=e.target.closest?.('a[data-roma-unified-register]');
@@ -48,10 +48,10 @@ document.addEventListener('click',e=>{
 })();
 
 /* ROMA_BRAND_FILTER_LOADER_V2: replace prior category icons with brand marks. */
-(()=>{if(document.querySelector('.roma-catalog-stable'))return;const s=document.createElement('script');s.src='/business/assets/roma-brand-filter.js?v=20261105-b2';s.defer=true;document.head.appendChild(s);})();
+(()=>{if(!document.querySelector('.site-shell .filters select[name=brand]')||document.querySelector('.roma-catalog-stable'))return;const s=document.createElement('script');s.src='/business/assets/roma-brand-filter.js?v=20261105-b2';s.defer=true;document.head.appendChild(s);})();
 
 /* Align the legacy root homepage KONN brand tile with the supplied official logo. */
-(()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')){img.src='/assets/roma-b2b/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
+(()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')&&!src.includes('/brands/konn-v1.webp')){img.src='/assets/roma-b2b/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
 
 /* ROMA_KONN_GLASS_LOADER_V1: feature KONN 330ml glass cartons in homepage & catalog. */
 (()=>{if(!/\/catalog\/?$/i.test(location.pathname)||document.querySelector('.roma-catalog-stable'))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=showcase';document.head.appendChild(script);})();
@@ -61,7 +61,7 @@ document.addEventListener('click',e=>{
  const storefront = /\/(?:catalog|about|contact|brands|trade|help(?:\/[^/]+)?|privacy|terms|blog(?:\/[^/]+)?|(?:product|category|brand)\/[^/]+)\/?$/i.test(location.pathname)
   && document.querySelector('.site-shell');
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
- if(!storefront&&!legacy)return;
+ if(document.querySelector('[data-roma-store-bundle]')||(!storefront&&!legacy))return;
  if(storefront && document.querySelector('footer[data-roma-server-footer]'))return;
  if(legacy)document.body.classList.add('roma-legacy');
  const catalog = storefront && /\/catalog\/?$/i.test(location.pathname);
