@@ -14,7 +14,7 @@ function romaEditorialPage(string $page, string $language, string $title, array 
         $media = '<div class="roma-editorial-products" aria-hidden="true">';
         foreach ($products as $id => $brand) {
             $media .= '<figure><img alt="" width="450" height="450" decoding="async" src="/roma-media.php?p='
-                . $id . '&amp;slot=primary"><figcaption dir="ltr">' . pubH($brand) . '</figcaption></figure>';
+                . $id . '&amp;slot=primary&amp;w=480"><figcaption dir="ltr">' . pubH($brand) . '</figcaption></figure>';
         }
         return '<div class="roma-editorial roma-editorial-about"><section class="roma-editorial-hero">'
             . '<div class="roma-public-copy"><p class="roma-editorial-label">' . pubH($title) . '</p><h1>'
