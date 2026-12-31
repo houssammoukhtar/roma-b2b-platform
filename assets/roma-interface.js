@@ -61,6 +61,18 @@
     return svg;
   }
   window.RomaUI=Object.freeze({icon});
+  // Separate back-office templates supply a logo but no customer header.
+  const legacyBrand = document.querySelector('aside .cc-brand,aside .ops-brand,aside .cms-brand,aside .brand:has(.roma-admin-logo),.top-inner .brand:has(.roma-admin-logo),.integration-header-start > strong');
+  if (legacyBrand && !document.querySelector('.roma-legacy-affiliation')) {
+    const lang = new URLSearchParams(location.search).get('lang') || document.documentElement.lang;
+    const caption = document.createElement('small');
+    caption.className = 'roma-legacy-affiliation';
+    caption.dir = 'auto';
+    caption.lang = ['ar','en','ur'].includes(lang) ? lang : 'ar';
+    caption.textContent = {ar:'إحدى شركات مجموعة العالمية',en:'A member of Al Alamia Group',ur:'العالمیہ گروپ کی رکن کمپنی'}[caption.lang];
+    if (legacyBrand.closest('aside')) legacyBrand.after(caption);
+    else legacyBrand.append(caption);
+  }
   const add=(el,name)=>{
     if(el && !el.querySelector(':scope > svg.roma-symbol')) el.prepend(icon(name));
   };

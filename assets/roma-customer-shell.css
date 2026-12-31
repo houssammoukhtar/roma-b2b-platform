@@ -15,13 +15,13 @@
 .roma-customer-logo { display: inline-flex; flex: none; align-items: center; }
 .roma-customer-logo img { display: block; width: 148px; height: 48px; object-fit: contain; }
 .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation),
-.roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) {
+#app .roma-website-logo:has(.roma-group-affiliation) {
   display: inline-flex; flex-direction: column; justify-content: center; align-items: center;
   box-sizing: border-box; inline-size: 164px; max-inline-size: 100%; min-height: 44px;
   padding-block: 3px; gap: 1px; text-decoration: none;
 }
 .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation) img,
-.roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) img {
+#app .roma-website-logo:has(.roma-group-affiliation) img {
   width: 132px !important; height: 36px !important; max-width: 100%; object-fit: contain;
 }
 :is(.roma-customer-logo,.roma-website-logo) .roma-group-affiliation {
@@ -101,9 +101,9 @@ body[data-page="status"][data-roma-signed-in-customer="true"] .roma-customer-acc
 @media (max-width: 600px) {
   .roma-customer-header-inner { width: calc(100% - 1.5rem); min-height: 60px; gap: .25rem; font-size: .8rem; }
   .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation),
-  .roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) { inline-size: 96px; }
+  #app .roma-website-logo:has(.roma-group-affiliation) { inline-size: 96px; }
   .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation) img,
-  .roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) img {
+  #app .roma-website-logo:has(.roma-group-affiliation) img {
     width: 96px !important; height: 27px !important;
   }
   :is(.roma-customer-logo,.roma-website-logo) .roma-group-affiliation { font-size: .625rem; line-height: 1.25; }
@@ -133,9 +133,9 @@ body[data-page="status"][data-roma-signed-in-customer="true"] .roma-customer-acc
 .roma-customer-header-actions, .roma-customer-header-nav { max-width: 100%; flex-wrap: wrap; }
 @media (max-width: 364px) {
   .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation),
-  .roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) { inline-size: 72px; }
+  #app .roma-website-logo:has(.roma-group-affiliation) { inline-size: 72px; }
   .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation) img,
-  .roma-customer-order-portal #app .roma-website-logo:has(.roma-group-affiliation) img {
+  #app .roma-website-logo:has(.roma-group-affiliation) img {
     width: 72px !important; height: 21px !important;
   }
   .roma-customer-header-inner .roma-customer-logo img { width: 72px; }

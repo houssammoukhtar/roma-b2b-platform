@@ -127,7 +127,13 @@ html:has(#staffDrawer[open]) { overflow:hidden }
   .roma-review #staffHeaderToggle .roma-symbol {width:23px;height:23px}
   body.roma-review.roma-portal #reviewMain .desk-heading {margin-block-start:0}
 }
-@media(max-height:760px) {
+@media(max-height:930px) {
+  #staffSidebar .staff-links-scroll {padding-block:7px}
+  #staffSidebar #staffManagement,#staffSidebar #staffTools {margin-top:7px;padding-top:6px}
+  #staffSidebar #staffHeaderLinks {gap:0;padding-block:4px max(5px,env(safe-area-inset-bottom))}
+  #staffSidebar a:not([hidden]),#staffSidebar #deskJourney a {margin-block:1px}
+}
+@media(max-height:825px),(min-width:1024px) and (max-height:905px) {
   #staffSidebar:not([hidden]) { overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin; }
   #staffSidebar .staff-links-scroll {flex:1 0 auto; overflow:visible}
   #staffSidebar .staff-rail-head {position:sticky;inset-block-start:0;z-index:1;background:white}
@@ -143,7 +149,7 @@ html:has(#staffDrawer[open]) { overflow:hidden }
 @media(max-width:479px) {
   .staff-start {display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px}
   #staffHeaderToggle {grid-row:1/3;grid-column:1}
-  .staff-start .desk-brand {grid-column:2;min-height:0;justify-content:start;height:27px}
+  .roma-review .desk-top .staff-start .desk-brand {grid-column:2;min-height:0;justify-content:start;height:27px}
   .staff-start .staff-affiliation {grid-column:2; border:0; padding:0; font-size:10px; max-width:none;line-height:1.25}
 }
 @media(prefers-reduced-motion:no-preference) {

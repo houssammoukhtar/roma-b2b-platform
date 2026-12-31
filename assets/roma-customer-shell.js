@@ -33,7 +33,7 @@
   // Reuse the existing caption on translated pages and on portal rerenders.
   function labelGroup(container) {
     if (!container) return;
-    const code = document.documentElement.lang.split('-')[0];
+    const code = (isPortal && new URLSearchParams(location.search).get('lang')) || document.documentElement.lang.split('-')[0];
     const text = window.ROMA_B2B_I18N?.[code]?.groupAffiliation || affiliations[code] || affiliations.ar;
     let caption = container.querySelector('.roma-group-affiliation');
     if (!caption) {
@@ -44,7 +44,7 @@
     if (caption.textContent !== text) caption.textContent = text;
   }
   function updateGroup() {
-    labelGroup(document.querySelector('.roma-customer-header .roma-customer-logo, .roma-customer-order-portal .roma-website-logo'));
+    labelGroup(document.querySelector('.roma-customer-header .roma-customer-logo, #app .roma-website-logo'));
     labelGroup(document.querySelector('.roma-customer-footer .roma-customer-footer-brand'));
   }
   async function get(path) {
@@ -173,6 +173,11 @@
       document.body.classList.add('roma-customer-chrome');
       accountLinks.push(mountHeader(), mountFooter());
       updateGroup();
+    } else {
+      // The old portal replaces its own header during in-page navigation.
+      updateGroup();
+      const app = document.getElementById('app');
+      if (app) new MutationObserver(updateGroup).observe(app, {childList:true});
     }
     // The application form switches language in place.
     if (document.body.dataset.page === 'apply' || isPortal) {
