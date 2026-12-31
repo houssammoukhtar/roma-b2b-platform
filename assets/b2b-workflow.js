@@ -875,7 +875,18 @@ function renderStaffJourney(){
   link.href=url.href;
   const active=staffView===group&&(group!=='review'||(status ? $('#reviewFilter').value===status : $('#reviewFilter').value!=='waiting_customer'));
   if(active)link.setAttribute('aria-current','page');
-  text.textContent=label(title);link.append(text);
+  const glyphs={
+   deskInbox:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 8h6M9 13l2 2 4-4',
+   deskWaiting:'M5 18l-2 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5ZM8 9h8m-8 4h5',
+   deskAssigned:'M15 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10ZM5 21c0-4 3-6 9-6M2 10h6M5 7l3 3-3 3M16 19l2 2 4-5',
+   deskCustomerCode:'M4 8h16M4 16h16M10 3 7 21M17 3l-3 18'
+  };
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('width','20');svg.setAttribute('height','20');
+  const shape=document.createElementNS(svg.namespaceURI,'path');
+  shape.setAttribute('d',glyphs[title]);svg.append(shape);
+  text.textContent=label(title);link.append(svg,text);
   return link;
  }));
  nav.hidden=!nav.childElementCount;

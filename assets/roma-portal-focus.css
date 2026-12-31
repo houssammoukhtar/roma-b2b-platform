@@ -123,3 +123,68 @@
   #statusMainFields { grid-template-columns: minmax(0,1fr); }
   #staffQueue .desk-filters { grid-template-columns: minmax(0,1fr); }
 }
+
+/* The four actions stay in workflow order in either writing direction. */
+.roma-review.roma-portal #deskJourney a { flex: 1 1 0; color: #37584d; gap: .55rem; }
+.roma-review.roma-portal #deskJourney a svg {
+  flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.roma-review.roma-portal #deskJourney a[aria-current="page"]::before { content: none; }
+.roma-review.roma-portal #deskJourney a[aria-current="page"] {
+  color: #fff; background: #185c46; box-shadow: 0 2px 5px #0b3e3319;
+}
+.roma-review.roma-portal #deskJourney a[aria-current="page"] svg { color: #c2f2ce; }
+.roma-review.roma-portal :is(#deskJourney,#staffQueue) :is(a,button,summary):focus-visible {
+  outline: 3px solid #23815f; outline-offset: 2px;
+}
+.roma-review.roma-portal #staffQueue #deskMetrics .desk-metric[aria-pressed="true"] {
+  background: #123e33; color: white; box-shadow: 0 3px 10px #103e3317; border-color: #123e33;
+}
+.roma-review.roma-portal #staffQueue #deskMetrics .desk-metric[aria-pressed="true"] :is(strong,span) { color: #fff; }
+.roma-review.roma-portal #staffQueue .desk-metric strong { line-height: 1.1; }
+.roma-review #staffQueue .desk-table-action .btn { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; }
+.roma-review #staffQueue .desk-table-action .btn::after {
+  content: ''; width: .48rem; height: .48rem; border-block-start: 2px solid currentColor; border-inline-end: 2px solid currentColor; transform: rotate(45deg);
+}
+[dir="rtl"] .roma-review #staffQueue .desk-table-action .btn::after { transform: rotate(-45deg); }
+.roma-review #staffQueue .desk-filters :is(input,select) { border-radius: 10px; border-color: #adbfba; }
+.roma-review #staffQueue .desk-filters :is(input,select):focus-visible { border-color: #1a7456; outline: 2px solid #a6dbc1; }
+.roma-review #staffQueue .desk-filters .field:first-child { position: relative; }
+.roma-review #staffQueue .desk-filters .field:first-child::before {
+  content: ''; position: absolute; inset-inline-start: .88rem; bottom: 1.05rem; pointer-events: none;
+  width: .83rem; height: .83rem; border: 1.8px solid #456958; border-radius: 50%;
+}
+.roma-review #staffQueue .desk-filters .field:first-child::after {
+  content: ''; position: absolute; inset-inline-start: 1.57rem; bottom: .92rem; pointer-events: none;
+  width: .43rem; height: 2px; transform: rotate(45deg); background: #456958; border-radius: 1px;
+}
+[dir="rtl"] .roma-review #staffQueue .desk-filters .field:first-child::after { transform: rotate(-45deg); }
+.roma-review #staffQueue #reviewSearch { padding-inline-start: 2.65rem; }
+@media (min-width: 641px) {
+  .roma-review.roma-portal #staffQueue .desk-filters { padding: .95rem 1.2rem 1.15rem; background: #fff; }
+  .roma-review.roma-portal #staffQueue .desk-panel-head { padding: 1rem 1.2rem; }
+  .roma-review.roma-portal #staffQueue .desk-filters :is(input,select) { min-height: 46px; height: 46px; background: #f8faf9; }
+  .roma-review.roma-portal #staffQueue #deskMetrics { gap: .85rem; margin-block: .9rem 1.2rem; }
+  .roma-review.roma-portal #staffQueue #deskMetrics .desk-metric { min-height: 82px; border-radius: 14px; padding: .8rem 1.15rem; }
+  .roma-review.roma-portal #staffQueue #deskMetrics .desk-metric strong { font-size: 1.8rem; }
+  #staffQueue #deskMetrics .desk-metric span { display: inline-flex; align-items: center; gap: .6rem; }
+  #staffQueue #deskMetrics .desk-metric span::before {
+    content: ''; display: block; width: .6rem; height: .6rem; flex: none; border-radius: 50%; background: #6ccb90;
+  }
+  #staffQueue #deskMetrics [data-desk-metric="submitted"] span::before { background: #efaa38; }
+  #staffQueue #deskMetrics [data-desk-metric="under_review"] span::before { background: #5591cf; }
+  .roma-review #staffQueue .flow-table th { padding-block: .9rem; color: #38594e; font-size: .88rem; }
+  .roma-review #staffQueue .flow-table td { padding-block: 1rem; }
+  .roma-review #staffQueue .flow-table .desk-company { font-size: 1rem; font-weight: 700; }
+  .roma-review #staffQueue .flow-table th:last-child, .roma-review #staffQueue .flow-table .desk-table-action { text-align: center; }
+  .roma-review #staffQueue #reviewRows .desk-status { padding: .35rem .65rem; border-radius: 999px; }
+}
+@media (max-width: 810px) {
+  .roma-review.roma-portal #deskJourney:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roma-review.roma-portal #deskJourney a { gap: .35rem; padding-inline: .2rem; }
+  .roma-review #deskJourney svg { width: 17px; height: 17px; }
+}
+@media (max-width: 640px) {
+  .roma-review #staffQueue #deskMetrics .desk-metric { justify-items: center; text-align: center; gap: .3rem; }
+}
