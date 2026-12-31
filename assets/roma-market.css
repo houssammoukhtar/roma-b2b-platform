@@ -48,6 +48,27 @@
 .roma-catalog-stable .roma-filter-fields { padding: .85rem; background: #f4f8fa; border-radius: 12px; }
 .roma-catalog-stable .roma-filter-fields label { font-size: .85rem; font-weight: 650; }
 .roma-catalog-stable .roma-browse-categories { gap: .45rem; margin-top: .65rem; padding: .25rem; scrollbar-color: #b6ccca transparent; }
+.roma-catalog-stable .market-rail {
+  --rail-dir: to right; --fade-start: transparent; --fade-end: transparent;
+  display: grid; grid-template-columns: 44px minmax(0,1fr) 44px;
+  align-items: center; gap: .4rem; margin-top: .65rem;
+}
+.market-rail:dir(rtl) { --rail-dir: to left; }
+.market-rail.at-start { --fade-start: black; }
+.market-rail.at-end { --fade-end: black; }
+.roma-catalog-stable .market-rail .roma-browse-categories {
+  margin: 0; min-width: 0; scrollbar-width: none; overscroll-behavior-inline: contain;
+}
+.market-rail .roma-browse-categories:not(:focus-within) {
+  mask-image: linear-gradient(var(--rail-dir),var(--fade-start),black 2rem,black calc(100% - 2rem),var(--fade-end));
+}
+.roma-catalog-stable .market-rail > button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  background: var(--browse-tint); border: 1px solid #acd7c8; color: var(--browse-green); border-radius: 50%;
+}
+.market-rail > button:first-child svg { rotate: 180deg; }
+.roma-catalog-stable .market-rail > button:disabled { background: #f7f9fb; border-color: var(--browse-line); color: #879ca8; cursor: default; }
+.roma-catalog-stable .market-rail > button:enabled:hover { background: var(--browse-green); color: white; }
 .roma-catalog-stable .roma-browse-categories a {
   gap: .38rem; padding-inline: .95rem; white-space: nowrap; background: #f7f9fb;
   color: #344e58; font-size: .85rem; font-weight: 600; border-radius: 999px;
@@ -172,7 +193,7 @@ body.roma-catalog-product .site-shell .roma-product-description[open] summary::a
   }
   :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-media img,
   body.roma-catalog-product .photo-stage .product-photo-main { transition: transform .34s cubic-bezier(.23,1,.32,1); }
-  .roma-catalog-stable :is(.roma-browse-categories a,.roma-view-switch button,.roma-stable-filter) {
+  .roma-catalog-stable :is(.roma-browse-categories a,.market-rail > button,.roma-view-switch button,.roma-stable-filter) {
     transition: background-color .16s, color .16s, border-color .16s;
   }
   :is(.roma-catalog-stable,body.roma-catalog-product) summary::after { transition: transform .2s ease; }

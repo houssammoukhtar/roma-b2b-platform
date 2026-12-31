@@ -3,6 +3,58 @@
   'use strict';
   const root = document.querySelector('.roma-catalog-stable') || document.querySelector('body.roma-catalog-product .site-shell');
   if (!root || !window.RomaUI?.icon) return;
+  const lang = document.documentElement.lang.split('-')[0];
+  const labels = {
+    ar: ['الأقسام السابقة', 'الأقسام التالية', 'عرض الصنف'],
+    ur: ['پچھلے زمرے', 'اگلے زمرے', 'مصنوعات دیکھیں'],
+    en: ['Previous categories', 'Next categories', 'View product']
+  };
+  const [back, forward, details] = labels[lang] || labels.en;
+  const rail = root.querySelector('.roma-browse-categories');
+  if (rail && rail.children.length > 1) {
+    const bar = document.createElement('div');
+    bar.className = 'market-rail';
+    const rtl = getComputedStyle(rail).direction === 'rtl';
+    const step = rtl ? -1 : 1;
+    const button = (label, delta) => {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.title = label;
+      control.setAttribute('aria-label', label);
+      control.append(window.RomaUI.icon('chevron'));
+      control.addEventListener('click', () => {
+        const motion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        rail.scrollBy({ left: step * delta * Math.max(110, rail.clientWidth * .72), behavior: motion ? 'instant' : 'smooth' });
+      });
+      return control;
+    };
+    const prev = button(back, -1);
+    const next = button(forward, 1);
+    rail.before(bar);
+    bar.append(prev, rail, next);
+    const sync = () => {
+      const pos = Math.abs(rail.scrollLeft);
+      prev.disabled = pos < 2;
+      next.disabled = pos >= rail.scrollWidth - rail.clientWidth - 2;
+      bar.classList.toggle('at-start', prev.disabled);
+      bar.classList.toggle('at-end', next.disabled);
+    };
+    rail.addEventListener('scroll', sync, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(rail);
+    const selected = rail.querySelector('a[aria-current="page"]');
+    if (selected && selected !== rail.firstElementChild) {
+      const item = selected.getBoundingClientRect();
+      const frame = rail.getBoundingClientRect();
+      rail.scrollLeft += item.left - frame.left - (frame.width - item.width) / 2;
+    }
+    sync();
+  }
+  for (const link of root.querySelectorAll('.p-bottom .round-btn')) {
+    if (link.textContent.trim() !== '↗') continue;
+    link.textContent = details;
+    const name = link.closest('.p-card')?.querySelector('h3')?.textContent.trim();
+    link.setAttribute('aria-label', name ? details + ' · ' + name : details);
+  }
   function decorate(selector, name, append = false) {
     for (const element of root.querySelectorAll(selector)) {
       if (element.querySelector(':scope > svg')) continue;
