@@ -132,7 +132,7 @@ html[dir="rtl"] .roma-portal[data-page="apply"] .flow-actions .btn-next .icon { 
   .roma-portal[data-page="apply"] .account-types { grid-template-columns: minmax(0,1fr); gap: .7rem; }
   .roma-portal[data-page="apply"] .type-card { grid-template-columns: auto minmax(0,1fr) auto; padding: .8rem; }
   .roma-portal[data-page="apply"] .type-card input { grid-column: 3; }
-  .roma-portal[data-page="apply"] .type-card > b { grid-column: 2; grid-row: 1; }
+  .roma-portal[data-page="apply"] .account-types .type-card > b { grid-column: 2; grid-row: 1; }
   .roma-portal[data-page="apply"] .type-card .type-icon { width: 34px; height: 34px; }
   .roma-portal[data-page="apply"] .flow-hint { margin-top: .8rem; padding: .65rem .8rem; }
   .roma-portal[data-page="apply"] .flow-actions #flowBack[hidden] ~ .btn-next:not([hidden]) { width: 100%; }

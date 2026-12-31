@@ -75,6 +75,9 @@
 #reviewDetail :is(#detailId,#documentPage) { font-variant-numeric: tabular-nums; }
 #reviewDetail .desk-file-viewer .desk-document-viewport { border: 1px solid #d7e4da; }
 
+@media (min-width: 641px) and (max-width: 1023px) {
+  #reviewDetail .desk-file-viewer .desk-document-viewport { max-height: min(60dvh, 680px); }
+}
 @media (max-width: 880px) {
   .roma-customer-page .customer-main { padding-block-start: .75rem; }
   #statusApp .portal-customer-layout { gap: .65rem; }
