@@ -13,6 +13,24 @@
   font: 700 .9rem/1.45 var(--roma-font, 'Segoe UI', Arial, sans-serif);
 }
 .roma-customer-logo { display: inline-flex; flex: none; align-items: center; }
+#app .roma-public-footer .roma-group-affiliation {
+  display:block; font-size:.82rem; font-weight:650; margin-block:6px; color:inherit;
+}
+@media (max-width: 520px) {
+  body.roma-legacy:not(.roma-customer-order-portal) #app .roma-header-row { gap:5px; }
+  body.roma-legacy:not(.roma-customer-order-portal) #app .roma-header-ops {
+    flex:1 1 0; min-inline-size:0; justify-content:flex-end; gap:4px;
+  }
+  body.roma-legacy:not(.roma-customer-order-portal) #app .roma-header-ops .roma-account-cta {
+    min-width:0; white-space:normal; overflow-wrap:anywhere; padding-inline:6px;
+    text-align:center; font-size:.76rem; line-height:1.35;
+  }
+  body.roma-legacy #app .hero-scene { overflow:clip; }
+}
+@media (max-width: 359px) {
+  body.roma-legacy:not(.roma-customer-order-portal) #app .roma-header-row {flex-wrap:wrap}
+  body.roma-legacy:not(.roma-customer-order-portal) #app .roma-header-ops {order:3;flex-basis:100%}
+}
 .roma-customer-logo img { display: block; width: 148px; height: 48px; object-fit: contain; }
 .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation),
 #app .roma-website-logo:has(.roma-group-affiliation) {

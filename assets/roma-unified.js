@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
   document.head.appendChild(script);
  };
  if(document.querySelector('.roma-catalog-stable') || document.body.classList.contains('roma-catalog-product')){
-  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=9');
+  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=10');
   return;
  }
 
@@ -88,8 +88,8 @@ document.addEventListener('click',e=>{
  const design = addStyle('roma-design.css?v=8');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
-  addStyle('roma-customer-shell.css?v=7');
-  addScript('roma-customer-shell.js?v=9');
+  addStyle('roma-customer-shell.css?v=8');
+  addScript('roma-customer-shell.js?v=10');
  }
  if(storefront){
   addStyle('roma-page-layout.css?v=1');

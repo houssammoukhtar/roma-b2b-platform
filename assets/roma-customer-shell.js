@@ -39,13 +39,16 @@
     if (!caption) {
       caption = document.createElement('span');
       caption.className = 'roma-group-affiliation';
-      container.append(caption);
+      const footerLogo = isPortal && container.closest('.roma-public-footer') && container.querySelector('.roma-website-logo');
+      if (footerLogo) footerLogo.after(caption);
+      else container.append(caption);
     }
     if (caption.textContent !== text) caption.textContent = text;
   }
   function updateGroup() {
     labelGroup(document.querySelector('.roma-customer-header .roma-customer-logo, #app .roma-website-logo'));
     labelGroup(document.querySelector('.roma-customer-footer .roma-customer-footer-brand'));
+    if (isPortal) labelGroup(document.querySelector('#app .roma-public-footer .roma-footer-grid > div:first-child'));
   }
   async function get(path) {
     const response = await fetch(path, {credentials:'same-origin', cache:'no-store'});
