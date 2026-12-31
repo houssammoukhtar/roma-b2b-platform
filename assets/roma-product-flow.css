@@ -58,3 +58,23 @@
   .roma-catalog-product .site-shell .product-info .spec-list { margin-block: .5rem 1rem; }
   .roma-catalog-product .site-shell .product-info .actions a { padding-inline: .55rem; font-size: .85rem; }
 }
+
+.roma-catalog-product .site-shell .roma-product-description {
+  margin-block: 1rem; border: 1px solid var(--roma-border); background: white;
+  border-radius: var(--roma-card-radius); padding: 0 1.15rem; color: #11382e;
+}
+.roma-catalog-product .roma-product-description summary {
+  cursor: pointer; padding-block: .95rem; font-weight: 750; font-size: 1.05rem;
+}
+.roma-catalog-product .roma-product-description summary:focus-visible {
+  outline: 2px solid var(--roma-focus); outline-offset: 2px;
+}
+.roma-catalog-product .roma-product-description p {
+  max-inline-size: 78ch; font-size: 1rem; line-height: 1.9; color: #345749;
+  margin: 0 0 1.1rem; overflow-wrap: anywhere;
+}
+@media(min-width: 860px) {
+  .roma-catalog-product .site-shell .photo-stage .product-photo-main {
+    height: clamp(300px,31vw,420px); max-height: 420px;
+  }
+}
