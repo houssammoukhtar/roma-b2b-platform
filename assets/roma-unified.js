@@ -62,6 +62,7 @@ document.addEventListener('click',e=>{
   && document.querySelector('.site-shell');
  const legacy = /^\/(?:control-center|operations|catalog-manager|media-library|bulk-manager|studio|translation-center|portal)\.php$/i.test(location.pathname);
  if(!storefront&&!legacy)return;
+ if(storefront && document.querySelector('footer[data-roma-server-footer]'))return;
  if(legacy)document.body.classList.add('roma-legacy');
  const catalog = storefront && /\/catalog\/?$/i.test(location.pathname);
  const addStyle = (asset, media = 'all') => new Promise(resolve => {

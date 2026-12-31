@@ -134,6 +134,7 @@ Object.assign(window.ROMA_B2B_I18N.es,{
 });
 
 window.ROMA_B2B_I18N.ur = {
+ backHome:'ہوم',
  skip:'مواد پر جائیں', topline:'روما ٹریڈنگ گروپ | سعودی عرب میں تھوک سپلائی', ifmi:'آئی ایف ایم آئی گروپ کا حصہ',
  business:'کاروبار', navBrands:'ہمارے برانڈز', navProducts:'مصنوعات', navProcess:'آغاز کیسے کریں',
  login:'صارف کا سائن ان', apply:'کاروباری اکاؤنٹ کھولیں', browseCatalog:'کیٹلاگ دیکھیں',

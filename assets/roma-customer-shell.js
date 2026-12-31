@@ -39,6 +39,8 @@
   }
 
   function mountFooter() {
+    const liveAccount = document.querySelector('footer[data-roma-server-footer] [data-roma-footer-account]');
+    if (liveAccount) return liveAccount;
     let footer = isPortal ? document.querySelector('body > .roma-customer-footer') : document.querySelector('footer');
     if (!footer) {
       footer = document.createElement('footer');

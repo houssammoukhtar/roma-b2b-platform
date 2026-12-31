@@ -146,13 +146,13 @@
   ] : [
     ['tracking', '/business/status.html', '◫'],
     ['apply', '/business/apply.html', '+'],
-    ['catalog', '/' + (language === 'ur' ? 'en' : language) + '/catalog', '◇'],
+    ['catalog', '/' + language + '/catalog', '◇'],
     ['home', '/', '⌂'],
   ];
   for (const [key, path, symbol] of entries) {
     const link = element('a', '', text[key]);
     const destination = new URL(path, location.origin);
-    if (path.startsWith('/business/') || path === '/roma-integrations/') {
+    if (path === '/' || path.startsWith('/business/') || path === '/roma-integrations/') {
       destination.searchParams.set('lang', language);
     }
     link.href = destination.pathname + destination.search;
