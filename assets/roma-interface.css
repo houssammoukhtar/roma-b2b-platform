@@ -136,17 +136,17 @@ body .roma-editorial .roma-trade-steps li > span { color:var(--step-color,#08745
 }
 @media(max-width:600px) {
   body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) {
-    font-size:.8rem; padding-inline:.55rem; gap:.28rem; line-height:1.3; max-width:8rem; white-space:normal; text-align:center;
+    font-size:.8rem; padding:.35rem .5rem; gap:.28rem; line-height:1.5; max-width:none; white-space:nowrap; text-align:center;
   }
   body .roma-customer-header .roma-customer-header-actions > *:not(.roma-nav-toggle) .roma-symbol { width:16px; height:16px; }
   body.roma-customer-chrome .roma-customer-footer-inner nav { column-gap:.78rem; }
 }
 @media(max-width:420px) {
-  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { max-width:7rem; }
+  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { padding-inline:.4rem; }
   body .roma-customer-header .roma-customer-header-actions select { padding-inline:.28rem; }
 }
 @media(max-width:380px) {
-  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { max-width:5.8rem; }
+  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { padding-inline:.34rem; font-size:.77rem; }
   body .roma-customer-header .roma-customer-header-actions :is(a,button:not(.roma-nav-toggle)) .roma-symbol { display:none; }
 }
 @media(prefers-reduced-motion:no-preference) {

@@ -10,6 +10,16 @@
     en: ['Previous categories', 'Next categories', 'View product']
   };
   const [back, forward, details] = labels[lang] || labels.en;
+  const search = root.querySelector('.roma-catalog-search input:not([type=hidden])');
+  if (search) {
+    const full = search.placeholder;
+    const compact = { ar: 'الصنف أو SKU', en: 'Item or SKU', ur: 'مصنوعہ یا SKU' };
+    if (!search.getAttribute('aria-label') && !search.labels?.length) search.setAttribute('aria-label', full);
+    const small = matchMedia('(max-width: 520px)');
+    const refresh = () => { search.placeholder = small.matches ? (compact[lang] || full) : full; };
+    small.addEventListener('change', refresh);
+    refresh();
+  }
   const rail = root.querySelector('.roma-browse-categories');
   if (rail && rail.children.length > 1) {
     const bar = document.createElement('div');

@@ -107,6 +107,9 @@
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-media img { object-fit: contain; filter: drop-shadow(0 8px 8px #102f3814); }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-copy .micro { color: #08664e; font-weight: 700; letter-spacing: 0; line-height: 1.55; }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-copy .dot { color: #bd770f; }
+:is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-copy h3 {
+  display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; height: auto; max-height: none;
+}
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card h3 a { color: var(--browse-ink); line-height: 1.5; }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card h3 a:hover { color: var(--browse-green); }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-copy .p-bottom { border: 0; }
