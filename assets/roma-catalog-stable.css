@@ -47,15 +47,15 @@
 .site-shell .roma-catalog-stable .p-card :is(h3,.micro,.p-note) { margin: 0; min-height: 0; }
 .site-shell .roma-catalog-stable .p-card h3 { font-size: .97rem; line-height: 1.5; color: var(--browse-ink); }
 .site-shell .roma-catalog-stable .p-card :is(.micro,.p-note,.p-bottom span) { color: var(--browse-muted); }
-.site-shell .roma-catalog-stable .p-card .p-bottom { display: grid; gap: .35rem; margin-top: auto; }
+.site-shell .roma-catalog-stable .p-card .p-bottom { display: grid; grid-template-columns: minmax(0,1fr); justify-content: stretch; width: 100%; padding-top: .55rem; gap: .35rem; margin-top: auto; }
 .site-shell .roma-catalog-stable .p-card .p-bottom span { font-size: .76rem; }
 .site-shell .roma-catalog-stable .p-card .round-btn {
-  display: flex; justify-content: center; align-items: center; width: 100%; min-height: 44px;
+  display: flex; justify-content: center; align-items: center; width: 100%; min-height: 44px; height: auto; padding: .4rem .55rem;
   background: var(--browse-tint); color: var(--browse-green); border: 1px solid var(--browse-line);
   border-radius: 9px; font-size: .84rem; font-weight: 750; text-decoration: none;
   transition: color .15s ease, background-color .15s ease;
 }
-.site-shell .roma-catalog-stable .p-card .round-btn:hover { background: var(--browse-green); color: white; }
+.site-shell .roma-catalog-stable .p-card .round-btn:is(:hover,:focus-visible) { background: var(--browse-green); color: white; }
 .site-shell .roma-catalog-stable .product-grid.roma-product-list { grid-template-columns: minmax(0,1fr); }
 .site-shell .roma-catalog-stable .roma-product-list .p-card { grid-template: auto / minmax(104px,22%) minmax(0,1fr); }
 .site-shell .roma-catalog-stable .roma-product-list .p-media { align-self: stretch; height: 100%; max-height: 165px; }
@@ -72,4 +72,21 @@
 }
 @media(prefers-reduced-motion: reduce) {
   .site-shell .roma-catalog-stable .p-card, .site-shell .roma-catalog-stable .p-card .round-btn { transition: none; }
+}
+
+.roma-applied-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block-start: .55rem; }
+.roma-applied-filters :is(a,span) { padding: .45rem .75rem; font-size: .88rem; font-weight: 650; line-height: 1.5; color: var(--browse-ink); }
+.roma-applied-filters span { border-radius: 10px; background: var(--browse-tint); overflow-wrap: anywhere; }
+.roma-applied-filters a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .22em; }
+.roma-catalog-stable .roma-browse-categories [aria-current="page"] { background: var(--browse-green); color: #fff; }
+.roma-catalog-stable .roma-browse-categories { scroll-padding-inline: .5rem; }
+.roma-catalog-stable .roma-catalog-search input { min-width: 0; }
+.site-shell .roma-catalog-stable .p-card .p-note { color: #486455; font-size: .8rem; line-height: 1.55; }
+.site-shell .roma-catalog-stable .p-card .micro { font-size: .8rem; }
+.site-shell .roma-catalog-stable .p-card .p-copy { gap: .45rem; }
+.site-shell .roma-catalog-stable .p-card h3 { text-wrap: pretty; }
+.site-shell .roma-catalog-stable .p-card h3 a:focus-visible { outline-offset: -1px; }
+@media (min-width: 1024px) {
+ .site-shell .roma-catalog-stable .p-card .p-copy { padding: .95rem; }
+ .site-shell .roma-catalog-stable .p-card h3 { font-size: 1.05rem; }
 }

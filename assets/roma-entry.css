@@ -1,0 +1,143 @@
+/* Sign-in and business account applications only. Keep visibility controlled by the workflow. */
+.roma-login-page.roma-portal .apply-background {
+  min-height: calc(100svh - 10rem);
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+.roma-login-page .portal-signin-layout .flow-card { padding: clamp(1.25rem, 3.2vw, 2.65rem); }
+.roma-login-page .portal-signin-layout .flow-card h1 {
+  margin: 0 0 1.2rem;
+  line-height: 1.45;
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  text-wrap: balance;
+}
+.roma-login-page .portal-signin-brand h2 { color: #fff; text-wrap: balance; }
+.roma-login-page .portal-signin-brand p { line-height: 1.8; }
+.roma-login-page .portal-signin-brand p[lang="en"] { letter-spacing: .12em; font-size: .8rem; }
+.roma-login-page .portal-signin-layout .flow-card > .brand-home { margin-block-end: 1rem; }
+.roma-login-page.roma-customer-chrome .flow-card > .brand-home,
+.roma-login-page.roma-customer-chrome .portal-signin-brand > a,
+.roma-login-page .roma-customer-header .roma-customer-account-link[href*="login.html"],
+.roma-login-page .roma-customer-login-foot:has(a[hidden]),
+.roma-login-page .flow-actions-inline:not(:has(a:not([hidden]))) { display: none; }
+.roma-login-page .portal-signin-layout .form-fields { gap: .85rem; }
+.roma-login-page .field input { width: 100%; min-width: 0; font-size: 1rem; }
+.roma-login-page :is(#code,#recoveryCode) { text-align: center; letter-spacing: .28em; font-variant-numeric: tabular-nums; }
+.roma-login-page .flow-card form > button { width: 100%; min-height: 48px; margin: 1rem 0 0; }
+.roma-login-page #loginStatus:empty { margin: 0; padding: 0; }
+.roma-login-page :is(#loginStatus:not(:empty),#recoveryHelp) {
+  background: #eef6f1;
+  color: #174b3b;
+  padding: .75rem 1rem;
+  margin: 0 0 1rem;
+  border-inline-start: 3px solid var(--roma-brand);
+  border-radius: .6rem;
+  line-height: 1.7;
+  font-size: .9rem;
+}
+.roma-login-page .flow-card .flow-actions-inline { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; margin: .6rem 0 0; }
+.roma-login-page .flow-actions-inline > a:not([hidden]),
+.roma-login-page .roma-customer-login-foot a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  min-height: 44px;
+  padding: .5rem .7rem;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.55;
+  border-radius: .6rem;
+  color: var(--roma-brand);
+}
+.roma-login-page .flow-actions-inline > a::after {
+  content: "";
+  flex: 0 0 .45rem;
+  height: .45rem;
+  border-block-start: 2px solid;
+  border-inline-end: 2px solid;
+  transform: rotate(45deg);
+}
+html[dir="rtl"] .roma-login-page .flow-actions-inline > a::after { transform: rotate(-45deg); }
+.roma-login-page .flow-actions-inline > a:hover { color: var(--roma-deep); background: var(--roma-mint); }
+.roma-login-page .roma-customer-login-foot { margin: .75rem 0 0; padding-top: .9rem; border-top: 1px solid var(--roma-border); }
+.roma-login-page .roma-customer-login-foot a:not([hidden]) {
+  justify-content: center;
+  text-align: center;
+  border: 1px solid #aac6b9;
+  background: #f7fbf8;
+}
+.roma-login-page .roma-customer-login-foot a:hover { background: var(--roma-mint); border-color: var(--roma-brand); }
+.roma-portal[data-page="apply"] .flow-header { align-items: start; gap: .6rem; }
+.roma-portal[data-page="apply"] .flow-header h1 { margin: 0 0 .5rem; font-size: clamp(1.4rem,2.2vw,2rem); line-height: 1.45; }
+.roma-portal[data-page="apply"] .flow-header .kicker,
+.roma-portal[data-page="apply"] .flow-aside > .kicker { display: none; }
+.roma-portal[data-page="apply"] .flow-progress { margin: 1rem 0 1.3rem; }
+.roma-portal[data-page="apply"] .flow-counter { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roma-portal[data-page="apply"] .flow-screen h2 { font-size: clamp(1.12rem,1.6vw,1.4rem); line-height: 1.55; margin-bottom: .35rem; }
+.roma-portal[data-page="apply"] :is(.flow-header p,.flow-description,.type-card > span:nth-of-type(2),.flow-hint) {
+  color: #445e55;
+  font-size: .91rem;
+  line-height: 1.75;
+}
+.roma-portal[data-page="apply"] .flow-description { margin-bottom: .9rem; }
+.roma-portal[data-page="apply"] .account-types { margin-top: .9rem; }
+.roma-portal[data-page="apply"] .type-card {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .55rem .7rem;
+  padding: 1rem;
+  border-radius: .9rem;
+  background: #fff;
+  border-color: #adc6b8;
+}
+.roma-portal[data-page="apply"] .type-card input {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  transform: none;
+  accent-color: var(--roma-brand);
+}
+.roma-portal[data-page="apply"] .type-card .type-icon {
+  grid-area: 1 / 1;
+  width: 40px;
+  height: 40px;
+  border-radius: .75rem;
+  color: var(--roma-brand);
+  background: var(--roma-mint);
+}
+.roma-portal[data-page="apply"] .type-icon svg {
+  width: 23px; height: 23px; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.roma-portal[data-page="apply"] .type-card > :is(b,span:not(.type-icon)) { grid-column: 1/-1; }
+.roma-portal[data-page="apply"] .type-card > b { font-size: 1.05rem; line-height: 1.55; }
+.roma-portal[data-page="apply"] .type-card:is(:hover,:focus-within) { border-color: var(--roma-brand); }
+.roma-portal[data-page="apply"] .type-card:has(input:checked) {
+  border-color: var(--roma-brand);
+  box-shadow: inset 0 0 0 1px var(--roma-brand);
+  background: #eff9f2;
+}
+.roma-portal[data-page="apply"] .type-card:has(input:checked) .type-icon { background: var(--roma-brand); color: #fff; }
+.roma-portal[data-page="apply"] .aside-footer a { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
+.roma-portal[data-page="apply"] .flow-actions .btn { min-height: 48px; }
+html[dir="rtl"] .roma-portal[data-page="apply"] .flow-actions .btn-next .icon { transform: scaleX(-1); }
+@media (max-width: 650px) {
+  .roma-portal[data-page="apply"] .flow-card { padding: 1.1rem 1rem; }
+  .roma-portal[data-page="apply"] .flow-header p { margin: .35rem 0; }
+  .roma-portal[data-page="apply"] .account-types { grid-template-columns: minmax(0,1fr); gap: .7rem; }
+  .roma-portal[data-page="apply"] .type-card { grid-template-columns: auto minmax(0,1fr) auto; padding: .8rem; }
+  .roma-portal[data-page="apply"] .type-card input { grid-column: 3; }
+  .roma-portal[data-page="apply"] .type-card > b { grid-column: 2; grid-row: 1; }
+  .roma-portal[data-page="apply"] .type-card .type-icon { width: 34px; height: 34px; }
+  .roma-portal[data-page="apply"] .flow-hint { margin-top: .8rem; padding: .65rem .8rem; }
+  .roma-portal[data-page="apply"] .flow-actions #flowBack[hidden] ~ .btn-next:not([hidden]) { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roma-portal[data-page="apply"] .type-card,
+  .roma-login-page .flow-actions-inline > a { transition: none; }
+}

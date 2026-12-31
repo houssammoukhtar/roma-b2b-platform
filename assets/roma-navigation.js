@@ -107,9 +107,10 @@
     const storefrontLocale = ['ar', 'en', 'ur', 'fr', 'de', 'es'].includes(locale()) ? locale() : 'ar';
     const customerSurface = document.body.matches('.roma-customer-chrome, .roma-customer-order-portal');
     const publicLinks = [[2,'/'], [3,`/${storefrontLocale}/catalog`], [11,`/${storefrontLocale}/about`], [12,`/${storefrontLocale}/contact`]];
-    if (document.body.dataset.romaSignedInCustomer === 'true') {
+    const staffEntry = document.body.dataset.loginAudience === 'staff';
+    if (!staffEntry && document.body.dataset.romaSignedInCustomer === 'true') {
       publicLinks.push([10,'/business/status.html']);
-    } else {
+    } else if (!staffEntry) {
       publicLinks.push([4,'/business/apply.html'], [5,'/business/status.html'], [10,'/business/login.html']);
       if (!customerSurface) publicLinks.push([6,'/business/staff-login.php']);
     }
@@ -121,7 +122,8 @@
       const target = new URL(href, location.href);
       if (!text || target.origin !== location.origin || !['http:', 'https:'].includes(target.protocol)) return;
       target.searchParams.delete('lang');
-      const key = target.pathname.replace(/\/$/, '') + target.search + target.hash;
+      const page = target.pathname === '/' + storefrontLocale + '/' ? '/' : target.pathname;
+      const key = page.replace(/\/$/, '') + target.search + target.hash;
       if (publicTargets.has(key)) return;
       publicTargets.add(key);
       section.append(link(text, href));
@@ -133,7 +135,7 @@
       if (customerSurface && /^\/business\/(?:apply|login)\.html$/.test(url.pathname)) continue;
       addPublicLink(original.textContent.trim(), url.href);
     }
-    for (const [label,path] of publicLinks) addPublicLink(copy(label), localized(path));
+    for (const [label,path] of publicLinks) addPublicLink(copy(label), path.startsWith('/' + storefrontLocale + '/') ? path : localized(path));
     navigation.append(section);
   }
 

@@ -79,7 +79,7 @@
     const logo = makeLink('', homePath);
     logo.className = 'roma-customer-logo';
     const image = new Image(148, 48);
-    image.src = '/assets.7903/branding/roma-group-logo.png';
+    image.src = '/assets/roma-b2b/branding/roma-group-logo.png';
     image.alt = 'Roma Trading Group';
     logo.append(image);
     const nav = document.createElement('nav');
@@ -141,6 +141,10 @@
     if (!isPortal) {
       document.body.classList.add('roma-customer-chrome');
       accountLinks.push(mountHeader(), mountFooter());
+    }
+    if (document.body.dataset.loginAudience === 'staff') {
+      for (const link of accountLinks) link.remove();
+      return;
     }
     session.then(current => {
       const signedInCustomer = current?.user?.role === 'customer';

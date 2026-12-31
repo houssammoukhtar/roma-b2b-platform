@@ -47,14 +47,23 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
         $html .= '</select></label>';
     }
     $html .= '<button type="submit">' . $t('filters') . '</button>';
-    if ($query) $html .= '<a href="' . $url . '">' . pubH($reset) . '</a>';
     $html .= '</div></details></form><nav class="roma-browse-categories" aria-label="' . pubH($browse) . '">';
     foreach (['' => $t('all')] + array_combine(array_keys($data['category_names']), array_map(static fn($id) => pubH(pubCategory($id, $lang, $data)), array_keys($data['category_names']))) as $id => $label) {
         $params = $query;
         if ($id === '') unset($params['category']); else $params['category'] = $id;
         $html .= '<a href="' . pubH(pubUrl($lang, '/catalog', $params)) . '"' . ($category === $id ? ' aria-current="page"' : '') . '>' . $label . '</a>';
     }
-    $html .= '</nav></section><section class="roma-catalog-results"><header class="roma-stable-toolbar"><div><h2>' . pubH($browse)
+    $html .= '</nav>';
+    if ($query) {
+        $html .= '<div class="roma-applied-filters">';
+        if (!empty($query['q'])) $html .= '<span><bdi>' . pubH($query['q']) . '</bdi></span>';
+        if ($category !== '') $html .= '<span>' . pubH(pubCategory($category, $lang, $data)) . '</span>';
+        if ($selectedBrand !== '' && isset($data['brands'][$selectedBrand])) {
+            $html .= '<span>' . pubH(pubBrandName($data['brands'][$selectedBrand], $lang)) . '</span>';
+        }
+        $html .= '<a href="' . pubH(pubUrl($lang, '/catalog')) . '">' . pubH($reset) . '</a></div>';
+    }
+    $html .= '</section><section class="roma-catalog-results"><header class="roma-stable-toolbar"><div><h2>' . pubH($browse)
         . '</h2><p class="results-count" dir="ltr">' . count($filtered) . ' / ' . count($products)
         . '</p></div><div class="roma-view-switch" hidden><button type="button" aria-pressed="true" data-view="grid">' . pubH($grid)
         . '</button><button type="button" aria-pressed="false" data-view="list">' . pubH($list) . '</button></div></header>';

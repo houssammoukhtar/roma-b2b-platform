@@ -56,15 +56,25 @@ function applyTranslations(){
   }
   a.href="/portal.php?lang="+(lang==="ur"?"en":lang)+"#"+h;
  });
- $$("a[href$='/catalog'],[data-catalog-link]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/catalog");
- $$("[data-public-path]").forEach(a=>a.href="/"+(lang==="ur"?"en":lang)+"/"+a.dataset.publicPath);
- $$("a[href$='/privacy'],a[href$='/terms']").forEach(a=>{
-  const suffix=a.getAttribute("href").endsWith("privacy")?"privacy":"terms";
-  a.href="/"+(lang==="ur"?"en":lang)+"/"+suffix;
- });
+ // Route by locale without dropping the selected brand, product, or fragment.
+ for(const link of $$('a[href^="/"]')){
+  const target=new URL(link.href);
+  if(target.origin!==location.origin)continue;
+  if(/^\/(?:ar|en|ur|fr|es|de)\//.test(target.pathname)){
+   target.pathname=target.pathname.replace(/^\/[^/]+\//,"/"+lang+"/");
+   target.searchParams.delete("lang");
+  }else if(target.pathname==="/"){
+   target.searchParams.set("lang",lang);
+  }else continue;
+  link.href=target.pathname+target.search+target.hash;
+ }
+ const trade=document.querySelector("[data-supply-nav]");
+ const homeLink=document.querySelector('[data-i18n="navRomaHome"]');
+ if(homeLink)homeLink.textContent={ar:"الرئيسية",en:"Home",ur:"ہوم",fr:"Accueil",de:"Startseite",es:"Inicio"}[lang];
+ if(trade)trade.textContent={ar:"حلول التوريد",en:"Supply solutions",ur:"سپلائی کے حل",fr:"Approvisionnement",de:"Belieferung",es:"Suministro"}[lang];
  const selector=$("#langSelect");if(selector)selector.value=lang;
  const name={ar:page==="apply"?"طلب فتح حساب أعمال | مجموعة روما التجارية":"روما للأعمال | مجموعة روما التجارية",en:page==="apply"?"Business Account Application | Roma Trading Group":"Roma Group | Business & Wholesale",fr:page==="apply"?"Ouverture de compte pro | Roma Trading Group":"Roma Group | Vente aux professionnels",de:page==="apply"?"Geschäftskonto beantragen | Roma Trading Group":"Roma Group | Großhandel & B2B",es:page==="apply"?"Solicitar cuenta de empresa | Roma Trading Group":"Roma Group | Negocios y mayoristas"};
- document.title=lang==="ur"&&page==="apply"?"کاروباری اکاؤنٹ کی درخواست | روما گروپ":(name[lang]||name.ar);
+ document.title=lang==="ur"?(page==="apply"?"کاروباری اکاؤنٹ کی درخواست | روما گروپ":"روما گروپ | کاروبار اور تھوک"):(name[lang]||name.ar);
  if(formState)formState.refreshReview();
 }
 let formState=null;

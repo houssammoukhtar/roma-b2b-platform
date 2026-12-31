@@ -444,8 +444,14 @@ function command(container,title,callback){
 }
 function messageLog(container,messages){
  for(const message of messages||[]){
-  const entry=row(message.actor+' · '+fmtDate(message.at),message.text);
-  entry.dir='auto';container.append(entry);
+  const entry=row(message.actor,message.text);
+  const stamp=document.createElement('bdi');
+  stamp.className='desk-message-time';
+  stamp.dir=document.documentElement.dir||'auto';
+  stamp.textContent=fmtDate(message.at);
+  entry.firstElementChild.append(stamp);
+  entry.lastElementChild.dir='auto';
+  container.append(entry);
  }
 }
 async function saveReviewSection(id,key,accepted,reason=''){
@@ -520,6 +526,8 @@ function reviewPanels(app,canFollowUp){
  if(!canFollowUp)return;
  if(staffGroup==='accounting'&&hasRight('accounting')){
   const accounting=panel(extra,label('code'));
+  accounting.classList.add('desk-code-editor');
+  extra.prepend(accounting);
   const code=editor(accounting,label('code'),'text',100);code.value=app.accounting?.customer_code||'';
   command(accounting,label('saveCode'),()=>perform('set_customer_code',{code:code.value.trim()}));
  }
@@ -615,7 +623,11 @@ async function showStatus(){
  ];
  if(!app.approved_credit_limit&&purchased.requested_credit_limit)info.push([label('requestedLimit'),money(purchased.requested_credit_limit)]);
  if(!app.approved_credit_days&&purchased.requested_credit_days)info.push([label('requestedDays'),purchased.requested_credit_days+' '+customerText('days')]);
- $('#statusMainFields').replaceChildren(...info.filter(([,value])=>value).map(([key,value])=>row(key,value)));
+ $('#statusMainFields').replaceChildren(...info.filter(([,value])=>value).map(([key,value])=>{
+  const item=row(key,value);
+  if(key===label('code'))item.lastElementChild.dir='ltr';
+  return item;
+ }));
  documents($('#statusDocs'),app.documents);
  const messages=$('#customerMessages');
  messages.replaceChildren();
@@ -624,8 +636,14 @@ async function showStatus(){
  const sections=Object.entries(app.section_review||{});
  $('#customerSections').hidden=!sections.length;
  $('#customerSections').open=app.status==='changes_requested';
- $('#customerSectionsList').replaceChildren(...sections.flatMap(([key,section])=>
-  [row(label(key),label(section.status)),...(section.note?[row(label('sectionNote'),section.note)]:[])]));
+ const reviewList=$('#customerSectionsList');
+ reviewList.replaceChildren(...sections.map(([key,section])=>{
+  const item=document.createElement('div');
+  item.dataset.status=section.status;
+  item.append(row(label(key),label(section.status)));
+  if(section.note)item.append(row(label('sectionNote'),section.note));
+  return item;
+ }).sort((a,b)=>Number(b.dataset.status==='changes_requested')-Number(a.dataset.status==='changes_requested')));
  timeline($('#statusTimeline'),app.history);
  const canEdit=['draft_documents','changes_requested'].includes(app.status);
  $('#statusEdit').hidden=!canEdit;
@@ -1069,8 +1087,13 @@ async function detail(id){
  }
  if(days){days.parentElement.hidden=!modern;days.value=String(selected.data?.purchasing?.requested_credit_days||30);}
  reviewPanels(selected,response.can_follow_up);
+ const hasCodeEditor=!!$('#reviewExtras .desk-code-editor');
+ const actionLabel=hasCodeEditor?'deskCustomerCode':staffGroup==='follow_up'&&selected.status==='active'?'deskAssigned':'decisionStep';
+ $('#reviewDecisionTab b').textContent=label(actionLabel);
+ $('#showDocumentDecision').textContent=label(actionLabel);
  if(!sameRequest){
-  $('#reviewDocumentsTab').focus({preventScroll:true});
+  if(hasCodeEditor)showReviewStep('decision');
+  $(hasCodeEditor?'#reviewDecisionTab':'#reviewDocumentsTab').focus({preventScroll:true});
   window.scrollTo({top:0});
  }
 }

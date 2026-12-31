@@ -1,7 +1,7 @@
 (()=>{'use strict';
 /* Legacy app visual compatibility: do not alter account, order or catalog data. */
-const LOGO='/assets.7903/branding/roma-group-logo.png';
-const ICON='/assets.7903/branding/roma-r-64.png';
+const LOGO='/assets/roma-b2b/branding/roma-group-logo.png';
+const ICON='/assets/roma-b2b/branding/roma-r-64.png';
 let busy=false;
 function enhance(){
  if(busy)return;busy=true;
@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{
 (()=>{if(document.querySelector('.roma-catalog-stable'))return;const s=document.createElement('script');s.src='/business/assets/roma-brand-filter.js?v=20261105-b2';s.defer=true;document.head.appendChild(s);})();
 
 /* Align the legacy root homepage KONN brand tile with the supplied official logo. */
-(()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')){img.src='/assets.7903/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
+(()=>{function fixKonn(){document.querySelectorAll('.brand-logo-card.brand-konn img').forEach(img=>{const src=img.getAttribute('src')||'';if(!src.includes('konn-logo.png')){img.src='/assets/roma-b2b/brands/konn-logo.png?v=20261105-correct';img.alt='KONN';img.style.cssText='width:min(100%,150px);height:68px;object-fit:contain;mix-blend-mode:normal';}});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixKonn,{once:true});else fixKonn();})();
 
 /* ROMA_KONN_GLASS_LOADER_V1: feature KONN 330ml glass cartons in homepage & catalog. */
 (()=>{if(!/\/catalog\/?$/i.test(location.pathname)||document.querySelector('.roma-catalog-stable'))return;const script=document.createElement('script');script.src='/business/assets/konn-glass.js?v=showcase';document.head.appendChild(script);})();
@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{
   document.head.appendChild(script);
  };
  if(document.querySelector('.roma-catalog-stable') || document.body.classList.contains('roma-catalog-product')){
-  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=6');
+  if(!document.querySelector('script[src*="roma-customer-shell.js"]'))addScript('roma-customer-shell.js?v=7');
   return;
  }
 
@@ -87,14 +87,14 @@ document.addEventListener('click',e=>{
  const design = addStyle('roma-design.css?v=8');
  if(catalog)addStyle('roma-catalog-desktop.css?v=1', '(min-width: 1024px)');
  if(storefront || location.pathname === '/portal.php'){
-  addStyle('roma-customer-shell.css?v=4');
-  addScript('roma-customer-shell.js?v=6');
+  addStyle('roma-customer-shell.css?v=5');
+  addScript('roma-customer-shell.js?v=7');
  }
  if(storefront){
   addStyle('roma-page-layout.css?v=1');
  }
  addStyle('roma-navigation.css?v=5').then(loaded => {
-  if(loaded)addScript('roma-navigation.js?v=7');
+  if(loaded)addScript('roma-navigation.js?v=10');
  });
  if(catalog){
   // Keep the server-rendered catalog intact if a required sheet cannot load.

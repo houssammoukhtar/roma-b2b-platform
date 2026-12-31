@@ -12,24 +12,26 @@
   <link rel="stylesheet" href="assets/customer-dashboard.css?v=1">
   <script defer src="assets/b2b-login.js?v=6"></script>
 <link rel="stylesheet" href="/business/assets/roma-design.css?v=6">
-<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=7" defer></script><link rel="stylesheet" href="/business/assets/roma-customer-shell.css?v=4"><script src="/business/assets/roma-customer-shell.js?v=6" defer></script></head>
-<body class="application-page roma-login-page roma-portal">
-  <main class="apply-background">
+<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=10" defer></script><link rel="stylesheet" href="/business/assets/roma-customer-shell.css?v=5"><script src="/business/assets/roma-customer-shell.js?v=7" defer></script>
+<link rel="stylesheet" href="/business/assets/roma-entry.css?v=1">
+</head>
+<body class="application-page roma-portal roma-login-page">
+  <main class="apply-background" id="main">
     <div class="container portal-signin-layout">
       <aside class="portal-signin-brand">
-        <a href="/" aria-label="Roma Trading Group"><img width="160" height="54" src="/assets.7903/branding/roma-group-logo.png" alt="Roma Trading Group"></a>
+        <a href="/" aria-label="Roma Trading Group"><img width="160" height="54" src="/assets/roma-b2b/branding/roma-group-logo.png" alt="Roma Trading Group"></a>
         <p lang="en" dir="ltr">ROMA B2B</p>
         <h2 data-login-text="portalTitle">بوابة حسابات الأعمال</h2>
         <p data-login-text="portalDescription">تابع حسابك ومستنداتك وطلبات التوريد في مكان واحد.</p>
       </aside>
       <section class="apply-card flow-card" aria-labelledby="loginTitle">
-        <a href="/" class="brand-home"><img width="145" src="/assets.7903/branding/roma-group-logo.png" alt="Roma Trading Group"></a>
+        <a href="/" class="brand-home"><img width="145" src="/assets/roma-b2b/branding/roma-group-logo.png" alt="Roma Trading Group"></a>
         <h1 id="loginTitle" data-login-text="title">دخول حساب الأعمال</h1>
-        <p role="status" id="loginStatus"></p>
+        <p role="status" aria-atomic="true" id="loginStatus"></p>
         <form id="passwordSignIn" hidden>
           <div class="form-fields">
             <label class="field"><span data-login-text="loginIdentifier">البريد الإلكتروني أو اسم المستخدم</span>
-              <input id="loginIdentifier" name="email" autocomplete="username" maxlength="200" dir="ltr" required></label>
+              <input id="loginIdentifier" autocapitalize="none" spellcheck="false" name="email" autocomplete="username" maxlength="200" dir="ltr" required></label>
             <label class="field"><span data-login-text="currentPassword">كلمة المرور</span>
               <input name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
           </div>
@@ -40,7 +42,7 @@
             <div class="field"><label for="channel" data-login-text="channel">طريقة استلام الرمز</label>
               <select id="channel" name="channel"><option value="whatsapp" data-login-text="whatsapp">واتساب</option><option value="email" data-login-text="email">البريد الإلكتروني</option></select></div>
             <div class="field"><label for="identifier" data-login-text="identifier">البريد الإلكتروني أو رقم الجوال المسجّل</label>
-              <input id="identifier" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></div>
+              <input id="identifier" autocapitalize="none" spellcheck="false" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></div>
             <div class="field"><label for="password" data-login-text="password">كلمة المرور</label>
               <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72"></div>
           </div>
@@ -53,9 +55,9 @@
           <button class="flow-secondary" type="button" id="loginBack" data-login-text="back">رجوع</button>
         </form>
         <form id="recoveryStart" hidden>
-          <p data-login-text="recoveryHelp">أدخل رقم الجوال أو البريد المسجّل. سنرسل الرمز إلى واتساب على رقم الحساب.</p>
+          <p id="recoveryHelp" data-login-text="recoveryHelp">أدخل رقم الجوال أو البريد المسجّل. سنرسل الرمز إلى واتساب على رقم الحساب.</p>
           <label class="field"><span data-login-text="identifier">البريد الإلكتروني أو رقم الجوال المسجّل</span>
-            <input id="recoveryIdentifier" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></label>
+            <input id="recoveryIdentifier" aria-describedby="recoveryHelp" autocapitalize="none" spellcheck="false" name="identifier" autocomplete="username" maxlength="200" dir="ltr" required></label>
           <button type="submit" class="btn btn-main" data-login-text="start">إرسال الرمز</button>
         </form>
         <form id="recoveryFinish" hidden>
@@ -70,7 +72,7 @@
           <button type="submit" class="btn btn-main" data-login-text="savePassword">حفظ كلمة المرور</button>
           <button type="button" id="recoveryBack" class="flow-secondary" data-login-text="back">رجوع</button>
         </form>
-        <div class="flow-actions-inline">
+        <div class="flow-actions-inline" role="group" aria-labelledby="loginTitle">
           <a href="?lang=ar" id="passwordLink" data-login-text="regular">الدخول بكلمة المرور</a>
           <a href="?lang=ar&mode=code" id="codeLink" data-login-text="codeLogin" hidden>الدخول برمز واتساب</a>
           <a href="?lang=ar&mode=setup" id="setupLink" data-login-text="setup" hidden>تعيين كلمة المرور لأول مرة</a>

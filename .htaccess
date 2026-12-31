@@ -6,6 +6,7 @@ AddType application/wasm .wasm
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteRule \.md$ - [F,L,NC]
 RewriteRule (^|/)\.git(/|$) - [F,L,NC]
 </IfModule>
 <FilesMatch "^(\.gitignore|\.env|README\.md|composer\.(json|lock)|package(-lock)?\.json)$">

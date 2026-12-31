@@ -92,7 +92,7 @@ const main=document.createElement('main');main.className='rgk-detail';
 const bar=document.createElement('header');bar.className='rgk-detail-bar';
 const nav=document.createElement('div');nav.className='rgk-detail-bar-inner';
 const brand=document.createElement('a');brand.className='rgk-detail-brand';brand.href='/';
-const romaLogo=makeImage('/assets.7903/branding/roma-group-logo.png','Roma Group');brand.appendChild(romaLogo);
+const romaLogo=makeImage('/assets/roma-b2b/branding/roma-group-logo.png','Roma Group');brand.appendChild(romaLogo);
 const span=document.createElement('span');span.textContent='B2B / KONN';brand.appendChild(span);
 const barActions=document.createElement('div');barActions.className='rgk-detail-bar-actions header-actions';
 const goCatalog=document.createElement('a');goCatalog.href='/'+(isArabic(lang)?'ar':'en')+'/catalog?brand=konn';goCatalog.textContent=t.goCatalog;
@@ -122,7 +122,7 @@ flavors.append(caption,links);
 const info=document.createElement('p');info.className='rgk-footnote';info.textContent=t.source;container.append(breadcrumb,detailCard,flavors,info);
 main.append(bar,container);root.appendChild(main);
 const navigation=document.createElement('script');
-navigation.src='/business/assets/roma-navigation.js?v=7';
+navigation.src='/business/assets/roma-navigation.js?v=10';
 document.head.appendChild(navigation);
 document.dispatchEvent(new Event('roma:product-ready'));
 }

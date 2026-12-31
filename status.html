@@ -11,13 +11,15 @@
   <link rel="stylesheet" href="assets/roma-experience.css?v=20261228-system">
   <link rel="stylesheet" href="assets/customer-dashboard.css?v=3">
   <script defer src="assets/document-screening.js?v=2"></script>
-  <script defer src="assets/b2b-workflow.js?v=20261228-system"></script>
+  <script defer src="assets/b2b-workflow.js?v=20261231-portal"></script>
 <link rel="stylesheet" href="/business/assets/roma-design.css?v=6">
-<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=7" defer></script><link rel="stylesheet" href="/business/assets/roma-customer-shell.css?v=4"><script src="/business/assets/roma-customer-shell.js?v=6" defer></script></head>
+<link rel="stylesheet" href="/business/assets/roma-navigation.css?v=5"><script src="/business/assets/roma-navigation.js?v=10" defer></script><link rel="stylesheet" href="/business/assets/roma-customer-shell.css?v=5"><script src="/business/assets/roma-customer-shell.js?v=7" defer></script>
+  <link rel="stylesheet" href="assets/roma-portal-focus.css?v=1">
+</head>
 <body data-page="status" class="application-page roma-customer-page roma-portal">
   <header class="customer-header">
     <div class="container">
-      <a href="/" class="brand-home"><img src="/assets.7903/branding/roma-group-logo.png" alt="Roma Trading Group" width="145" height="47"></a>
+      <a href="/" class="brand-home"><img src="/assets/roma-b2b/branding/roma-group-logo.png" alt="Roma Trading Group" width="145" height="47"></a>
       <div class="customer-header-actions">
         <a id="customerSupport" href="tel:+966920013312" data-customer-text="support">تواصل مع روما</a>
         <a id="customerSignOut" href="/business/login.html?lang=ar" data-customer-text="signOut" hidden>تسجيل الخروج</a>
@@ -59,6 +61,7 @@
         <div class="customer-metrics" id="statusMainFields"></div>
       </section>
       <div id="statusNote" class="flow-status-box" hidden></div>
+      <details id="customerSections" hidden><summary data-customer-text="sections">نتيجة مراجعة البيانات</summary><div id="customerSectionsList"></div></details>
       <div id="customerAction" class="flow-panel" hidden>
         <h2 data-customer-text="action">الإجراء المطلوب</h2>
         <div id="customerOffer" hidden></div>
@@ -89,7 +92,6 @@
         <section class="flow-panel customer-documents" id="customerDocumentsPanel" aria-labelledby="documentsHeading">
           <div class="customer-panel-head"><h2 id="documentsHeading" data-customer-text="docs">المستندات</h2><a id="statusPrint" href="application-print.php" target="_blank" rel="noopener" class="flow-secondary" data-customer-text="print">طباعة ملخص الطلب</a></div>
           <div id="statusDocs" class="flow-doc-list"></div>
-          <details id="customerSections" hidden><summary data-customer-text="sections">نتيجة مراجعة البيانات</summary><div id="customerSectionsList"></div></details>
         </section>
         <div class="customer-updates">
           <section class="flow-panel" id="customerMessagesPanel" aria-labelledby="customerMessagesHeading">
