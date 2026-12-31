@@ -1,0 +1,198 @@
+/* Roma's shared controls and chrome. Keep roles, semantics and the native controls intact. */
+:root {
+  --roma-brand:#087451; --roma-deep:#103c35; --roma-ink:#142f38;
+  --roma-secondary-text:#506570; --roma-mint:#e3f6ee; --roma-lime:#c9f18a;
+  --roma-border:#dce5eb; --roma-control-border:#bbccd3; --roma-background:#f5f8fa;
+  --roma-focus:#056e58; --roma-card-radius:18px; --roma-button-radius:11px;
+  --roma-panel-shadow:0 2px 5px #102f4205,0 12px 32px #102f4208;
+  --r-action:linear-gradient(118deg,#087755,#086448);
+  --r-ease:cubic-bezier(.22,.75,.22,1);
+}
+svg.roma-symbol {
+  display:inline-block; width:1.22rem; height:1.22rem; flex:none; pointer-events:none;
+  fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; vertical-align:middle;
+}
+[dir=rtl] svg.roma-symbol:is([data-glyph=arrow],[data-glyph=chevron],[data-glyph=send]) { transform:scaleX(-1); }
+body :is(.roma-customer-header,.desk-top,.roma-nav-dialog,.roma-editorial,.roma-company main,.portal-signin-layout,.flow-card) :is(a,button,summary,input,select,textarea):focus-visible {
+  outline:3px solid #167c63; outline-offset:3px;
+}
+body .roma-customer-header.roma-customer-header, body.roma-review.roma-portal .desk-top {
+  background:#fff; border-color:#e4ebef; box-shadow:0 3px 16px #10304309;
+}
+body .roma-customer-header .roma-customer-header-nav a {
+  position:relative; color:#243e49; font-weight:650; font-size:.94rem; border-radius:0;
+  background:none; padding:.65rem .62rem;
+}
+body .roma-customer-header .roma-customer-header-nav a::after {
+  position:absolute; content:""; inset-inline:.55rem; inset-block-end:-.15rem;
+  height:3px; background:#139767; border-radius:4px 4px 0 0; transform:scaleX(0);
+}
+body .roma-customer-header .roma-customer-header-nav a:is([aria-current=page],:hover) { color:#087451; }
+body .roma-customer-header .roma-customer-header-nav a:is([aria-current=page],:hover)::after { transform:scaleX(1); }
+body .roma-customer-header .roma-customer-header-actions :is(select,.roma-nav-toggle,#customerSignOut),
+body.roma-review.roma-staff-nav-ready .desk-top-actions > :is(.roma-nav-toggle,select) {
+  border:1px solid #e2e9ee; border-radius:12px; color:#183c45; background-color:#f4f7fa;
+  box-shadow:none; min-height:44px; line-height:1.4; font-family:var(--roma-font);
+}
+body .roma-customer-header .roma-customer-header-actions select,body.roma-review .desk-top-actions select {
+  cursor:pointer; padding-inline:.55rem; text-align:center; text-align-last:center;
+}
+body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) {
+  color:#fff; border-radius:12px; background:var(--r-action); border:1px solid #096e50;
+  box-shadow:0 3px 8px #08684a19; padding-inline:.7rem; justify-content:center;
+  gap:.4rem; font-size:.9rem; font-weight:700; min-height:44px; width:auto;
+}
+body .roma-nav-toggle:has(>.roma-symbol)::before { content:none; }
+body .roma-nav-toggle:has(>.roma-symbol),body.roma-review.roma-staff-nav-ready .desk-top .roma-nav-toggle {
+  min-width:44px; justify-content:center; gap:.46rem; padding-inline:.85rem;
+}
+body .roma-nav-toggle > .roma-symbol { color:#087451; width:21px; height:21px; }
+body .roma-customer-header .roma-nav-toggle:is(:hover,[aria-expanded=true]),
+body.roma-review.roma-staff-nav-ready .desk-top .roma-nav-toggle:is(:hover,[aria-expanded=true]) {
+  background:#e0f4eb; color:#0a644a; border-color:#a6deca;
+}
+.roma-customer-header-actions #customerSignOut:not([hidden]) { display:inline-flex; align-items:center; gap:.42rem; }
+body .roma-customer-footer-brand a[dir] { gap:.5rem; }
+body .roma-customer-footer-brand a .roma-symbol { color:#7ce5bc; width:17px; height:17px; }
+body.roma-customer-chrome .roma-customer-footer { background:#112f37; border-color:#163f47; }
+body.roma-customer-chrome .roma-customer-footer-inner { padding-block:1.3rem; }
+body.roma-customer-chrome .roma-customer-footer-inner a { color:#eef8f5; font-weight:600; }
+body.roma-customer-chrome .roma-customer-footer-inner a:hover { color:#bdf4d5; }
+body.roma-customer-chrome .roma-customer-footer-inner nav { column-gap:1.1rem; }
+
+body #romaNavigation.roma-nav-dialog { background:white; color:#183c45; width:min(365px,calc(100vw - 30px)); }
+body #romaNavigation.roma-nav-dialog::backdrop { background:rgb(13 34 48 / 44%); backdrop-filter:blur(3px); }
+#romaNavigation .roma-nav-head { background:#fff; color:#142f38; border-block-end:1px solid #e3eaef; padding:.85rem 1.15rem; }
+#romaNavigation .roma-nav-head strong { font-size:1.13rem; }
+#romaNavigation .roma-nav-close {
+  display:grid; place-items:center; background:#eff4f7; color:#263f4c; border-radius:50%; border:0;
+}
+#romaNavigation .roma-nav-close:hover { background:#dff5ea; color:#087451; }
+#romaNavigation .roma-nav-items { gap:.28rem; padding:1rem; }
+#romaNavigation .roma-nav-items :is(a,button), #romaNavigation #staffHeaderLinks a { gap:.85rem; border:0; }
+#romaNavigation .roma-nav-items :is(a,button) { color:#334d5b; min-height:48px; font-weight:600; border-radius:12px; }
+#romaNavigation .roma-nav-items .roma-symbol { color:#567687; }
+#romaNavigation .roma-nav-items h2 { padding-block:.65rem; color:#647785; font-size:.78rem; }
+#romaNavigation .roma-nav-items :is(a,button):is(:hover,[aria-current=page]) { background:#e5f6ef; color:#086344; }
+#romaNavigation .roma-nav-items :is(a,button):is(:hover,[aria-current=page]) .roma-symbol { color:#087451; }
+#romaNavigation .roma-nav-items [aria-current=page]::after {
+  content:""; margin-inline-start:auto; width:7px; height:7px; border-radius:50%; background:#149568;
+}
+#romaNavigation :is(a,button):focus-visible { outline-color:#168664; }
+#romaNavigation #staffHeaderLinks a:not([hidden]) { background:#f4f7fa; border-radius:10px; }
+#romaNavigation #staffHeaderLinks #staffSignOut { color:#9b3132; background:#fff1ee; }
+
+/* Shared brand actions and the two sign-in audiences */
+body.roma-company .roma-hero-actions .roma-button-accent,
+body .site-shell .roma-editorial-actions .roma-editorial-primary,
+body.application-page .flow-card .btn-main,
+body.roma-login-page .flow-card form > button:not(.flow-secondary) {
+  background:var(--r-action); color:white; border:1px solid #096e50; border-radius:12px;
+  box-shadow:0 5px 12px #0874511e; font-weight:750;
+}
+body.roma-company .roma-hero-actions .roma-button-ghost,
+body .site-shell .roma-editorial-actions .roma-editorial-secondary {
+  background:white; color:#086648; border:1px solid #add6c7; border-radius:12px; box-shadow:0 2px 6px #103f3606;
+}
+body.application-page:is(.roma-login-page,[data-page="apply"]) .apply-background {
+  background:radial-gradient(ellipse at 10% 8%,#e3f7ed,transparent 54%),#f4f7fb;
+}
+body.roma-login-page .portal-signin-layout .flow-card, body[data-page="apply"] .flow-card {
+  border-color:#dae5eb; border-radius:20px; box-shadow:0 16px 50px #1b3e5910;
+}
+body.roma-login-page .portal-signin-brand {
+  color:white; border-radius:20px;
+  background:radial-gradient(circle at 0 105%,transparent 23%,#9ff2d718 23.2% 32%,transparent 32.2% 42%,#99e4e411 42.2% 50%,transparent 50.2%),linear-gradient(135deg,#0b725b,#102f3a);
+}
+body.roma-login-page .portal-signin-brand > p { color:#d9f7ed; }
+body.application-page .flow-card :is(input:not([type=radio],[type=checkbox],[type=file]),select,textarea) {
+  color:#193644; background-color:#fbfcfe; border-color:#cbd8e2; border-radius:11px;
+}
+body.application-page .flow-card :is(input,select,textarea):focus {
+  border-color:#12855f; box-shadow:0 0 0 3px #08745119;
+}
+body.roma-login-page .flow-actions-inline > a .roma-symbol { color:#087451; }
+body.roma-login-page .flow-actions-inline > a::after { margin-inline-start:auto; }
+body.roma-login-page .flow-actions-inline > a:not([hidden]) { min-height:48px; color:#244653; }
+body[data-page="apply"].roma-portal .type-card { border:1px solid #d7e1e8; border-radius:15px; }
+body[data-page="apply"].roma-portal .type-card:has(input:checked) { border-color:#10936c; background:#eefbf5; }
+body[data-page="apply"].roma-portal .type-card:last-child:not(:has(input:checked)) .type-icon {
+  background:#e9eeff; color:#4058b5;
+}
+body[data-page="apply"].roma-portal .flow-counter { background:#e1f5ec; color:#086448; border-radius:20px; }
+body .roma-editorial .roma-editorial-hero { border:1px solid #dfe8ed; border-radius:24px; box-shadow:var(--roma-panel-shadow); }
+body .roma-editorial :is(.roma-public-copy h1,h2) { color:#142f38; text-wrap:balance; }
+body .roma-editorial .roma-trade-steps > * { border-color:#dfe8ed; border-radius:16px; box-shadow:var(--roma-panel-shadow); }
+body .roma-editorial .roma-trade-steps > :nth-child(2) { --step-color:#4552ad; --step-bg:#ebedff; }
+body .roma-editorial .roma-trade-steps > :nth-child(3) { --step-color:#994c0b; --step-bg:#fff0d9; }
+body .roma-editorial .roma-trade-steps > :nth-child(4) { --step-color:#086581; --step-bg:#e2f3fa; }
+body .roma-editorial .roma-trade-steps li > span { color:var(--step-color,#087451); background-color:var(--step-bg,#e2f7ee); }
+
+@media(max-width:1080px) {
+  body .roma-customer-header .roma-nav-toggle:has(>.roma-symbol) { font-size:0; gap:0; padding:0; }
+}
+@media(max-width:800px) {
+  body.roma-review.roma-staff-nav-ready .desk-top .roma-nav-toggle { padding-inline:0; gap:0; font-size:0; }
+}
+@media(max-width:600px) {
+  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) {
+    font-size:.8rem; padding-inline:.55rem; gap:.28rem; line-height:1.3; max-width:8rem; white-space:normal; text-align:center;
+  }
+  body .roma-customer-header .roma-customer-header-actions > *:not(.roma-nav-toggle) .roma-symbol { width:16px; height:16px; }
+  body.roma-customer-chrome .roma-customer-footer-inner nav { column-gap:.78rem; }
+}
+@media(max-width:420px) {
+  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { max-width:7rem; }
+  body .roma-customer-header .roma-customer-header-actions select { padding-inline:.28rem; }
+}
+@media(max-width:380px) {
+  body .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) { max-width:5.8rem; }
+  body .roma-customer-header .roma-customer-header-actions :is(a,button:not(.roma-nav-toggle)) .roma-symbol { display:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes roma-open-drawer { from{opacity:.5;transform:translateX(var(--r-shift,-100%))} to{opacity:1;transform:none} }
+  @keyframes roma-fade { from{opacity:0} to{opacity:1} }
+  html[dir=rtl] #romaNavigation { --r-shift:100%; }
+  #romaNavigation[open] { animation:roma-open-drawer .28s var(--r-ease); }
+  #romaNavigation[open]::backdrop { animation:roma-fade .22s ease; }
+  :is(.roma-customer-header,.desk-top,.roma-nav-dialog,.roma-hero-actions,.flow-card,.roma-editorial,.roma-business-entry,.roma-customer-footer) :is(a,button,summary,input,select,textarea),.roma-lift {
+    transition:transform .2s var(--r-ease),color .18s,background-color .2s,border-color .2s,box-shadow .22s var(--r-ease);
+  }
+  .roma-customer-header-nav a::after { transition:transform .22s var(--r-ease); }
+  @media(hover:hover){
+    body :is(.roma-customer-account-link,.roma-hero-actions .btn,.flow-card button[type=submit],.roma-editorial-actions a):hover {
+      transform:translateY(-2px); box-shadow:0 8px 18px #11674423;
+    }
+    body .roma-lift:hover { transform:translateY(-4px); border-color:#a3d5c2; box-shadow:0 14px 26px #183d5310; }
+    body #romaNavigation .roma-nav-items :is(a,button):hover { transform:translateX(3px); }
+    [dir=rtl] body #romaNavigation .roma-nav-items :is(a,button):hover { transform:translateX(-3px); }
+  }
+  body :is(.roma-hero-actions,.roma-customer-header,.desk-top,.flow-card,.roma-nav-dialog,.roma-editorial-actions) :is(a,button):active { transform:scale(.975); }
+}
+@media(prefers-reduced-motion:reduce) {
+  html:focus-within { scroll-behavior:auto; }
+  :is(.roma-customer-chrome,.roma-review,.roma-portal) :is(a,button,summary,.roma-symbol,.roma-showcase img,.roma-lift,.roma-nav-dialog,.product-figure img,.p-card,.p-media img,.roma-business-icon) {
+    animation:none!important; transition:none!important;
+  }
+  :is(.roma-customer-chrome,.roma-review,.roma-portal) :is(a,button,.roma-showcase img,.roma-lift,.product-figure img,.p-card,.p-media img):hover { transform:none!important; }
+}
+
+body .roma-trade-steps li > span:has(svg) {
+  inline-size:auto; min-width:52px; block-size:36px; padding-inline:.48rem; border-radius:11px;
+  display:inline-flex; align-items:center; justify-content:center; gap:.44rem;
+}
+.roma-login-page button[type=submit] .roma-symbol { margin-inline-end:.35rem; }
+.roma-integrations .integration-header-start .roma-nav-toggle > .roma-symbol { color:white; }
+.roma-integrations .integration-provider { border-color:#dce6eb; border-radius:18px; box-shadow:var(--roma-panel-shadow); }
+.roma-integrations .integration-provider .badge { border-radius:32px; }
+.roma-integrations .integration-provider .badge::before { content:""; display:inline-block; width:.48rem; height:.48rem; border-radius:50%; background:currentColor; margin-inline-end:.38rem; }
+.roma-integrations .integration-provider :is(input,select,textarea) { border-color:#bbcbd5; border-radius:10px; }
+.roma-integrations .integration-provider .actions > * { border-radius:11px; font-weight:650; }
+.roma-integrations .integration-navigation .roma-nav-items a { gap:.55rem; }
+@media(max-width:640px) {
+  .roma-integrations .integration-header-start .roma-nav-toggle:has(>.roma-symbol) { padding:0; gap:0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .integration-provider .actions > * { transition:transform .18s var(--r-ease), background-color .18s; }
+  .integration-provider .actions > *:hover { transform:translateY(-2px); }
+}

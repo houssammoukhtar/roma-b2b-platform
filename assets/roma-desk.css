@@ -1,0 +1,167 @@
+/* Business workspace. Compact geometry leaves the first document above the fold. */
+:is(body.roma-review,body[data-page="status"]) {
+  --rd-ink:#142f38; --rd-green:#087451; --rd-rule:#dce5eb; --rd-muted:#526778;
+  --rd-shadow:0 4px 14px #16384b07,0 1px 2px #16384b04;
+  --desk-forest:var(--rd-ink); --desk-green:var(--rd-green); --desk-line:var(--rd-rule);
+  --desk-text:var(--rd-ink); --desk-muted:var(--rd-muted); --desk-soft:#ebf7f3;
+  background:#f3f6fa; color:var(--rd-ink);
+}
+:is(#staffQueue,#reviewDetail,#statusApp) [data-desk-glyph] {
+  display:inline-block; flex:none; width:1.15em; height:1.15em;
+  color:inherit; stroke:currentColor; fill:none; margin-inline-end:.45em;
+  stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round;
+  vertical-align:-.2em; pointer-events:none;
+}
+.roma-review.roma-portal :is(#deskJourney,#reviewDetail,#staffQueue > .desk-surface),
+#statusApp :is(.portal-account-sidebar,.flow-panel,#customerSections) {
+  border:1px solid var(--rd-rule); border-radius:16px; box-shadow:var(--rd-shadow);
+}
+.roma-review.roma-portal #deskJourney a { color:#425669; border-radius:11px; font-weight:650; }
+.roma-review.roma-portal #deskJourney a[aria-current="page"] {
+  color:#fff; background:linear-gradient(110deg,#076747,#09805c); box-shadow:0 3px 8px #075b4221;
+}
+.roma-review.roma-portal #deskJourney a:not([aria-current]) svg { color:#087451; }
+.roma-review.roma-portal #deskJourney a:nth-child(2):not([aria-current]) svg {color:#7450c2}
+.roma-review.roma-portal #deskJourney a:nth-child(3):not([aria-current]) svg {color:#226ad0}
+.roma-review.roma-portal #deskJourney a:nth-child(4):not([aria-current]) svg {color:#b75811}
+
+/* The tint and the glyph encode the same state as the adjacent text. */
+#deskMetrics .desk-metric { --tone:#1c72cb; --tint:#e0f2ff; --edge:#cce4f7; }
+#deskMetrics .desk-metric:is([data-desk-metric="submitted"],[data-desk-metric="accounting_pending"]) {
+  --tone:#c55b09; --tint:#fff0d9; --edge:#f5dfbf;
+}
+#deskMetrics .desk-metric:is([data-desk-metric="under_review"],[data-desk-metric="waiting_customer"]) {
+  --tone:#7850cc; --tint:#f0e8ff; --edge:#e1d6fa;
+}
+#deskMetrics .desk-metric[data-desk-metric="active"] { --tone:#087451; --tint:#dcf7ed; --edge:#bee8d9; }
+.roma-review.roma-portal #staffQueue #deskMetrics .desk-metric,
+.roma-review.roma-portal #staffQueue #deskMetrics .desk-metric[aria-pressed="true"] {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto;
+  grid-template-areas:"name badge" "number badge"; gap:.22rem .75rem; align-content:center;
+  justify-items:start; text-align:start; border-radius:15px; padding:.82rem 1.05rem;
+  background:linear-gradient(115deg,var(--tint),white 93%); color:var(--rd-ink);
+  border:1px solid var(--edge); box-shadow:var(--rd-shadow);
+}
+.roma-review.roma-portal #staffQueue #deskMetrics .desk-metric[aria-pressed="true"] {
+  border-color:var(--tone); box-shadow:inset 0 -3px var(--tone),var(--rd-shadow);
+}
+.roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric span {
+  grid-area:name; line-height:1.55; color:#405567; font-weight:650; font-size:.92rem;
+}
+.roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric strong {
+  grid-area:number; font-size:1.7rem; font-weight:800; color:var(--rd-ink);
+}
+.roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric[aria-pressed="true"] :is(span,strong) {color:var(--rd-ink)}
+#staffQueue #deskMetrics button.desk-metric span::before {content:none}
+#staffQueue #deskMetrics .desk-metric > svg {
+  grid-area:badge; margin:0; box-sizing:border-box; background:var(--tone); color:white;
+  border-radius:50%; padding:11px; width:46px; height:46px; box-shadow:0 4px 9px #15386715;
+}
+#staffQueue .flow-table th { background:#f0f4f8; }
+#staffQueue .flow-table :is(th,td) { border-color:#e2e9ef; }
+#staffQueue .flow-table td:first-child span { font-family:Inter,Arial,sans-serif; color:#36546d; }
+.roma-review #staffQueue .desk-filters :is(input,select) { border-color:#cfdce5; color:var(--rd-ink); }
+.roma-review #staffQueue .desk-filters { background:#f7fafc; }
+#staffQueue #reviewResult { color:var(--rd-muted); }
+#staffQueue #reviewRefresh, #reviewDetail :is(#documentOriginal,#documentZoom) { color:var(--rd-green); }
+
+/* One visual vocabulary for request, file and account statuses. */
+:is(#reviewDetail,#staffQueue) .desk-status, #statusApp #statusPill {
+  background:#ecf1f7; color:#385770; font-weight:700; border-radius:99px; padding:.26em .75em;
+  line-height:1.55; border:1px solid transparent;
+}
+:is(#reviewDetail,#staffQueue,#statusApp) :is(.desk-status,#statusPill):is([data-status="approved"],[data-status="active"]) {
+  color:#075e42; background:#d9f8ea; border-color:#b7e9d7;
+}
+:is(#reviewDetail,#staffQueue,#statusApp) :is(.desk-status,#statusPill):is([data-status="submitted"],[data-status="pending"],[data-status="waiting_customer"]) {
+  color:#8b4605; background:#fff2d9; border-color:#f9dfad;
+}
+:is(#reviewDetail,#staffQueue,#statusApp) :is(.desk-status,#statusPill)[data-status="under_review"] {
+  color:#58389b; background:#f0eaff; border-color:#e4d5ff;
+}
+:is(#reviewDetail,#staffQueue,#statusApp) :is(.desk-status,#statusPill):is([data-status="changes_requested"],[data-status="rejected"]) {
+  color:#a52c3d; background:#fff0f1; border-color:#f7cdd3;
+}
+:is(#reviewDetail,#staffQueue) .desk-status::before,#statusPill::before {
+  content:""; display:inline-block; width:.48em; height:.48em; border-radius:50%;
+  background:currentColor; margin-inline-end:.46em; vertical-align:.06em;
+}
+.roma-review.roma-portal #reviewDetail { background:#f9fbfd; }
+.roma-review.roma-portal #reviewDetail .desk-request-head {
+  background:linear-gradient(115deg,#103545,#085c49); color:#fff;
+}
+#reviewDetail .desk-request-head #detailTitle {color:white}
+.roma-review.roma-portal #reviewDetail #detailId { color:#d6e9e9; }
+#reviewDetail #reviewSteps { background:#eaf0f5; border-color:var(--rd-rule); }
+#reviewDetail #reviewSteps button { gap:.35rem; color:#465e70; }
+#reviewDetail #reviewSteps button > svg { margin:0; }
+#reviewDetail #reviewSteps button[aria-selected="true"] {
+  box-shadow:0 1px 5px #224e5a14,inset 0 -2px var(--rd-green); color:#056c4d; border-color:#cfe2de;
+}
+#reviewDetail :is(.desk-file-picker,.desk-file-viewer,.flow-panel,.desk-section) { border-color:var(--rd-rule); }
+#reviewDetail #documentCount { background:#e6f0ff; color:#1756ab; }
+#reviewDetail #detailDocuments button { border-color:#dce6ee; border-radius:10px; }
+#reviewDetail #detailDocuments button[aria-pressed="true"] { background:#eaf8f3; border-color:#86c8b2; }
+#reviewDetail #detailDocuments button:has(> svg) { grid-template-columns:auto minmax(0,1fr); align-items:center; }
+#reviewDetail #detailDocuments button > svg { color:var(--rd-green); grid-row:1 / span 2; }
+#reviewDetail #detailDocuments button > :is(span,strong,small) {grid-column:2}
+#reviewDetail #reviewDecision .desk-code-editor { background:linear-gradient(105deg,#eff8ff,#eaf8f2); }
+#reviewDetail .desk-approval-progress { accent-color:var(--rd-green); }
+
+/* Customer workspace and conversation. */
+#statusApp #accountOverview {
+  background:radial-gradient(ellipse at 10% 0%,#1c6464,transparent 55%),linear-gradient(125deg,#123646,#074937);
+  border-radius:18px; box-shadow:0 6px 18px #153e4213;
+}
+#statusMainFields .flow-review-row { background:#ffffff10; border-color:#ffffff30; }
+#statusMainFields .flow-review-row b { color:#dcf1eb; }
+#statusMainFields .flow-review-row b svg { color:#83edc4; }
+#statusMainFields .flow-review-row:nth-child(3n+2) b svg {color:#afd9ff}
+#statusMainFields .flow-review-row:nth-child(3n+3) b svg {color:#ffcf8b}
+#customerAccountNav a { gap:.35rem; color:#294757; }
+#customerAccountNav a svg { margin:0; color:#087451; }
+#customerAccountNav a:nth-of-type(2) svg,#documentsHeading svg {color:#226ad0}
+#customerAccountNav a:nth-of-type(3) svg,#customerMessagesHeading svg {color:#7651cc}
+#customerAccountNav a:nth-of-type(4) svg,#customerTimelineHeading svg {color:#b8540c}
+#customerAccountNav a:is(:hover,:focus-visible) { color:#075e42; background:#ddf5eb; }
+#statusApp #customerSections summary { color:#086248; }
+#statusApp .flow-doc { border-color:#dee7ef; background:#fbfcfe; color:#324e62; }
+#statusApp .flow-doc a { flex-shrink:0; color:#076948; }
+#customerMessages .flow-review-row, #reviewExtras .flow-review-row:has(.desk-message-time) {
+  padding:.72rem .85rem; background:#f0f5ff; border:1px solid #e1eafd; border-radius:12px;
+  margin-block:.45rem; display:grid; gap:.28rem; color:var(--rd-ink);
+}
+#statusApp .flow-event, #reviewDetail .flow-event { background:#f6f9fc; border-color:#6fb6a5; }
+:is(#statusApp,#reviewDetail) .flow-event small { color:#506577; }
+
+@media(max-width:640px){
+  .roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric[aria-pressed] {
+    grid-template-areas:"name name" "number badge"; padding:.46rem .5rem; gap:.3rem .2rem;
+    grid-template-columns:minmax(0,1fr) auto; border-radius:12px;
+  }
+  .roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric span {font-size:.74rem}
+  .roma-review.roma-portal #staffQueue #deskMetrics button.desk-metric strong {font-size:1.28rem}
+  #staffQueue #deskMetrics .desk-metric > svg { width:26px; height:26px; padding:5px; }
+  #staffQueue .flow-table tr:has(.desk-table-action) td:nth-child(2) { background:#f1f5fb; }
+  #reviewDetail #reviewSteps button svg, #reviewDetail #documentReviewActions button svg {display:none}
+  #statusMainFields .flow-review-row b svg { width:1em; height:1em; margin-inline-end:.25em; }
+}
+@media(max-width:400px) {
+  #staffQueue #reviewRefresh svg, #statusMainFields .flow-review-row b svg {display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(#staffQueue,#reviewDetail,#statusApp,#deskJourney) :is(a,button,.flow-doc,svg) {
+    transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease;
+  }
+  #reviewDetail [data-review-panel]:not([hidden]) { animation:rd-enter .21s ease-out; }
+  @keyframes rd-enter { from {opacity:.68; transform:translateY(3px)} }
+  @media(hover:hover){
+    #deskMetrics button:hover {transform:translateY(-2px)}
+    #deskMetrics button:hover svg {transform:scale(1.06)}
+    #reviewRefresh:hover svg {transform:rotate(35deg)}
+    #statusApp .flow-doc:hover {border-color:#97c3b6}
+  }
+}
+:is(#staffQueue,#reviewDetail,#statusApp,#deskJourney) :is(a,button,summary,input,select):focus-visible {
+  outline:3px solid #1b78c2; outline-offset:2px;
+}
