@@ -68,3 +68,64 @@
   .roma-trade-steps h2 { margin: .15rem 0 0; }
   .roma-trade-steps li p { grid-column: 2; }
 }
+
+/* Supply guide and product links */
+body .roma-editorial-trade .roma-editorial-hero {
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  background:linear-gradient(120deg,#d6f3eb,#ecf8f6 55%,#f9fcff);
+  padding-block:clamp(.6rem,2vw,1.5rem);
+}
+.roma-supply-art { padding-inline:5%; }
+.roma-supply-art svg { display:block; width:100%; max-width:525px; margin:auto; }
+[dir=rtl] .roma-supply-art { direction:ltr; }
+.roma-editorial-actions a { gap:.5rem; }
+.roma-editorial-actions a .roma-symbol { width:1.1rem; height:1.1rem; }
+body .roma-trade-steps li { position:relative; }
+body .roma-trade-steps h2 a {
+  color:#113743; display:flex; gap:.5rem; text-decoration:none; align-items:center;
+  justify-content:space-between; font-weight:750; min-height:2.5rem;
+}
+.roma-trade-steps h2 a::after { content:""; position:absolute; inset:0; border-radius:16px; }
+.roma-trade-steps h2 a .roma-symbol { color:var(--step-color,#087451); width:1rem; }
+body .roma-trade-steps li:is(:hover,:focus-within) { border-color:var(--step-color,#087451); }
+body .roma-editorial .roma-editorial-note {
+  display:flex; align-items:center; gap:.65rem; color:#235875; background:#e6f2fa;
+  border:0; border-radius:13px; padding:1rem; margin-top:1.2rem;
+}
+body .roma-editorial-products { background:linear-gradient(135deg,#eff9f6,#deefe9); align-content:center; }
+body .roma-editorial-products figure {
+  display:block; margin:0; padding:0; border-radius:1.15rem;
+  background:#c4ebe4; border:1px solid #fff; box-shadow:0 9px 20px #163c4610;
+}
+body .roma-editorial-products figure:first-child { background:#ffe09a; }
+body .roma-editorial-products figure:last-child { background:#ffd5c9; }
+body .roma-editorial-products a {
+  display:grid; grid-template-rows:1fr auto; justify-items:center; align-items:center;
+  min-height:100%; gap:.8rem; padding:1rem .45rem; text-decoration:none; border-radius:inherit;
+}
+.roma-editorial-products a span { color:#153945; background:#fffffff0; padding:.2rem .55rem; border-radius:1.2rem; font-size:clamp(.65rem,1.1vw,.85rem); font-weight:800; text-align:center; }
+.roma-editorial-products a img { filter:drop-shadow(0 7px 7px #38281829); }
+@media(min-width:641px) and (max-width:980px) {
+  body .roma-editorial-about .roma-editorial-hero { grid-template-columns:minmax(0,1fr); }
+  .roma-editorial-about .roma-public-copy { padding:clamp(1.8rem,6vw,4rem); }
+  .roma-editorial-about .roma-editorial-products { padding:2.35rem; gap:1rem; }
+  .roma-editorial-about .roma-editorial-products img { height:clamp(165px,24vw,225px); }
+  .roma-editorial-trade .roma-public-copy { padding-inline:1.6rem 0; }
+  .roma-editorial-trade .roma-trade-steps li { padding:1.5rem; }
+}
+@media(max-width:640px) {
+  body .roma-editorial-trade .roma-editorial-hero { grid-template-columns:minmax(0,1fr); padding:0; }
+  .roma-supply-art { width:min(85%,295px); margin-inline:auto; }
+  .roma-editorial-trade .roma-public-copy { padding-bottom:0; }
+  .roma-editorial-actions a { flex:1 1 auto; font-size:.9rem; padding:.6rem; gap:.35rem; }
+  .roma-editorial-actions .roma-symbol { display:none; }
+  body .roma-editorial-products a { padding:.6rem .15rem; gap:.4rem; }
+  .roma-editorial-products a span { padding-inline:.28rem; }
+  body .roma-trade-steps h2 a { min-height:1.65rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes supply-in { from { transform:translateX(-32px); opacity:.25; } to {transform:none; opacity:1;} }
+  .supply-truck { animation:supply-in .6s cubic-bezier(.2,.72,.35,1) both; }
+  .roma-editorial-products a img { transition:transform .25s var(--r-ease); }
+  .roma-editorial-products a:is(:hover,:focus-visible) img { transform:translateY(-4px) scale(1.04); }
+}

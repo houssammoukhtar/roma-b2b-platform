@@ -6,11 +6,14 @@
 .entry-wait { display: grid; gap: 1.25rem; padding-top: .65rem; }
 .entry-wait i { border-radius: 12px; height: 3.15rem; background: #eef3f6; }
 .entry-wait i:last-child { background: #d8f0e7; }
+body.roma-login-page .site-header.roma-customer-header { padding-block:0; margin:0; }
+.roma-login-page:not([data-login-audience]) .portal-signin-layout .flow-card:has(.entry-wait) { min-height:39.5rem; }
 @media (prefers-reduced-motion:no-preference) {
   .entry-wait i { animation: entry-pulse 1.3s ease-in-out infinite alternate; }
   @keyframes entry-pulse { to { opacity:.5; } }
 }
 @media (max-width: 600px) {
+  .roma-login-page:not([data-login-audience]) .portal-signin-layout .flow-card:has(.entry-wait) { min-height:36rem; }
   .roma-login-page header.site-header:empty { min-height: 61px; }
   .roma-login-page .portal-signin-layout .flow-card { min-height: 28.5rem; }
   .roma-login-page:not([data-login-audience="staff"]) .portal-signin-layout .flow-card { min-height: 34.5rem; }

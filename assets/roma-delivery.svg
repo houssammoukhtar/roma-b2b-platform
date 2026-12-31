@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 248" fill="none" focusable="false">
+ <circle cx="353" cy="112" r="92" fill="#fff" opacity=".74"/>
+ <circle cx="413" cy="71" r="36" fill="#ffcf72"/>
+ <path d="M10 209V149h43v-34h28v-10h23v104m-1 0v-76h54v76m157 0V95h22v54h25v-26h34v86m5 0V88h18v47h28v21h46v53" fill="#acd9cf"/>
+ <path d="M23 204h453" stroke="#72b5a9" stroke-width="3" stroke-linecap="round"/>
+ <path d="M50 104C7 65 117 68 162 53c74-24 113-42 192 5" stroke="#268674" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+ <g fill="#0b7858"><path d="M38 67c-10-10-23-25-23-36a23 23 0 1 1 46 0c0 11-13 26-23 36Z" transform="translate(12 30)"/><circle cx="50" cy="61" r="8.5" fill="#fff"/></g>
+ <g stroke="#e29937" stroke-width="2"><path fill="#ffe4a1" d="M37 160h50v43H37zm53 0h50v43H90zm-24-45h50v43H66z"/></g>
+ <path stroke="#e2a344" stroke-width="11" d="M62 160v17m52-17v17m-23-62v16"/>
+ <ellipse cx="285" cy="211" rx="164" ry="9" fill="#166856" opacity=".13"/>
+ <g class="supply-truck">
+  <rect x="150" y="72" width="182" height="106" rx="9" fill="#0b7456"/>
+  <path d="M150 157h182v17H150z" fill="#14a267"/>
+  <path d="M150 154h182v4H150z" fill="#c4f680"/>
+  <text x="240" y="130" text-anchor="middle" direction="ltr" style="fill:white;font:900 33px Arial,sans-serif;letter-spacing:3px">ROMA</text>
+  <path d="M337 109h38q8 0 12 7l20 32 20 8q6 3 6 13v16h-96z" fill="#fdfefd" stroke="#146252" stroke-width="3"/>
+  <path d="M349 119h28l17 29h-45z" fill="#87c7cf"/>
+  <path d="M349 159h9" stroke="#0d6750" stroke-width="4" stroke-linecap="round"/>
+  <rect x="416" y="164" width="15" height="10" rx="3" fill="#ffac39"/>
+  <rect x="146" y="178" width="292" height="13" rx="4" fill="#113e42"/>
+  <g stroke="#153843" stroke-width="12" fill="#ddede9"><circle cx="199" cy="191" r="16"/><circle cx="384" cy="191" r="16"/></g>
+ </g>
+</svg>

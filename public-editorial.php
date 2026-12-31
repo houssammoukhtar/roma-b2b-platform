@@ -11,10 +11,10 @@ function romaEditorialPage(string $page, string $language, string $title, array 
 
     if ($page === 'about') {
         $products = ['roma-2075596046' => 'Santé', 'roma-2103341297' => 'KONN', 'roma-2090362896' => 'The Holy Sauce'];
-        $media = '<div class="roma-editorial-products" aria-hidden="true">';
+        $media = '<div class="roma-editorial-products">';
         foreach ($products as $id => $brand) {
-            $media .= '<figure><img alt="" width="450" height="450" decoding="async" src="/roma-media.php?p='
-                . $id . '&amp;slot=primary&amp;w=480"><figcaption dir="ltr">' . pubH($brand) . '</figcaption></figure>';
+            $media .= '<figure><a href="'.pubH(pubUrl($language,'/product/'.$id)).'"><img alt="" width="450" height="450" decoding="async" src="/roma-media.php?p='
+                . $id . '&amp;slot=primary&amp;w=480"><span dir="ltr">' . pubH($brand) . '</span></a></figure>';
         }
         return '<div class="roma-editorial roma-editorial-about"><section class="roma-editorial-hero">'
             . '<div class="roma-public-copy"><p class="roma-editorial-label">' . pubH($title) . '</p><h1>'
@@ -48,10 +48,12 @@ function romaEditorialPage(string $page, string $language, string $title, array 
 
     $html = '<div class="roma-editorial roma-editorial-trade"><section class="roma-editorial-hero">'
         . '<div class="roma-public-copy"><h1>' . pubH($title) . '</h1><p class="roma-editorial-intro">'
-        . pubH($copy[0]) . '</p>' . $actions . '</div></section><ol class="roma-trade-steps">';
+        . pubH($copy[0]) . '</p>' . $actions . '</div>'
+        . '<div class="roma-supply-art" aria-hidden="true">'.file_get_contents(__DIR__.'/assets/roma-delivery.svg').'</div></section><ol class="roma-trade-steps">';
+    $links = [$catalog, $primary, pubH('/business/status.html?lang='.$language), pubH(pubUrl($language, '/contact'))];
     foreach ($steps as $index => [$heading, $description]) {
         $html .= '<li><span aria-hidden="true">' . ($index + 1) . '</span><h2>'
-            . pubH($heading) . '</h2><p>' . pubH($description) . '</p></li>';
+            . '<a href="'.$links[$index].'">'.pubH($heading).'</a></h2><p>' . pubH($description) . '</p></li>';
     }
     return $html . '</ol><p class="roma-editorial-note">' . pubH($copy[2]) . '</p></div>';
 }

@@ -88,6 +88,10 @@
     for (const a of document.querySelectorAll('.integration-navigation a')) add(a,'layers');
   }
   keep(document.querySelector('.roma-nav-toggle'),'menu');
+  add(document.querySelector('.roma-editorial-primary'),'building');
+  add(document.querySelector('.roma-editorial-secondary'),'grid');
+  document.querySelectorAll('.roma-trade-steps h2 a').forEach(link=>link.append(icon('arrow')));
+  add(document.querySelector('.roma-editorial-note'),'info');
   for (const [i,item] of document.querySelectorAll('.roma-trade-steps li > span').entries()) {
     add(item,['grid','building','clipboard','comment'][i]);
   }

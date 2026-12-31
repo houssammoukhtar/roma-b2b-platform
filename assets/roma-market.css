@@ -1,4 +1,5 @@
 /* Storefront collection and product details. Logical corners follow the language. */
+html[lang=ar]:root { --roma-font:Tajawal,"Segoe UI",Arial,sans-serif; }
 .site-shell:has(.roma-catalog-stable), body.roma-catalog-product .site-shell {
   --browse-ink: #142f38;
   --browse-muted: #49636a;
