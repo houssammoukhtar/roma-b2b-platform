@@ -28,6 +28,15 @@ function collectCss(name) {
 const dynamic={};
 function bundle(name,kind,input){
   const file='roma-fast-'+name+'.'+kind;
+  if(name==='konn-glass' && kind==='js'){
+    // The specialty page needs product data to render its header and main content.
+    // Keep the snapshot in the same versioned file, scoped to this page only.
+    const {products}=JSON.parse(read('assets/konn-glass-products.json'));
+    if(!Array.isArray(products)||products.length!==5)throw Error('Unexpected KONN product data');
+    const cards=products.map(({slug,source_id,name_ar,name_en,description_ar,description_en,image,detail_image})=>
+      ({slug,source_id,name_ar,name_en,description_ar,description_en,image,detail_image}));
+    input='(()=>{const ROMA_KONN_PRODUCTS='+JSON.stringify(cards)+';\n'+input+'\n})();';
+  }
   const result=transformSync(input,{loader:kind,legalComments:'inline',charset:'utf8',minifyWhitespace:true,minifySyntax:kind==='css',target:'es2020',logLevel:'silent'});
   if(result.warnings.length) console.log(name,result.warnings.map(x=>x.text));
   if(kind==='js') new vm.Script(result.code);

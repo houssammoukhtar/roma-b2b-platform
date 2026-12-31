@@ -152,6 +152,10 @@ const wantsHome=!!document.querySelector('section.brands-section#brands');
 const wantsCatalog=!!document.querySelector('.site-shell .product-grid')&&location.pathname.includes('/catalog');
 const wantsDetail=!!document.getElementById('rgk-detail-root');
 if(!wantsHome&&!wantsCatalog&&!wantsDetail)return;
+if(wantsDetail&&typeof ROMA_KONN_PRODUCTS!=='undefined'){
+ detail(ROMA_KONN_PRODUCTS,langForPage());
+ return;
+}
 try{
 const res=await fetch(SOURCE,{credentials:'same-origin',cache:'no-cache'});
 if(!res.ok)throw new Error('Product catalog unavailable');
