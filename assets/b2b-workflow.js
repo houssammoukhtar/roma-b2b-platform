@@ -137,7 +137,7 @@ const labels={
  catalogManager:['المنتجات والمحتوى','Catalog and content','کیٹلاگ اور مواد'],
  integrations:['مركز التكاملات','Integration center','انضمام مرکز'],
  controlCenter:['مركز التحكم','Control center','کنٹرول سینٹر'],
- legacyDashboard:['لوحة الإدارة الرئيسية','Main admin dashboard','مرکزی انتظامی ڈیش بورڈ'],
+ legacyDashboard:['العملاء والطلبات','Customers and orders','صارفین اور آرڈرز'],
  bulkManager:['التحديثات بالجملة','Bulk management','بلک مینجمنٹ'],
  mediaLibrary:['مكتبة الوسائط','Media library','میڈیا لائبریری'],
  studio:['الاستوديو','Studio','اسٹوڈیو'],
@@ -982,7 +982,7 @@ function staffNavigation(){
  ]);
  section('staffTools','deskTools',[
   ['operations','activity','/operations.php'],['catalogManager','box','/catalog-manager.php'],
-  ['controlCenter','grid','/control-center.php'],['legacyDashboard','store','/portal.php#admin'],
+  ['controlCenter','grid','/control-center.php'],['legacyDashboard','store','/control-center.php#module%3Acustomers'],
   ['bulkManager','list','/bulk-manager.php'],['mediaLibrary','eye','/media-library.php'],
   ['studio','edit','/studio.php'],['translationCenter','globe','/translation-center.php']
  ],true);

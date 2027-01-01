@@ -8,7 +8,7 @@
     embedded=parent!==window && parent.location.origin===location.origin && parent.location.pathname==='/control-center.php';
     if(embedded) parentLocale=parent.document.documentElement.lang;
   } catch {}
-  if(portal && !embedded) return;
+  if(portal && !embedded && !location.search.includes('cc_embed=1')) return;
   const current = new URL(location.href);
   const locales=['ar','en','ur'];
   const studio=path==='/studio.php';
@@ -56,6 +56,7 @@
   patterns.sort((a,b)=>b.parts.join('').length-a.parts.join('').length);
   function translate(value,errors=false) {
     const key=normalize(value);
+    if(key.startsWith('✓ ') && !map.has(key)) return value.replace(key.slice(2),()=>translate(key.slice(2),errors));
     if(!key || key.length>1800) return value;
     const lookup=k=>map.get(k)??(errors && Object.hasOwn(data.errors,k)?pick(k,data.errors[k]):k);
     let text=lookup(key);
@@ -64,13 +65,16 @@
         if(!parts.every(part=>key.includes(part))) continue;
         const m=re.exec(key);
         if(!m) continue;
-        text=label.replace(/\{(\d+)\}/g,(_,n)=>lookup(m[order.indexOf(n)+1]));
+        text=label.replace(/\{(\d+)\}/g,(_,n)=>{
+          const piece=m[order.indexOf(n)+1];
+          return /^(?:موظف|المسؤول|الجوال|المدينة|السجل|حد ائتماني|المنشأة|الشركة)/.test(key)?piece:lookup(piece);
+        });
         break;
       }
     }
     return text===key?value:value.replace(value.trim(),()=>text);
   }
-  const blocked='script,style,textarea,input,pre,code,kbd,noscript,template,svg,[contenteditable],.cc-user-info,.cms-user,.ops-who,.cc-side-bottom,.profile,.staff-start,.desk-top-actions,.lang-pills,.asset-label,.cc-preview-stage,[translate=no],[data-user-content]';
+  const blocked='script,style,textarea,input,pre,code,kbd,noscript,template,svg,[contenteditable],.cc-user-info,.cms-user,.ops-who,.cc-side-bottom,.profile,.staff-start,.desk-top-actions,.lang-pills,.asset-label,.ops-panel-head h2,.ops-timeline small,.ops-timeline p,.product-card h3,.cc-preview-stage,[translate=no],[data-user-content]';
   const alertSel='.alert,.ops-alert,.error,.bad,.cc-toast,.cc-notice,.lp-notice,[role=alert],[role=status]';
   const done=new WeakMap();
   function localizeText(node) {
@@ -106,6 +110,7 @@
     if(u.origin!==location.origin || /[?&](?:export|action|download|delete|logout|token|signout|csrf|file|import)=/i.test(u.search)) return;
     if(u.pathname==='/portal.php' && ['#admin','#dashboard'].includes(u.hash)) u=new URL('/control-center.php#module%3Acustomers',location.origin);
     if(u.pathname==='/ar/'&&el.closest('#staffSidebar,.cms-side,.sidebar,.ops-side,.top')) u.pathname='/'+lang+'/';
+    if(u.pathname==='/portal.php' && u.hash==='#portal' && el.target==='_blank' && !embedded) u.searchParams.set('cc_embed','1');
     if(adminPath.test(u.pathname) || ['/','/business/review.html','/business/document-review.html','/roma-integrations/'].includes(u.pathname)) el.setAttribute('href',languageUrl(u));
     else if(u.pathname!=='/ar/'&&href==='/ar/') el.href=u.href;
   }
@@ -115,6 +120,9 @@
     if(el.matches('form') && adminPath.test(path) && !portal){
       const target=new URL(el.getAttribute('action')||location.href,location.href);
       const key=studio?'ui_lang':'lang';
+      if(studio && el.method==='post' && el.hasAttribute('action') && target.origin===location.origin && target.pathname===path) {
+        el.setAttribute('action',languageUrl(target));
+      }
       if(el.method==='get' && target.origin===location.origin && target.pathname===path && !el.elements.namedItem(key)){
         const input=make('input');input.type='hidden';input.name=key;input.value=lang;el.append(input);
       }
@@ -136,8 +144,9 @@
     for(const child of all('a[href],form,[aria-label],[placeholder],[title],img[alt]',el)) prepare(child);
   }
   // Keep native dialogs, form validation and confirmation semantics.
-  if(!portal) for(const name of ['alert','confirm','prompt']){
-    const original=window[name].bind(window);
+  for(const name of ['alert','confirm','prompt']){
+    const host=embedded?parent:window;
+    const original=host[name].bind(host);
     window[name]=(message,...args)=>original(translate(String(message),true),...args);
   }
   body.classList.add('roma-legacy-admin');
@@ -159,7 +168,7 @@
   }
   observe(body);
   if(uiTitle) observe(uiTitle);
-  if(embedded) return;
+  if(embedded || portal) return;
   /*ICONS*/
   const icon=window.RomaUI.icon;
   const header=make('header','desk-top');
@@ -210,7 +219,7 @@
     const inside=make('nav','legacy-local-nav');
     for(const a of links) {
       const url=new URL(a.href);
-      if(url.pathname==='/' || /^\/(ar|en|ur)\/$/.test(url.pathname)) continue;
+      if(url.pathname==='/' || (/^\/(ar|en|ur)\/$/.test(url.pathname) && !(path==='/translation-center.php' && url.pathname==='/ur/'))) continue;
       const key=url.searchParams.get('tab')||url.searchParams.get('view');
       const active=a.matches('.on,.active,.current,[aria-current=page]') || (url.pathname===path && !key && !url.hash);
       a.textContent=a.textContent.replace(/^[\p{S}\ufe0f\s]+|[\s←↗]+$/gu,'');
@@ -218,6 +227,10 @@
       if(active) a.setAttribute('aria-current','page');
       a.dataset.navIcon=glyphs[key]||pageIcons[url.pathname.slice(1)]||'list';
       inside.append(a);
+    }
+    if(!inside.querySelector('[aria-current]') && ['/media-library.php','/localization-release.php'].includes(path)){
+      const title=path==='/media-library.php'?t('مكتبة الوسائط','Media library','میڈیا لائبریری'):t('نشر الترجمات','Publish translations','تراجم شائع کریں');
+      link(scroll,location.href,title,pageIcons[path.slice(1)]).setAttribute('aria-current','page');
     }
     scroll.append(inside);
     const hint=$('.nav-foot,.ops-side-foot',old);

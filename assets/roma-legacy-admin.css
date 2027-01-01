@@ -227,8 +227,8 @@ body.roma-legacy-admin :is(.cc-button,.ops-btn,.btn,.button,.buttons button,butt
   line-height:1.55;white-space:normal;text-align:center;font-size:14px;font-weight:680;
   padding:10px 16px;border-radius:12px;max-width:100%;text-decoration:none;cursor:pointer;
 }
-body.roma-legacy-admin :is(.cc-button-primary,.ops-btn,.btn,.button,.buttons button,button#publish,button[type=submit]):not(.secondary,.light,.outline,.ghost,.danger,.warn,.dangerous,.delete,.link-button,.cc-button-light,.cc-button-danger,.small.secondary,[disabled],.muted,.side-link,.red){background:#087552;border:1px solid #087552;color:#fff;box-shadow:0 3px 8px #0c71561a}
-body.roma-legacy-admin :is(.cc-button-light,.ops-btn,.btn,.button):is(.cc-button-light,.secondary,.ghost,.light,.outline){background:#fff;border:1px solid #c7dcd6;color:#08634d}
+body.roma-legacy-admin :is(.cc-button-primary,.ops-btn,.btn,.button,.buttons button,button#publish,button[type=submit]):not(.secondary,.light,.ops-outline,.outline,.ghost,.danger,.warn,.dangerous,.delete,.link-button,.cc-button-light,.cc-button-danger,.small.secondary,[disabled],.muted,.side-link,.red){background:#087552;border:1px solid #087552;color:#fff;box-shadow:0 3px 8px #0c71561a}
+body.roma-legacy-admin :is(.cc-button-light,.ops-btn,.btn,.button):is(.cc-button-light,.secondary,.ghost,.light,.ops-outline,.outline){background:#fff;border:1px solid #c7dcd6;color:#08634d}
 body.roma-legacy-admin :is(.cc-button,.ops-btn,.button,.btn,button):disabled{cursor:not-allowed;opacity:.62}
 body.roma-legacy-admin :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=color],[type=range]),select,textarea):not([hidden]){
   min-width:0;max-width:100%;border-radius:11px;border:1px solid #cddde5;min-height:43px;
