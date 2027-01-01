@@ -1,0 +1,1042 @@
+{
+  "csrf_failed": [
+    "Refresh the page and try again to verify this request.",
+    "درخواست کی تصدیق کے لیے صفحہ تازہ کریں اور دوبارہ کوشش کریں۔",
+    "تعذّر التحقق من الطلب. حدّث الصفحة وحاول مجددًا."
+  ],
+  "invalid_import_type": [
+    "Select a supported import type.",
+    "درآمد کی درست قسم منتخب کریں۔",
+    "اختر نوع استيراد مدعومًا."
+  ],
+  "upload_failed": [
+    "Upload failed. Choose the file again.",
+    "اپ لوڈ ناکام ہوا۔ فائل دوبارہ منتخب کریں۔",
+    "تعذّر الرفع. اختر الملف مجددًا."
+  ],
+  "file_too_large": [
+    "The file size is outside the allowed range.",
+    "فائل کا حجم مقررہ حد میں نہیں ہے۔",
+    "حجم الملف خارج النطاق المسموح."
+  ],
+  "unsupported_file": [
+    "This file format is unsupported.",
+    "فائل کا فارمیٹ قابل قبول نہیں۔",
+    "صيغة الملف غير مدعومة."
+  ],
+  "no_data_rows": [
+    "The file contains no data rows.",
+    "فائل میں ڈیٹا کی کوئی قطار نہیں۔",
+    "لا يحتوي الملف على صفوف بيانات."
+  ],
+  "preview_expired": [
+    "The preview expired. Upload the file again.",
+    "پیش منظر کی مدت ختم ہو گئی۔ فائل دوبارہ اپ لوڈ کریں۔",
+    "انتهت صلاحية المعاينة. ارفع الملف مجددًا."
+  ],
+  "confirmation_required": [
+    "Confirm this action to continue.",
+    "جاری رکھنے کے لیے کارروائی کی تصدیق کریں۔",
+    "أكّد الإجراء للمتابعة."
+  ],
+  "invalid_product_id": [
+    "Check the product ID.",
+    "پروڈکٹ آئی ڈی چیک کریں۔",
+    "تحقق من رقم المنتج."
+  ],
+  "unknown_product": [
+    "Product not found.",
+    "پروڈکٹ نہیں ملی۔",
+    "لم يُعثر على المنتج."
+  ],
+  "transparent_png_required": [
+    "Upload a transparent PNG image.",
+    "شفاف پس منظر والی PNG تصویر اپ لوڈ کریں۔",
+    "ارفع صورة PNG بخلفية شفافة."
+  ],
+  "invalid_image_format": [
+    "Check the image format.",
+    "تصویر کا فارمیٹ چیک کریں۔",
+    "تحقق من صيغة الصورة."
+  ],
+  "invalid_image_dimensions": [
+    "The image dimensions are outside the allowed range.",
+    "تصویر کے ابعاد مقررہ حد سے باہر ہیں۔",
+    "أبعاد الصورة خارج النطاق المسموح."
+  ],
+  "invalid_image_slot": [
+    "Select a valid image placement.",
+    "تصویر کی درست جگہ منتخب کریں۔",
+    "اختر موضعًا صحيحًا للصورة."
+  ],
+  "invalid_image_filename": [
+    "Check the image file name.",
+    "تصویر کی فائل کا نام چیک کریں۔",
+    "تحقق من اسم ملف الصورة."
+  ],
+  "invalid_language": [
+    "Choose a supported language.",
+    "دستیاب زبان منتخب کریں۔",
+    "اختر لغة مدعومة."
+  ],
+  "unknown_article": [
+    "Article not found.",
+    "مضمون نہیں ملا۔",
+    "لم يُعثر على المقال."
+  ],
+  "unknown_action": [
+    "This action is unavailable.",
+    "یہ کارروائی دستیاب نہیں۔",
+    "الإجراء غير متاح."
+  ],
+  "server_error": [
+    "The server could not complete the action. Try again later.",
+    "سرور کارروائی مکمل نہیں کر سکا۔ بعد میں کوشش کریں۔",
+    "تعذّر إتمام العملية على الخادم. حاول لاحقًا."
+  ],
+  "image_upload_failed": [
+    "Image upload failed.",
+    "تصویر اپ لوڈ نہیں ہو سکی۔",
+    "تعذّر رفع الصورة."
+  ],
+  "image_max_9mb": [
+    "Choose a valid image up to 9 MB.",
+    "درست تصویر منتخب کریں جس کا حجم 9 MB تک ہو۔",
+    "اختر صورة صالحة بحجم لا يتجاوز 9 ميجابايت."
+  ],
+  "invalid_image": [
+    "Select a valid image.",
+    "درست تصویر منتخب کریں۔",
+    "اختر صورة صالحة."
+  ],
+  "image_not_found": [
+    "Image not found.",
+    "تصویر نہیں ملی۔",
+    "لم يُعثر على الصورة."
+  ],
+  "unknown_media_action": [
+    "This media action is unavailable.",
+    "میڈیا کی یہ کارروائی دستیاب نہیں۔",
+    "إجراء الوسائط غير متاح."
+  ],
+  "media_service_error": [
+    "The media library could not complete this action.",
+    "میڈیا لائبریری یہ کارروائی مکمل نہیں کر سکی۔",
+    "تعذّر إتمام العملية في مكتبة الوسائط."
+  ],
+  "api_key_required": [
+    "An API key is required.",
+    "API کلید درکار ہے۔",
+    "مفتاح API مطلوب."
+  ],
+  "storage_error": [
+    "Storage operation failed.",
+    "اسٹوریج کی کارروائی ناکام ہوئی۔",
+    "تعذّرت عملية التخزين."
+  ],
+  "text_too_long": [
+    "Shorten the text to fit the allowed length.",
+    "متن کو مقررہ حد تک مختصر کریں۔",
+    "اختصر النص ليلائم الحد المسموح."
+  ],
+  "invalid_text": [
+    "Check the text for unsupported characters.",
+    "متن میں غیر مجاز حروف چیک کریں۔",
+    "تحقق من الأحرف غير المدعومة في النص."
+  ],
+  "invalid_api_key": [
+    "Check the API key.",
+    "API کلید چیک کریں۔",
+    "تحقق من مفتاح API."
+  ],
+  "missing_product_name": [
+    "Enter the product name.",
+    "پروڈکٹ کا نام درج کریں۔",
+    "أدخل اسم المنتج."
+  ],
+  "invalid_brand": [
+    "Select a valid brand.",
+    "درست برانڈ منتخب کریں۔",
+    "اختر علامة تجارية صحيحة."
+  ],
+  "invalid_category": [
+    "Select a valid category.",
+    "درست زمرہ منتخب کریں۔",
+    "اختر تصنيفًا صحيحًا."
+  ],
+  "invalid_pack_count": [
+    "Enter 1 to 9,999 units per carton.",
+    "فی کارٹن تعداد 1 سے 9,999 تک درج کریں۔",
+    "أدخل عددًا من 1 إلى 9,999 وحدة للكرتون."
+  ],
+  "invalid_packaging": [
+    "Check the packaging type.",
+    "پیکنگ کی قسم چیک کریں۔",
+    "تحقق من نوع التعبئة."
+  ],
+  "duplicate_sku": [
+    "This SKU is already in use.",
+    "یہ SKU پہلے سے استعمال ہو رہا ہے۔",
+    "رمز الصنف مستخدم بالفعل."
+  ],
+  "new_wholesale_requires_pack_and_sku": [
+    "New wholesale products need a SKU and at least two units per carton.",
+    "نئی تھوک پروڈکٹ کے لیے SKU اور فی کارٹن کم از کم دو یونٹ درکار ہیں۔",
+    "يتطلب صنف الجملة الجديد رمز SKU ووحدتين على الأقل في الكرتون."
+  ],
+  "invalid_category_id": [
+    "Check the category code.",
+    "زمرے کا کوڈ چیک کریں۔",
+    "تحقق من رمز التصنيف."
+  ],
+  "missing_category_name": [
+    "Enter a category name.",
+    "زمرے کا نام درج کریں۔",
+    "أدخل اسم التصنيف."
+  ],
+  "image_max_8mb": [
+    "Choose a valid image up to 8 MB.",
+    "درست تصویر منتخب کریں جس کا حجم 8 MB تک ہو۔",
+    "اختر صورة صالحة بحجم لا يتجاوز 8 ميجابايت."
+  ],
+  "image_read_failed": [
+    "The image could not be read.",
+    "تصویر پڑھی نہیں جا سکی۔",
+    "تعذّرت قراءة الصورة."
+  ],
+  "invalid_image_size": [
+    "Use an image with valid dimensions and resolution.",
+    "درست ابعاد اور ریزولیوشن والی تصویر استعمال کریں۔",
+    "استخدم صورة بأبعاد ودقة مناسبتين."
+  ],
+  "invalid_image_type": [
+    "This image type is unsupported.",
+    "تصویر کی یہ قسم قابل قبول نہیں۔",
+    "نوع الصورة غير مدعوم."
+  ],
+  "gd_extension_required_for_square_conversion": [
+    "Square conversion requires PHP GD. Upload a square PNG instead.",
+    "مربع بنانے کے لیے PHP GD درکار ہے۔ مربع PNG اپ لوڈ کریں۔",
+    "التحويل إلى مربع يتطلب PHP GD. يمكنك رفع صورة PNG مربعة جاهزة."
+  ],
+  "image_conversion_failed": [
+    "Image conversion failed.",
+    "تصویر تبدیل نہیں ہو سکی۔",
+    "تعذّر تحويل الصورة."
+  ],
+  "openai_api_key_missing": [
+    "Add an OpenAI API key in settings.",
+    "ترتیبات میں OpenAI API کلید شامل کریں۔",
+    "أضف مفتاح OpenAI API في الإعدادات."
+  ],
+  "openai_response_incomplete": [
+    "OpenAI returned an incomplete response.",
+    "OpenAI سے نامکمل جواب موصول ہوا۔",
+    "وصل رد غير مكتمل من OpenAI."
+  ],
+  "openai_response_invalid_json": [
+    "The OpenAI response was not valid JSON.",
+    "OpenAI کا جواب درست JSON میں نہیں تھا۔",
+    "تعذّرت قراءة رد OpenAI بصيغة JSON."
+  ],
+  "openai_missing_field": [
+    "A required field is missing from the OpenAI response.",
+    "OpenAI کے جواب میں لازمی خانہ موجود نہیں۔",
+    "ينقص رد OpenAI حقل مطلوب."
+  ],
+  "openai_urdu_quality_review_required": [
+    "Review the quality of the Urdu translation.",
+    "اردو ترجمے کے معیار کا جائزہ لیں۔",
+    "راجع جودة الترجمة الأردية."
+  ],
+  "translation_lock_failed": [
+    "Could not reserve this translation task.",
+    "یہ ترجمہ ٹاسک مختص نہیں کیا جا سکا۔",
+    "تعذّر حجز مهمة الترجمة."
+  ],
+  "translation_in_progress": [
+    "Translation is already in progress.",
+    "ترجمہ پہلے سے جاری ہے۔",
+    "الترجمة قيد التنفيذ بالفعل."
+  ],
+  "product_changed_during_translation": [
+    "The product changed during translation. Review the latest version.",
+    "ترجمے کے دوران پروڈکٹ بدل گئی۔ تازہ ورژن دیکھیں۔",
+    "تغيّرت بيانات المنتج أثناء الترجمة. راجع أحدث نسخة."
+  ],
+  "invalid_article_id": [
+    "Check the article ID.",
+    "مضمون کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف المقال."
+  ],
+  "invalid_article_sections": [
+    "Check the article sections.",
+    "مضمون کے حصے چیک کریں۔",
+    "تحقق من أقسام المقال."
+  ],
+  "invalid_translation_response": [
+    "The translation response could not be processed.",
+    "ترجمے کا جواب استعمال نہیں کیا جا سکا۔",
+    "تعذّرت معالجة رد الترجمة."
+  ],
+  "article_section_count_mismatch": [
+    "The article section counts differ.",
+    "مضمون کے حصوں کی تعداد مختلف ہے۔",
+    "عدد أقسام المقال غير متطابق."
+  ],
+  "manual_urdu_translation_protected": [
+    "The manual Urdu translation is protected.",
+    "دستی اردو ترجمہ محفوظ ہے۔",
+    "الترجمة الأردية اليدوية محمية من الاستبدال."
+  ],
+  "https_required": [
+    "Use an HTTPS link.",
+    "HTTPS لنک استعمال کریں۔",
+    "استخدم رابط HTTPS."
+  ],
+  "unsupported_report": [
+    "This report is unavailable.",
+    "یہ رپورٹ دستیاب نہیں۔",
+    "هذا التقرير غير متاح."
+  ],
+  "too_many_rows": [
+    "Import no more than 3,500 rows at a time.",
+    "ایک بار میں زیادہ سے زیادہ 3,500 قطاریں درآمد کریں۔",
+    "استورد حتى 3,500 صف في المرة الواحدة."
+  ],
+  "invalid_input": [
+    "Check the entered data.",
+    "درج کیا گیا ڈیٹا چیک کریں۔",
+    "تحقق من البيانات المدخلة."
+  ],
+  "invalid_product_name": [
+    "Check the product name.",
+    "پروڈکٹ کا نام چیک کریں۔",
+    "تحقق من اسم المنتج."
+  ],
+  "wholesale_pack_required": [
+    "A wholesale carton needs at least two units.",
+    "تھوک کارٹن میں کم از کم دو یونٹ ضروری ہیں۔",
+    "يتطلب كرتون الجملة وحدتين على الأقل."
+  ],
+  "unknown_product_id": [
+    "Product not found.",
+    "پروڈکٹ نہیں ملی۔",
+    "لم يُعثر على المنتج."
+  ],
+  "invalid_email": [
+    "Enter a valid email address.",
+    "درست ای میل درج کریں۔",
+    "أدخل بريدًا إلكترونيًا صحيحًا."
+  ],
+  "missing_customer_name": [
+    "Enter the customer name.",
+    "صارف کا نام درج کریں۔",
+    "أدخل اسم العميل."
+  ],
+  "not_customer": [
+    "Select a customer account.",
+    "صارف کا اکاؤنٹ منتخب کریں۔",
+    "اختر حساب عميل."
+  ],
+  "email_mismatch": [
+    "The email addresses do not match.",
+    "ای میل پتے مطابقت نہیں رکھتے۔",
+    "عنوانا البريد الإلكتروني غير متطابقين."
+  ],
+  "missing_translated_field": [
+    "A translated field is missing.",
+    "ایک خانے کا ترجمہ موجود نہیں۔",
+    "ينقص أحد الحقول المترجمة."
+  ],
+  "translated_sections_count_mismatch": [
+    "The article section counts differ.",
+    "مضمون کے حصوں کی تعداد مختلف ہے۔",
+    "عدد أقسام المقال غير متطابق."
+  ],
+  "invalid_section": [
+    "Check the section.",
+    "حصہ چیک کریں۔",
+    "تحقق من القسم."
+  ],
+  "source_changed_during_translation": [
+    "The source changed during translation. Review it again.",
+    "ترجمے کے دوران اصل متن بدل گیا۔ دوبارہ جائزہ لیں۔",
+    "تغيّر النص الأصلي أثناء الترجمة. راجعه مجددًا."
+  ],
+  "manual_translation_protected": [
+    "The manual translation is protected.",
+    "دستی ترجمہ محفوظ ہے۔",
+    "الترجمة اليدوية محمية من الاستبدال."
+  ],
+  "bulk_unknown_type": [
+    "Select a supported import type.",
+    "درآمد کی درست قسم منتخب کریں۔",
+    "اختر نوع استيراد مدعومًا."
+  ],
+  "invalid_bulk_kind": [
+    "Select a supported import type.",
+    "درآمد کی درست قسم منتخب کریں۔",
+    "اختر نوع استيراد مدعومًا."
+  ],
+  "bulk_invalid_text": [
+    "Check the text for unsupported characters.",
+    "متن میں غیر مجاز حروف چیک کریں۔",
+    "تحقق من الأحرف غير المدعومة في النص."
+  ],
+  "bulk_expected_1_or_0": [
+    "Enter 1 or 0.",
+    "1 یا 0 درج کریں۔",
+    "أدخل 1 أو 0."
+  ],
+  "bulk_max_3000_rows": [
+    "Upload no more than 3,000 rows.",
+    "زیادہ سے زیادہ 3,000 قطاریں اپ لوڈ کریں۔",
+    "ارفع حتى 3,000 صف."
+  ],
+  "bulk_bad_row": [
+    "Check the row format.",
+    "قطار کا فارمیٹ چیک کریں۔",
+    "تحقق من تنسيق الصف."
+  ],
+  "bulk_invalid_action": [
+    "Choose a supported action.",
+    "درست کارروائی منتخب کریں۔",
+    "اختر إجراءً مدعومًا."
+  ],
+  "bulk_missing_identifier": [
+    "Enter a record ID.",
+    "ریکارڈ کی آئی ڈی درج کریں۔",
+    "أدخل معرّف السجل."
+  ],
+  "bulk_duplicate_record": [
+    "Duplicate record in this file.",
+    "اس فائل میں ریکارڈ دہرایا گیا ہے۔",
+    "السجل مكرر في الملف."
+  ],
+  "sku_not_found_or_ambiguous": [
+    "The SKU must match one product.",
+    "SKU سے صرف ایک پروڈکٹ ملنی چاہیے۔",
+    "يجب أن يطابق رمز SKU منتجًا واحدًا."
+  ],
+  "product_not_found_or_duplicate": [
+    "Product missing or duplicated.",
+    "پروڈکٹ غائب یا دہرائی گئی ہے۔",
+    "المنتج غير موجود أو مكرر."
+  ],
+  "bulk_product_sku_required": [
+    "Enter the product SKU.",
+    "پروڈکٹ کا SKU درج کریں۔",
+    "أدخل رمز الصنف SKU."
+  ],
+  "bulk_create_wholesale_requires_sku_name_carton": [
+    "Enter the SKU, name and units per carton.",
+    "SKU، نام اور فی کارٹن تعداد درج کریں۔",
+    "أدخل رمز الصنف والاسم وعدد الوحدات في الكرتون."
+  ],
+  "bulk_unknown_brand": [
+    "Select a valid brand.",
+    "درست برانڈ منتخب کریں۔",
+    "اختر علامة تجارية صحيحة."
+  ],
+  "bulk_unknown_category": [
+    "Select a valid category.",
+    "درست زمرہ منتخب کریں۔",
+    "اختر تصنيفًا صحيحًا."
+  ],
+  "bulk_invalid_packaging": [
+    "Check the packaging type.",
+    "پیکنگ کی قسم چیک کریں۔",
+    "تحقق من نوع التعبئة."
+  ],
+  "bulk_product_name_required": [
+    "Enter the product name.",
+    "پروڈکٹ کا نام درج کریں۔",
+    "أدخل اسم المنتج."
+  ],
+  "bulk_cannot_publish_non_wholesale": [
+    "Only wholesale items can be published.",
+    "صرف تھوک کی مصنوعات شائع کی جا سکتی ہیں۔",
+    "يمكن نشر أصناف الجملة فقط."
+  ],
+  "bulk_duplicate_sku": [
+    "This SKU is already in use.",
+    "یہ SKU پہلے سے استعمال ہو رہا ہے۔",
+    "رمز الصنف مستخدم بالفعل."
+  ],
+  "bulk_stock_cannot_be_cleared": [
+    "Enter a stock quantity.",
+    "اسٹاک کی تعداد درج کریں۔",
+    "أدخل كمية المخزون."
+  ],
+  "bulk_stock_below_reserved_orders": [
+    "Stock cannot be lower than reserved quantities.",
+    "اسٹاک محفوظ شدہ مقدار سے کم نہیں ہو سکتا۔",
+    "لا يمكن أن يقل المخزون عن الكميات المحجوزة."
+  ],
+  "bulk_image_source_not_found": [
+    "Source image not found.",
+    "اصل تصویر نہیں ملی۔",
+    "الصورة الأصلية غير موجودة."
+  ],
+  "bulk_image_unavailable": [
+    "Image unavailable.",
+    "تصویر دستیاب نہیں۔",
+    "الصورة غير متاحة."
+  ],
+  "bulk_customer_id_invalid": [
+    "Check the customer ID.",
+    "صارف کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف العميل."
+  ],
+  "bulk_customer_status_use_explicit_action": [
+    "Select an explicit action to change customer status.",
+    "صارف کی حیثیت بدلنے کے لیے کارروائی منتخب کریں۔",
+    "حدّد إجراءً لتغيير حالة العميل."
+  ],
+  "bulk_invalid_email": [
+    "Enter a valid email address.",
+    "درست ای میل درج کریں۔",
+    "أدخل بريدًا إلكترونيًا صحيحًا."
+  ],
+  "bulk_customer_name_company_required": [
+    "Enter the customer and company names.",
+    "صارف اور کمپنی کا نام درج کریں۔",
+    "أدخل اسم العميل واسم المنشأة."
+  ],
+  "bulk_invalid_warehouse": [
+    "Choose a valid warehouse.",
+    "درست گودام منتخب کریں۔",
+    "اختر مستودعًا صحيحًا."
+  ],
+  "bulk_duplicate_email": [
+    "Duplicate email address.",
+    "ای میل دہرائی گئی ہے۔",
+    "البريد الإلكتروني مكرر."
+  ],
+  "bulk_product_not_found": [
+    "Product not found.",
+    "پروڈکٹ نہیں ملی۔",
+    "لم يُعثر على المنتج."
+  ],
+  "bulk_category_invalid": [
+    "Select a valid category.",
+    "درست زمرہ منتخب کریں۔",
+    "اختر تصنيفًا صحيحًا."
+  ],
+  "bulk_article_invalid": [
+    "Check the article ID.",
+    "مضمون کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف المقال."
+  ],
+  "bulk_article_not_reviewed": [
+    "Review the article first.",
+    "پہلے مضمون کا جائزہ لیں۔",
+    "راجع المقال أولًا."
+  ],
+  "bulk_brand_not_found": [
+    "Select a valid brand.",
+    "درست برانڈ منتخب کریں۔",
+    "اختر علامة تجارية صحيحة."
+  ],
+  "invalid_preview_token": [
+    "Invalid preview link. Generate a new preview.",
+    "پیش منظر کا لنک درست نہیں۔ نیا پیش منظر بنائیں۔",
+    "رابط المعاينة غير صالح. أنشئ معاينة جديدة."
+  ],
+  "preview_storage_error": [
+    "Could not save the preview.",
+    "پیش منظر محفوظ نہیں ہو سکا۔",
+    "تعذّر حفظ المعاينة."
+  ],
+  "preview_missing_or_expired": [
+    "Preview unavailable or expired. Upload the file again.",
+    "پیش منظر دستیاب نہیں یا مدت ختم ہو گئی۔ فائل دوبارہ اپ لوڈ کریں۔",
+    "المعاينة غير متاحة أو منتهية الصلاحية. ارفع الملف مجددًا."
+  ],
+  "preview_forbidden": [
+    "You cannot access this preview.",
+    "آپ کو اس پیش منظر تک رسائی نہیں۔",
+    "لا تملك صلاحية فتح هذه المعاينة."
+  ],
+  "data_changed_since_preview_reupload": [
+    "Data changed since the preview. Upload the file again.",
+    "پیش منظر کے بعد ڈیٹا بدل گیا۔ فائل دوبارہ اپ لوڈ کریں۔",
+    "تغيّرت البيانات بعد المعاينة. ارفع الملف مجددًا."
+  ],
+  "media_source_missing": [
+    "Source media file missing.",
+    "اصل میڈیا فائل موجود نہیں۔",
+    "ملف الوسائط الأصلي غير موجود."
+  ],
+  "duplicate_id": [
+    "Duplicate ID.",
+    "آئی ڈی دہرائی گئی ہے۔",
+    "المعرّف مكرر."
+  ],
+  "title_required": [
+    "Enter a title.",
+    "عنوان درج کریں۔",
+    "أدخل عنوانًا."
+  ],
+  "invalid_order": [
+    "Check the display order.",
+    "نمائش کی ترتیب چیک کریں۔",
+    "تحقق من ترتيب العرض."
+  ],
+  "invalid_page": [
+    "Select a valid page.",
+    "درست صفحہ منتخب کریں۔",
+    "اختر صفحة صحيحة."
+  ],
+  "invalid_slug": [
+    "Check the page URL slug.",
+    "صفحے کے لنک کا آخری حصہ چیک کریں۔",
+    "تحقق من معرّف الصفحة في الرابط."
+  ],
+  "invalid_status": [
+    "Select a valid status.",
+    "درست حیثیت منتخب کریں۔",
+    "اختر حالة صحيحة."
+  ],
+  "content_required": [
+    "Add content first.",
+    "پہلے مواد شامل کریں۔",
+    "أضف المحتوى أولًا."
+  ],
+  "slug_exists": [
+    "This page URL is already in use.",
+    "یہ لنک پہلے سے استعمال ہو رہا ہے۔",
+    "رابط الصفحة مستخدم بالفعل."
+  ],
+  "revision_conflict": [
+    "A newer version exists. Refresh before editing.",
+    "نیا ورژن دستیاب ہے۔ ترمیم سے پہلے صفحہ تازہ کریں۔",
+    "توجد نسخة أحدث. حدّث الصفحة قبل التعديل."
+  ],
+  "page_limit": [
+    "Page limit reached.",
+    "صفحات کی حد پوری ہو گئی۔",
+    "بلغت الحد الأقصى للصفحات."
+  ],
+  "page_not_found": [
+    "Page not found.",
+    "صفحہ نہیں ملا۔",
+    "الصفحة غير موجودة."
+  ],
+  "invalid_navigation": [
+    "Check the navigation links.",
+    "نیویگیشن کے لنکس چیک کریں۔",
+    "تحقق من روابط التنقل."
+  ],
+  "url_required": [
+    "Enter a URL.",
+    "لنک درج کریں۔",
+    "أدخل رابطًا."
+  ],
+  "invalid_channel": [
+    "Select a valid channel.",
+    "درست چینل منتخب کریں۔",
+    "اختر قناة صحيحة."
+  ],
+  "channel_fields_required": [
+    "Complete the required channel fields.",
+    "چینل کے لازمی خانے پُر کریں۔",
+    "أكمل حقول القناة المطلوبة."
+  ],
+  "revision_not_found": [
+    "Version not found.",
+    "ورژن نہیں ملا۔",
+    "النسخة غير موجودة."
+  ],
+  "invalid_id": [
+    "Check the ID.",
+    "آئی ڈی چیک کریں۔",
+    "تحقق من المعرّف."
+  ],
+  "invalid_url": [
+    "Enter a valid URL.",
+    "درست لنک درج کریں۔",
+    "أدخل رابطًا صحيحًا."
+  ],
+  "invalid_list": [
+    "Check the list values.",
+    "فہرست کی قدریں چیک کریں۔",
+    "تحقق من قيم القائمة."
+  ],
+  "invalid_boolean": [
+    "Choose yes or no.",
+    "ہاں یا نہیں منتخب کریں۔",
+    "اختر نعم أو لا."
+  ],
+  "invalid_theme": [
+    "Choose a valid theme.",
+    "درست تھیم منتخب کریں۔",
+    "اختر مظهرًا صحيحًا."
+  ],
+  "invalid_color": [
+    "Check the color code.",
+    "رنگ کا کوڈ چیک کریں۔",
+    "تحقق من رمز اللون."
+  ],
+  "invalid_locales": [
+    "Check the selected languages.",
+    "منتخب زبانیں چیک کریں۔",
+    "تحقق من اللغات المحددة."
+  ],
+  "invalid_section_type": [
+    "Choose a valid section type.",
+    "حصے کی درست قسم منتخب کریں۔",
+    "اختر نوع قسم صحيحًا."
+  ],
+  "invalid_limit": [
+    "Check the limit.",
+    "حد چیک کریں۔",
+    "تحقق من الحد المحدد."
+  ],
+  "invalid_tone": [
+    "Check the selected style.",
+    "منتخب انداز چیک کریں۔",
+    "تحقق من النمط المختار."
+  ],
+  "permission_denied": [
+    "You do not have permission for this action.",
+    "آپ کو اس کارروائی کی اجازت نہیں۔",
+    "لا تملك صلاحية تنفيذ الإجراء."
+  ],
+  "invalid_identifier": [
+    "Check the ID.",
+    "آئی ڈی چیک کریں۔",
+    "تحقق من المعرّف."
+  ],
+  "invalid_role_id": [
+    "Check the role ID.",
+    "کردار کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف الدور."
+  ],
+  "protected_role": [
+    "This role is protected.",
+    "یہ کردار محفوظ ہے۔",
+    "هذا الدور محمي."
+  ],
+  "role_label_required": [
+    "Enter the role name.",
+    "کردار کا نام درج کریں۔",
+    "أدخل اسم الدور."
+  ],
+  "unknown_permission": [
+    "Permission not found.",
+    "اجازت نہیں ملی۔",
+    "الصلاحية غير موجودة."
+  ],
+  "user_not_found": [
+    "User not found.",
+    "صارف نہیں ملا۔",
+    "المستخدم غير موجود."
+  ],
+  "invalid_staff_role": [
+    "Choose a valid staff role.",
+    "ملازم کا درست کردار منتخب کریں۔",
+    "اختر دورًا صحيحًا للموظف."
+  ],
+  "admin_role_protected": [
+    "The admin role is protected.",
+    "منتظم کا کردار محفوظ ہے۔",
+    "دور المدير محمي."
+  ],
+  "cannot_change_own_role": [
+    "You cannot change your own role.",
+    "آپ اپنا کردار تبدیل نہیں کر سکتے۔",
+    "لا يمكنك تغيير دورك بنفسك."
+  ],
+  "name_required": [
+    "Enter a name.",
+    "نام درج کریں۔",
+    "أدخل الاسم."
+  ],
+  "email_exists": [
+    "This email is already registered.",
+    "یہ ای میل پہلے سے رجسٹرڈ ہے۔",
+    "البريد الإلكتروني مسجّل بالفعل."
+  ],
+  "cannot_suspend_self": [
+    "You cannot suspend your own account.",
+    "آپ اپنا اکاؤنٹ معطل نہیں کر سکتے۔",
+    "لا يمكنك إيقاف حسابك بنفسك."
+  ],
+  "cannot_remove_last_admin": [
+    "At least one administrator must remain.",
+    "کم از کم ایک منتظم باقی رہنا چاہیے۔",
+    "يجب الإبقاء على مدير واحد على الأقل."
+  ],
+  "password_min_12": [
+    "Use at least 12 characters for the password.",
+    "پاس ورڈ میں کم از کم 12 حروف رکھیں۔",
+    "استخدم كلمة مرور من 12 حرفًا على الأقل."
+  ],
+  "invalid_flow_id": [
+    "Check the workflow ID.",
+    "ورک فلو کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف المسار."
+  ],
+  "flow_name_required": [
+    "Enter a workflow name.",
+    "ورک فلو کا نام درج کریں۔",
+    "أدخل اسم المسار."
+  ],
+  "invalid_steps": [
+    "Check the workflow steps.",
+    "ورک فلو کے مراحل چیک کریں۔",
+    "تحقق من خطوات المسار."
+  ],
+  "invalid_stage": [
+    "Check the stage.",
+    "مرحلہ چیک کریں۔",
+    "تحقق من المرحلة."
+  ],
+  "invalid_assignee_type": [
+    "Choose a valid assignee type.",
+    "درست ذمہ دار کی قسم منتخب کریں۔",
+    "اختر نوعًا صحيحًا للمسؤول."
+  ],
+  "unknown_role": [
+    "Role not found.",
+    "کردار نہیں ملا۔",
+    "الدور غير موجود."
+  ],
+  "unknown_employee": [
+    "Employee not found.",
+    "ملازم نہیں ملا۔",
+    "الموظف غير موجود."
+  ],
+  "customer_activation_permission_required": [
+    "Customer activation permission required.",
+    "صارف کو فعال کرنے کی اجازت درکار ہے۔",
+    "يلزم الحصول على صلاحية تفعيل العملاء."
+  ],
+  "merchant_case_not_found": [
+    "Merchant application not found.",
+    "تاجر کی درخواست نہیں ملی۔",
+    "طلب التاجر غير موجود."
+  ],
+  "company_required": [
+    "Enter a company name.",
+    "کمپنی کا نام درج کریں۔",
+    "أدخل اسم المنشأة."
+  ],
+  "flow_not_found": [
+    "Workflow not found.",
+    "ورک فلو نہیں ملا۔",
+    "المسار غير موجود."
+  ],
+  "customer_link_requires_manager": [
+    "A manager must link the customer account.",
+    "صارف کا اکاؤنٹ صرف مینیجر جوڑ سکتا ہے۔",
+    "ربط حساب العميل يتطلب مديرًا."
+  ],
+  "invalid_customer_link": [
+    "Check the linked customer account.",
+    "منسلک صارف کا اکاؤنٹ چیک کریں۔",
+    "تحقق من حساب العميل المرتبط."
+  ],
+  "case_locked": [
+    "This application is locked.",
+    "یہ درخواست مقفل ہے۔",
+    "الطلب مقفل."
+  ],
+  "invalid_document_kind": [
+    "Select a valid document type.",
+    "دستاویز کی درست قسم منتخب کریں۔",
+    "اختر نوع مستند صحيحًا."
+  ],
+  "document_upload_failed": [
+    "Document upload failed.",
+    "دستاویز اپ لوڈ نہیں ہو سکی۔",
+    "تعذّر رفع المستند."
+  ],
+  "document_max_5mb": [
+    "Upload a document up to 5 MB.",
+    "5 MB تک کی دستاویز اپ لوڈ کریں۔",
+    "ارفع مستندًا لا يتجاوز 5 ميجابايت."
+  ],
+  "document_limit_reached": [
+    "Document limit reached.",
+    "دستاویزات کی حد پوری ہو گئی۔",
+    "بلغت الحد الأقصى للمستندات."
+  ],
+  "document_read_failed": [
+    "Could not read the document.",
+    "دستاویز پڑھی نہیں جا سکی۔",
+    "تعذّرت قراءة المستند."
+  ],
+  "unsupported_document_type": [
+    "Document type unsupported.",
+    "دستاویز کی قسم قابل قبول نہیں۔",
+    "صيغة المستند غير مدعومة."
+  ],
+  "invalid_pdf": [
+    "Upload a valid PDF.",
+    "درست PDF اپ لوڈ کریں۔",
+    "ارفع ملف PDF صالحًا."
+  ],
+  "invalid_case_status": [
+    "Check the application status.",
+    "درخواست کی حیثیت چیک کریں۔",
+    "تحقق من حالة الطلب."
+  ],
+  "document_required": [
+    "Attach the required document.",
+    "لازمی دستاویز منسلک کریں۔",
+    "أرفق المستند المطلوب."
+  ],
+  "case_not_awaiting_approval": [
+    "This application is not awaiting approval.",
+    "یہ درخواست منظوری کی منتظر نہیں۔",
+    "الطلب ليس في انتظار الاعتماد."
+  ],
+  "not_assigned_to_you": [
+    "This application is assigned to someone else.",
+    "یہ درخواست آپ کو تفویض نہیں ہوئی۔",
+    "الطلب غير مسند إليك."
+  ],
+  "cannot_approve_own_case": [
+    "You cannot approve your own application.",
+    "آپ اپنی درخواست منظور نہیں کر سکتے۔",
+    "لا يمكنك اعتماد طلبك بنفسك."
+  ],
+  "invalid_decision": [
+    "Select a valid decision.",
+    "درست فیصلہ منتخب کریں۔",
+    "اختر قرارًا صحيحًا."
+  ],
+  "reason_required": [
+    "Enter the reason.",
+    "وجہ درج کریں۔",
+    "أدخل السبب."
+  ],
+  "invalid_credit_limit": [
+    "Check the credit limit.",
+    "کریڈٹ کی حد چیک کریں۔",
+    "تحقق من الحد الائتماني."
+  ],
+  "document_not_found": [
+    "Document not found.",
+    "دستاویز نہیں ملی۔",
+    "المستند غير موجود."
+  ],
+  "bulk_file_max_10mb": [
+    "Upload a file up to 10 MB.",
+    "10 MB تک کی فائل اپ لوڈ کریں۔",
+    "ارفع ملفًا لا يتجاوز 10 ميجابايت."
+  ],
+  "bulk_requires_csv_or_xlsx": [
+    "Upload a CSV or XLSX file.",
+    "CSV یا XLSX فائل اپ لوڈ کریں۔",
+    "ارفع ملف CSV أو XLSX."
+  ],
+  "bulk_no_rows": [
+    "The file contains no data rows.",
+    "فائل میں ڈیٹا کی کوئی قطار نہیں۔",
+    "لا يحتوي الملف على صفوف بيانات."
+  ],
+  "duplicate_headers": [
+    "Remove duplicate column headings.",
+    "کالموں کے دہرائے گئے عنوانات ہٹائیں۔",
+    "أزل عناوين الأعمدة المكررة."
+  ],
+  "invalid_download": [
+    "Invalid download request.",
+    "ڈاؤن لوڈ کی درخواست درست نہیں۔",
+    "طلب التنزيل غير صالح."
+  ],
+  "template_missing": [
+    "Template not found.",
+    "ٹیمپلیٹ نہیں ملا۔",
+    "القالب غير موجود."
+  ],
+  "missing_excel_file": [
+    "Select an Excel file.",
+    "ایکسل فائل منتخب کریں۔",
+    "اختر ملف Excel."
+  ],
+  "select_1_to_100": [
+    "Select 1 to 100 records.",
+    "1 سے 100 ریکارڈ منتخب کریں۔",
+    "اختر من سجل واحد إلى 100 سجل."
+  ],
+  "invalid_selected_action": [
+    "Choose a supported action.",
+    "درست کارروائی منتخب کریں۔",
+    "اختر إجراءً مدعومًا."
+  ],
+  "invalid_selected_record": [
+    "Check the selected record.",
+    "منتخب ریکارڈ چیک کریں۔",
+    "تحقق من السجل المحدد."
+  ],
+  "selected_action_not_supported": [
+    "Action unavailable for this selection.",
+    "منتخب ریکارڈز کے لیے یہ کارروائی دستیاب نہیں۔",
+    "الإجراء غير متاح لهذا التحديد."
+  ],
+  "invalid_bulk_action": [
+    "Choose a supported action.",
+    "درست کارروائی منتخب کریں۔",
+    "اختر إجراءً مدعومًا."
+  ],
+  "invalid_google_verification": [
+    "Check the Google verification code.",
+    "گوگل تصدیقی کوڈ چیک کریں۔",
+    "تحقق من رمز إثبات الملكية في Google."
+  ],
+  "invalid_ga4_id": [
+    "Check the GA4 measurement ID.",
+    "GA4 پیمائش کی آئی ڈی چیک کریں۔",
+    "تحقق من معرّف قياس GA4."
+  ],
+  "confirm_paid_api_cost": [
+    "Confirm the API charge before continuing.",
+    "جاری رکھنے سے پہلے API کی لاگت کی تصدیق کریں۔",
+    "أكّد تكلفة استخدام API قبل المتابعة."
+  ],
+  "review_required": [
+    "A review is required first.",
+    "پہلے جائزہ درکار ہے۔",
+    "المراجعة مطلوبة أولًا."
+  ],
+  "invalid_action": [
+    "Choose a supported action.",
+    "درست کارروائی منتخب کریں۔",
+    "اختر إجراءً مدعومًا."
+  ],
+  "document_file_missing": [
+    "Select a document file.",
+    "دستاویز کی فائل منتخب کریں۔",
+    "اختر ملف المستند."
+  ],
+  "upload_too_large": [
+    "The upload exceeds the allowed size.",
+    "فائل کا حجم مقررہ حد سے زیادہ ہے۔",
+    "حجم الملف يتجاوز الحد المسموح."
+  ],
+  "invalid_translation_kind": [
+    "Choose a supported translation type.",
+    "ترجمے کی درست قسم منتخب کریں۔",
+    "اختر نوع ترجمة مدعومًا."
+  ],
+  "login_required": [
+    "Sign in to continue.",
+    "جاری رکھنے کے لیے سائن ان کریں۔",
+    "سجّل الدخول للمتابعة."
+  ],
+  "forbidden": [
+    "You do not have permission for this action.",
+    "آپ کو اس کارروائی کی اجازت نہیں۔",
+    "لا تملك صلاحية تنفيذ الإجراء."
+  ],
+  "unauthorized": [
+    "Sign in with an authorized account.",
+    "مجاز اکاؤنٹ سے سائن ان کریں۔",
+    "سجّل الدخول بحساب مخوّل."
+  ]
+}

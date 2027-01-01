@@ -1,0 +1,115 @@
+/* Component styling is scoped to the management workspace. */
+@font-face{font-family:RomaInter;src:url('/business/assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:RomaArabic;src:url('/business/assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+body.roma-legacy-admin{
+  --roma-font:RomaInter,RomaArabic,Arial,sans-serif;
+  --cc-green:#087552;--cc-line:#dce7ef;--cc-radius:17px;--cc-shadow:0 4px 14px #163a4c05;
+  --cc-ink:#172f3c;--cc-muted:#536c7a;
+  margin:0;padding:0;background:#f5f8fa;color:#182f3b;line-height:1.65;text-align:start;
+  font-family:var(--roma-font)!important;font-size:15px;min-width:0;
+}
+body.roma-legacy-admin *,body.roma-legacy-admin *::after,body.roma-legacy-admin *::before{box-sizing:border-box}
+body.roma-legacy-admin :is(button,select,textarea,input,a,h1,h2,h3,h4,p,table,small,summary,label){font-family:var(--roma-font)!important;letter-spacing:normal}
+body.roma-legacy-admin :where(button,a,summary,select):focus-visible{outline:3px solid #158065;outline-offset:3px}
+body.roma-legacy-admin .desk-top{align-items:center;color:var(--staff-ink);margin:0;max-width:none;border-radius:0;width:100%}
+body.roma-legacy-admin .desk-top .desk-top-actions select{font-size:14px;font-weight:600;width:114px;min-width:0;padding:6px 9px;appearance:auto}
+body.roma-legacy-admin .desk-brand{padding:0;margin:0;background:none;box-shadow:none;min-width:0}
+body.roma-legacy-admin .desk-brand img{display:block;object-fit:contain;max-width:100%}
+body.roma-legacy-admin .staff-toggle{margin:0;min-height:0;min-width:0;box-shadow:none}
+body.roma-legacy-admin .roma-symbol{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor}
+body.roma-legacy-admin .staff-rail-head{font-size:16px}
+body.roma-legacy-admin #staffSidebar{position:static;border:0;box-shadow:none;margin:0;padding:0}
+body.roma-legacy-admin #staffSidebar :is(nav,.roma-control-group){position:static;width:auto;display:block;padding:0;margin:0;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;text-align:start}
+body.roma-legacy-admin #staffSidebar h2{margin-block-start:12px;padding-top:14px;border-top:1px solid var(--staff-line)}
+body.roma-legacy-admin #staffSidebar summary{background:transparent;min-height:44px;padding:8px 10px}
+body.roma-legacy-admin #staffSidebar summary:hover{background:#edf7f3}
+body.roma-legacy-admin #staffSidebar details:not([open])>a{display:none}
+body.roma-legacy-admin #staffSidebar a{font-family:var(--roma-font);text-align:start;line-height:1.6;letter-spacing:normal}
+body.roma-legacy-admin #staffSidebar .legacy-tip{color:#536d76;text-align:start;background:#f2f8f7;padding:12px;font-size:.78rem;line-height:1.75;border-radius:12px;margin:18px 0 0}
+body.roma-legacy-admin #staffSidebar .cc-icon{fill:none;stroke:currentColor;stroke-width:1.75}
+body.roma-legacy-admin #staffSidebar .cc-dirty-mark{margin-inline-start:auto;background:#d88423}
+body.legacy-ready :is(#cc-sidebar,#cc-menu-toggle,#cc-sidebar-overlay,.ops-side,.cms-side,.studio-layout>.sidebar),
+body.legacy-ready>header.top,body.legacy-ready[data-legacy-tool=google-integrations]>header:not(.desk-top),
+body.legacy-ready[data-legacy-tool=localization-release]>main>nav,
+body.legacy-ready[data-legacy-tool=localization-release]>main>header>a{display:none!important}
+body.legacy-ready .legacy-work{display:block;width:auto;max-width:none;min-width:0;padding:0;margin:0;min-height:0}
+body.legacy-ready[data-staff-docked]>.legacy-work{margin-inline:var(--rail-width) 0}
+body.legacy-ready :is(main.ops-main,main.cms-main,main.content,main.cc-main,main.legacy-work){
+  display:block;min-width:0;width:100%;max-width:1680px;padding:clamp(18px,2vw,34px);margin:0 auto;
+}
+body.legacy-ready>main.legacy-work{width:auto;max-width:none}
+body.roma-legacy-admin .cc-topbar{top:var(--staff-bar,0px);height:auto;min-height:58px;padding:8px clamp(14px,2vw,32px);gap:12px;flex-wrap:wrap}
+body.roma-legacy-admin :is(.cc-topbar-actions,.cc-topbar-start,.hero-actions,.panel-heading,.section-head,.head-line,.ops-panel-head,.cc-page-header,.cc-card-head,.cc-module-head,.cc-toolbar,.cc-hero-actions,.lp-pages,.lp-actions,.buttons,.cc-action-row,.cc-header-actions){flex-wrap:wrap;min-width:0;max-width:100%;gap:10px}
+body.roma-legacy-admin :is(.cms-head,.ops-header,.studio-layout .top,main.legacy-work>header,.cc-hero,.hero){
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:none;color:var(--staff-ink,#192f3c);box-shadow:none;border:0;position:static;min-height:0;height:auto;
+  margin:0 0 22px;padding:0;text-align:start
+}
+body.roma-legacy-admin :is(.cms-head,.ops-header,.studio-layout .top,.cc-hero,.hero,main>header) :is(small,.eyebrow,.cc-hero-kicker){color:#087755;font-size:12px;line-height:1.6;font-weight:700;letter-spacing:.025em}
+body.roma-legacy-admin main :is(h1,h2,h3),body.roma-legacy-admin .cc-hero-copy h1{color:#162f3c;text-align:start;line-height:1.5;overflow-wrap:anywhere}
+body.roma-legacy-admin main h1{font-size:clamp(23px,2.15vw,35px);font-weight:790;margin:4px 0}
+body.roma-legacy-admin main h2{font-size:clamp(18px,1.46vw,23px);font-weight:730}
+body.roma-legacy-admin :is(.cms-head,.ops-header,.studio-layout .top,.cc-hero,.hero) p{color:#526b79;line-height:1.8;max-width:74ch;margin:4px 0}
+body.roma-legacy-admin :is(.ops-who,.cms-user,.studio-layout .top .pill){border:1px solid #dbe9e4;border-radius:12px;padding:6px 12px;color:#12654e;background:#eff8f4;font-weight:620;max-width:100%;overflow-wrap:anywhere}
+body.roma-legacy-admin :is(.panel,.ops-panel,.cc-card,.cc-stat,.kpi,.ops-kpis>div,.stats>div,.asset-card,.product-card,.bulk-type,.bulk-item,.download,.lp-stats>div),
+body.roma-legacy-admin[data-legacy-tool=google-integrations] main section,
+body.roma-legacy-admin[data-legacy-tool=localization-release] main section{
+  min-width:0;border:1px solid #dce7ee;border-radius:17px;box-shadow:0 4px 14px #122d4005;
+  background:#fff;color:#192f3c;text-align:start;overflow-wrap:anywhere;
+}
+body.roma-legacy-admin :is(.panel,.ops-panel){padding:clamp(15px,1.55vw,26px);margin-block-end:18px}
+body.roma-legacy-admin :is(.kpi,.ops-kpis>div,.stats>div,.lp-stats>div){padding:18px;border-block-start:3px solid #138463;background:linear-gradient(125deg,#effaf5,#fff)}
+body.roma-legacy-admin :is(.kpi,.ops-kpis>div,.stats>div,.lp-stats>div):nth-child(even){border-block-start-color:#377ac7;background:linear-gradient(125deg,#eef6ff,#fff)}
+body.roma-legacy-admin :is(.kpis,.ops-kpis,.stats,.lp-stats,.download-grid,.bulk-types){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+body.roma-legacy-admin :is(.cc-button,.ops-btn,.btn,.button,.buttons button,button#publish,button[type=submit]:not(.side-link)){
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;height:auto;
+  line-height:1.55;white-space:normal;text-align:center;font-size:14px;font-weight:680;
+  padding:10px 16px;border-radius:12px;max-width:100%;text-decoration:none;cursor:pointer;
+}
+body.roma-legacy-admin :is(.cc-button-primary,.ops-btn,.btn,.button,.buttons button,button#publish,button[type=submit]):not(.secondary,.light,.outline,.ghost,.danger,.warn,.dangerous,.delete,.link-button,.cc-button-light,.cc-button-danger,.small.secondary,[disabled],.muted,.side-link,.red){background:#087552;border:1px solid #087552;color:#fff;box-shadow:0 3px 8px #0c71561a}
+body.roma-legacy-admin :is(.cc-button-light,.ops-btn,.btn,.button):is(.cc-button-light,.secondary,.ghost,.light,.outline){background:#fff;border:1px solid #c7dcd6;color:#08634d}
+body.roma-legacy-admin :is(.cc-button,.ops-btn,.button,.btn,button):disabled{cursor:not-allowed;opacity:.62}
+body.roma-legacy-admin :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=color],[type=range]),select,textarea):not([hidden]){
+  min-width:0;max-width:100%;border-radius:11px;border:1px solid #cddde5;min-height:43px;
+  font-size:14px;color:#213c4a;background-color:#fff;line-height:1.55;
+}
+body.roma-legacy-admin :is(select,input,textarea):focus-visible{outline:3px solid #0c88542d;border-color:#138260}
+body.roma-legacy-admin :is(input[type=checkbox],input[type=radio]){accent-color:#087653}
+body.roma-legacy-admin :is(.table-wrap,.cc-table-wrap,.ops-table){overflow-x:auto;max-width:100%;min-width:0;overscroll-behavior-inline:contain}
+body.roma-legacy-admin table :is(th,td){text-align:start;line-height:1.65;border-color:#e2ebef}
+body.roma-legacy-admin table th{background:#eff5f8;color:#364f5c;font-size:13px;font-weight:700}
+body.roma-legacy-admin table td{font-size:14px}
+body.roma-legacy-admin main :where(section,header,article,div,form,fieldset,label){min-width:0}
+body.roma-legacy-admin main :where(p,code,h1,h2,h3,label){overflow-wrap:anywhere}
+body.roma-legacy-admin main :where(input[type=file],img,iframe,pre,video){max-width:100%}
+body.roma-legacy-admin [hidden]{display:none!important}
+html[dir=ltr] body.roma-legacy-admin :is(.ops-header,.cms-head,.top,main label,.cc-side-label,.cc-action,.cc-card,.cc-section-item,.cc-button,.cc-field,.cc-breadcrumbs){text-align:start}
+html[dir=ltr] body.roma-legacy-admin .cc-breadcrumb-arrow{transform:scaleX(-1)}
+html.cc-embedded body.roma-legacy-admin :is(.cms-side,.ops-side,.studio-layout .sidebar,.top-inner){padding:10px 14px!important;box-shadow:none}
+html.cc-embedded body.roma-legacy-admin :is(.cms-side,.ops-side,.studio-layout .sidebar,.top-inner) nav{display:flex!important;flex-wrap:nowrap!important;gap:6px;overflow:auto!important;max-width:100%;padding:3px 0}
+html.cc-embedded body.roma-legacy-admin :is(.cms-side,.ops-side,.studio-layout .sidebar,.top-inner) nav a{flex:none!important;white-space:nowrap!important;min-height:42px;line-height:1.55;display:inline-flex;align-items:center;color:#244752!important;border:1px solid #dde8ed;border-radius:10px;padding:8px 13px!important}
+html.cc-embedded body.roma-legacy-admin :is(.cms-side,.ops-side,.studio-layout .sidebar,.top-inner) nav a:is(.on,.current,.active){background:#087552!important;color:white!important}
+html.cc-embedded body.roma-legacy-admin :is(main.content,main.wrap,body>main){padding:16px!important;max-width:100%;margin:auto}
+@media(max-width:1140px){
+  body.roma-legacy-admin :is(.ops-grid,.duo,.split-grid,.cc-dashboard-grid,.cc-edit-layout,.cc-page-layout,.detail-grid){grid-template-columns:minmax(0,1fr)}
+  body.roma-legacy-admin .cc-topbar{position:static}
+}
+@media(max-width:760px){
+  body.roma-legacy-admin .desk-top .desk-top-actions select{width:91px;padding-inline:4px;font-size:13px}
+  body.legacy-ready :is(main.ops-main,main.cms-main,main.content,main.cc-main,main.legacy-work){padding:14px}
+  body.roma-legacy-admin .cc-topbar{gap:6px;padding:10px 14px}
+  body.roma-legacy-admin :is(.cms-head,.ops-header,.studio-layout .top,.cc-hero,.hero,main.legacy-work>header){gap:8px;margin-block:2px 14px}
+  body.roma-legacy-admin :is(.cols,.ops-two,.form-grid,.cc-form-grid,.cc-grid,.bulk-upload,.bulk-downloads,.upload-grid,.filter-bar,.locale-grid,.tr-controls,.lp-actions,.cc-layout,.bulk-quick,.ops-grid,.editor-top,.cc-quick-grid,.cc-hero){grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
+  body.roma-legacy-admin :is(.kpis,.ops-kpis,.lp-stats,.stats,.bulk-types){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body.roma-legacy-admin :is(.ops-kpis>div,.kpi,.stats>div,.lp-stats>div){padding:12px}
+  body.roma-legacy-admin main :is(.ops-inline,.ops-steps,.ops-chips,.pager,.bulk-search,.lp-toggle,.tr-flags,.inline-filter,.lang-pills,.section-heading,.panel-heading){flex-wrap:wrap;gap:8px}
+  body.roma-legacy-admin :is(.cc-module-frame,.cc-module-card){max-width:100%;min-width:0}
+  body.roma-legacy-admin main table:not(.cc-table):not(.ops-table table):not(.table-wrap table){max-width:100%;display:block;overflow-x:auto}
+  body.roma-legacy-admin main :is(select,input:not([type=checkbox],[type=radio]),textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body.roma-legacy-admin :is(.cc-button,.btn,.button,.ops-btn,button,select,input){transition:background-color .16s,border-color .16s,box-shadow .16s,color .16s}
+}
+@media(hover:hover){
+  body.roma-legacy-admin :is(.cc-button,.ops-btn,.btn,.button,button[type=submit]):not(:disabled):hover{box-shadow:0 3px 11px #0a584223;filter:brightness(.96);transform:none}
+}
