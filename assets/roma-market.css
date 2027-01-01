@@ -135,9 +135,21 @@ html[lang=ar]:root { --roma-font:Tajawal,"Segoe UI",Arial,sans-serif; }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-bottom .round-btn {
   display: flex; justify-content: center; align-items: center; gap: .45rem; min-height: 44px; height: auto; width: 100%; flex: 1 1 auto;
   padding: .55rem; background: #e4f6ee; color: #056044; border: 1px solid #bce7d5; border-radius: 11px; font-size: .88rem;
+  /* The legacy arrow used to rotate with its card. Keep the labelled link level. */
+  transform: none; transition: none;
 }
-:is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-bottom .round-btn:is(:hover,:focus-visible) {
-  background: var(--browse-green); border-color: var(--browse-green); color: white;
+@media (prefers-reduced-motion:no-preference) {
+  :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-bottom .round-btn {
+    transition: background-color .16s ease-out, color .16s ease-out, border-color .16s ease-out, box-shadow .16s ease-out;
+  }
+}
+@media (hover:hover) and (pointer:fine) {
+  :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card:hover .p-bottom .round-btn {
+    background: #d4f1e5; border-color: #7ecab0; color: #064e3d;
+  }
+}
+:is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card .p-bottom .round-btn:is(:hover,:focus-visible,:active) {
+  background: #076b4c; border-color: #076b4c; color: white; box-shadow: 0 3px 9px #075b421c;
 }
 :is(.roma-catalog-stable,body.roma-catalog-product) .product-grid .p-card:focus-within { outline: 2px solid #087451; outline-offset: 1px; }
 :is(.roma-catalog-stable,body.roma-catalog-product) .p-media:focus-visible { outline-offset: -4px; }
