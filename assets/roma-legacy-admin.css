@@ -274,3 +274,29 @@ html.cc-embedded body.roma-legacy-admin :is(main.content,main.wrap,body>main){pa
 @media(hover:hover){
   body.roma-legacy-admin :is(.cc-button,.ops-btn,.btn,.button,button[type=submit]):not(:disabled):hover{box-shadow:0 3px 11px #0a584223;filter:brightness(.96);transform:none}
 }
+
+/* Keep labels and hit targets intact when translations wrap. */
+body.roma-legacy-admin[data-legacy-tool=studio] main td a[href*="tab=articles"]{
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:72px;min-height:44px;
+  padding:8px 12px;border-radius:11px;background:#eef8f3;color:#08634d;border:1px solid #cce4d8;font-weight:650
+}
+body.roma-legacy-admin[data-legacy-tool=studio] main td a[href*="tab=articles"]:hover{background:#d9f1e6}
+body.roma-legacy-admin :is(.cc-save-status,.cc-topbar,.cc-breadcrumb,.cc-current-label,.cc-module-toolbar,.cc-module-toolbar .cc-button,.cc-dateline,.ops-kpis span,.kpi span,.stats span){font-size:13px;line-height:1.6}
+body.roma-legacy-admin :is(.cc-page-header p,.cc-hero p,.panel p,.ops-panel p,.cc-card-header p,.cc-form-field label,.cc-field label){font-size:15px;line-height:1.85;color:#465f70}
+body.roma-legacy-admin .cc-page-header h1{font-size:clamp(24px,2vw,34px)}
+body.roma-legacy-admin .cc-hero{background:linear-gradient(118deg,#effaf6,#fff 68%);border:1px solid #d9e9e4;border-radius:18px;padding:clamp(16px,1.6vw,26px)}
+body.roma-legacy-admin .cc-hero-copy{flex:1 1 320px;min-width:0}
+body.roma-legacy-admin .cc-hero-copy h2{margin:4px 0 8px}
+body.roma-legacy-admin .cc-hero-copy p{margin-bottom:14px}
+body.roma-legacy-admin .cc-hero-buttons{flex-wrap:wrap;gap:10px}
+body.roma-legacy-admin .cc-module-toolbar{flex-wrap:wrap;gap:8px}
+body.roma-legacy-admin .cc-module-toolbar .cc-button{min-height:44px}
+body.roma-legacy-admin .cc-visit-button{min-width:44px}
+body.roma-legacy-admin #staffSidebar :is(.cc-nav-item,.roma-control-link){font-size:.91rem}
+@media(max-width:680px){
+ body.roma-legacy-admin .cc-hero-art{display:none}
+ body.roma-legacy-admin .cc-visit-button{width:auto;padding-inline:10px}
+ body.roma-legacy-admin .cc-visit-button span{display:inline}
+ body.roma-legacy-admin .cc-hero-buttons .cc-button{flex:1 1 138px;font-size:14px}
+ body.roma-legacy-admin .cc-page-header p,body.roma-legacy-admin .cc-hero p{font-size:14px}
+}

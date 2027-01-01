@@ -56,11 +56,11 @@
   patterns.sort((a,b)=>b.parts.join('').length-a.parts.join('').length);
   function translate(value,errors=false) {
     const key=normalize(value);
-    if(key.startsWith('✓ ') && !map.has(key)) return value.replace(key.slice(2),()=>translate(key.slice(2),errors));
+    if(key.startsWith('✓ ') && !map.has(key)) return '✓ '+translate(key.slice(2),errors);
     if(!key || key.length>1800) return value;
     const lookup=k=>map.get(k)??(errors && Object.hasOwn(data.errors,k)?pick(k,data.errors[k]):k);
     let text=lookup(key);
-    if(!map.has(key)&&/[\u0600-\u06ff]/.test(key)){
+    if(!map.has(key)&&(/[\u0600-\u06ff]/.test(key)||key.startsWith('ADMIN · '))){
       for(const {re,label,order,parts} of patterns) {
         if(!parts.every(part=>key.includes(part))) continue;
         const m=re.exec(key);
@@ -117,6 +117,7 @@
   function prepare(el){
     if(!el || el.nodeType!==1) return;
     if(el.matches('a[href]')) linkLocale(el);
+    if(el.matches('.cc-visit-button') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label',t('عرض الموقع','View site','ویب سائٹ دیکھیں'));
     if(el.matches('form') && adminPath.test(path) && !portal){
       const target=new URL(el.getAttribute('action')||location.href,location.href);
       const key=studio?'ui_lang':'lang';
