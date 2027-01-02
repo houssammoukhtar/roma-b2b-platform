@@ -126,7 +126,6 @@ footer#contact{background:#002e26;color:#fff}
   .foot-section a{padding-block:6px}
   .foot-section.direct a{min-height:44px}
   .brandlinks{column-gap:8px}
-  .control button.playback{background:#ffffff1a}
   .rack .logos img{max-height:44px}
   .figures dl>div:nth-child(3){padding-inline-end:0}
 }
@@ -148,4 +147,64 @@ footer#contact{background:#002e26;color:#fff}
   .buttons .lightbtn{padding-inline:13px}
   .words .plain{font-size:13px}
   .bottom .back{margin-inline-start:0}
+}
+
+/* Keep brand color at the product end of narrow slides, away from text and navigation. */
+@media(max-width:720px){
+  .show{
+    --mobile-ink:#11382e;
+    --mobile-green:#1c6249;
+    background:#f1f6ed;
+    color:var(--mobile-ink)
+  }
+  .stage .scene{
+    --mist:#f1f6ed;--tint:#deecd9;--halo:#bcdabc;--accent:#1c6249;
+    background:linear-gradient(180deg,var(--mist) 0%,var(--mist) 31%,var(--tint) 90%);
+  }
+  .stage .sante{--mist:#fff7f3;--tint:#f7e4de;--halo:#f3beb4;--accent:#8a2b44}
+  .stage .konn{--mist:#faf6ef;--tint:#eee4d5;--halo:#dac19f;--accent:#6b4827}
+  .stage .oggi{--mist:#f7f7fc;--tint:#e8e9f6;--halo:#c6c9ed;--accent:#433b83}
+  .stage .holy{--mist:#fff8f2;--tint:#fbe5d7;--halo:#f4baa1;--accent:#963a21}
+  .stage .ponca{--mist:#fcf8ed;--tint:#f2e8cd;--halo:#e9ce8f;--accent:#78501e}
+  .stage .yummy{--mist:#f3faf9;--tint:#deefee;--halo:#addcda;--accent:#115769}
+  .stage .scene:before{content:none}
+  .show .kicker,.show .words em{color:var(--accent)}
+  .show .words p{color:#3b554a;text-wrap:balance}
+  .show .words h1 em{margin-inline-start:.07em}
+  .show .lightbtn{color:#fff;background:var(--mobile-green)}
+  .show .lightbtn:is(:hover,:active){background:var(--mobile-ink)}
+  .show .plain{color:var(--mobile-ink)}
+  .show .plain:hover{color:var(--mobile-green)}
+  .show :is(button,a):focus-visible{outline-color:var(--mobile-green)}
+  .stage .art{margin-block:12px 8px}
+  .stage .sun{background:linear-gradient(145deg,#ffffffbf,transparent 75%),var(--halo);box-shadow:none}
+  .stage .motion{color:var(--accent);opacity:.36}
+  .stage .motion g[stroke]{opacity:.65}
+  .stage .art img{filter:drop-shadow(0 12px 9px #19312921)}
+  .stage .art:after{background:radial-gradient(closest-side,#19312940,transparent);filter:blur(8px)}
+  .stage .yummy .sun{background:#ffffffbb}
+  .stage .yummy img{filter:none}
+  .stage .konn .art{width:min(96%,425px);aspect-ratio:1.16}
+  .stage .konn .motion{display:block}
+  .stage .konn .art img{
+    mask-image:none;inset:0;margin:auto;width:78%;height:auto;aspect-ratio:1;
+    object-fit:cover;object-position:54% center;border-radius:50%
+  }
+  .show .control button{
+    color:var(--mobile-ink);background:#ffffffc9;border-color:#11382e4d;width:44px;height:44px
+  }
+  .show .control button.playback{background:var(--mobile-green);border-color:var(--mobile-green);color:white}
+  .show .control button:is(:hover,:active){color:white;background:var(--mobile-ink);border-color:var(--mobile-ink)}
+  .show .position{color:#476157}
+  .show .position b{color:var(--mobile-ink)}
+  .show .position i{background:#11382e30}
+  .show .position i span{background:var(--mobile-green)}
+  .show .rack>button{color:var(--mobile-green)}
+  .show .rack>button:hover{color:white;background:var(--mobile-green)}
+  .made{background:linear-gradient(155deg,#194b3b,#11382e)}
+  .made:before,.made:after{opacity:.32;height:6px}
+  .made .kicker,.made h2 em{color:#f8e7c5}
+  .made .lightbtn{background:#f9f1db;color:#11382e}
+  footer#contact{background:#193129}
+  .foot-section h3,.foot-section a:hover,.bottom a:hover{color:#deebaa}
 }
