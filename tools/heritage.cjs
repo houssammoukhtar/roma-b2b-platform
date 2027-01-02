@@ -9,7 +9,7 @@ module.exports=({label,symbol,media,mark,names,brands,exp,wa})=>{
   const info=`<section class="figures" id="figures">
     <div class="bound"><header><h2 class="kicker">${label('facts')}</h2></header>
     <dl>${metrics.map(([amount,title])=>'<div><dt>'+label(title)+'</dt><dd><bdi dir="ltr"'+(title==='startYearLabel'?'':' data-roma-count')+'>'+amount+'</bdi></dd></div>').join('')}
-      ${metric('orders','orderLabel')}${metric('units','drinkLabel')}
+      ${metric('orders','orderEstimateLabel')}${metric('units','unitEstimateLabel')}
     </dl>
     </div>
   </section>

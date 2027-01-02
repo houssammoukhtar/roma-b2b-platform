@@ -1,7 +1,7 @@
 facts|روما بالأرقام|Roma in numbers|اعداد میں روما|Roma en chiffres|Roma in Zahlen|Roma en cifras
 startYearLabel|بداية روما في السعودية|Roma started in Saudi Arabia|سعودی عرب میں روما کا آغاز|Débuts de Roma en Arabie saoudite|Start von Roma in Saudi-Arabien|Inicio de Roma en Arabia Saudí
-orderLabel|طلب تم توصيله|Orders delivered|پہنچائے گئے آرڈرز|commandes livrées|Zugestellte Bestellungen|pedidos entregados
-drinkLabel|عبوة مباعة|Units sold|فروخت شدہ پیک|unités vendues|Verkaufte Einheiten|unidades vendidas
+orderEstimateLabel|تقدير عدد الطلبات|Estimated orders|آرڈرز کی تخمینی تعداد|commandes estimées|Geschätzte Bestellungen|pedidos estimados
+unitEstimateLabel|تقدير عدد العبوات المباعة|Estimated units sold|فروخت شدہ پیک کی تخمینی تعداد|unités vendues estimées|Geschätzter Absatz in Stück|unidades vendidas estimadas
 branchLabel|فرعًا في دول الخليج|Branches across the Gulf|خلیجی ممالک میں شاخیں|agences dans le Golfe|Standorte am Golf|sucursales en el Golfo
 fleetLabel|مركبة توزيع|Delivery vehicles|تقسیم کی گاڑیاں|véhicules de distribution|Fahrzeuge|vehículos de reparto
 history|تاريخنا|Our history|ہماری تاریخ|Notre histoire|Geschichte|Nuestra historia

@@ -11,16 +11,17 @@
     for (const el of figures.querySelectorAll('bdi[data-roma-count]')) {
       const text = el.textContent.trim();
       // Animate the displayed digits only. Keep the original label for assistive technology.
-      const match = /^\+(\d{1,3})(?:([.,])(\d))?([kMB]?)$/.exec(text);
+      const match = /^\+(\d{1,3})(?:([.,])(\d{1,2}))?([kMB]?)$/.exec(text);
       if (!match || el.childElementCount) continue;
       const [, whole, separator, decimal, suffix] = match;
       const value = Number(whole + (decimal || ''));
-      if (value > 0) targets.set(el, { value, separator, suffix });
+      if (value > 0) targets.set(el, { value, separator, suffix, places: decimal?.length || 0 });
     }
     function format(item, count) {
-      const number = item.separator
-        ? Math.floor(count / 10) + item.separator + (count % 10)
-        : String(count);
+      const digits = String(count).padStart(item.places + 1, '0');
+      const number = item.places
+        ? digits.slice(0, -item.places) + item.separator + digits.slice(-item.places)
+        : digits;
       return '+' + number + item.suffix;
     }
     if (!targets.size) return;
