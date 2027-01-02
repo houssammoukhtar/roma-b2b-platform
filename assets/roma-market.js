@@ -7,12 +7,18 @@
   const labels = {
     ar: ['الأقسام السابقة', 'الأقسام التالية', 'عرض الصنف'],
     ur: ['پچھلے زمرے', 'اگلے زمرے', 'مصنوعات دیکھیں'],
+    es: ['Categorías anteriores', 'Categorías siguientes', 'Ver producto'],
+    fr: ['Catégories précédentes', 'Catégories suivantes', 'Voir le produit'],
+    de: ['Vorherige Kategorien', 'Nächste Kategorien', 'Artikel ansehen'],
     en: ['Previous categories', 'Next categories', 'View product']
   };
   const [back, forward, details] = labels[lang] || labels.en;
   const [enlarge, close, viewLabel] = ({
     ar: ['تكبير صورة الصنف', 'إغلاق الصورة', 'طريقة عرض الأصناف'],
     ur: ['تصویر بڑی کریں', 'تصویر بند کریں', 'مصنوعات دکھانے کا طریقہ'],
+    es: ['Ampliar imagen', 'Cerrar imagen', 'Vista de productos'],
+    fr: ['Agrandir la photo', 'Fermer la photo', 'Affichage des produits'],
+    de: ['Produktbild vergrößern', 'Bild schließen', 'Produktansicht'],
     en: ['Enlarge product image', 'Close image', 'Product display']
   })[lang] || ['Enlarge product image', 'Close image', 'Product display'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

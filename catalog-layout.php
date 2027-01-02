@@ -24,6 +24,32 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
     $category = $query['category'] ?? '';
     $selectedBrand = $query['brand'] ?? '';
     $activity = $query['market'] ?? '';
+    $term = $query['q'] ?? '';
+    [$categoryLabel, $remove] = match ($lang) {
+        'ar' => ['القسم', 'إزالة'],
+        'ur' => ['زمرہ', 'ہٹائیں'],
+        'fr' => ['Catégorie', 'Retirer'],
+        'de' => ['Kategorie', 'Entfernen'],
+        'es' => ['Categoría', 'Quitar'],
+        default => ['Category', 'Remove'],
+    };
+    // Count before pagination. Each facet respects the other filters but ignores its own value.
+    $categoryCounts = $brandCounts = $markets = $pairs = [];
+    foreach ($products as $item) {
+        if ($term !== '' && function_exists('pubTradeMatches') && !pubTradeMatches($item, $lang, $term)) continue;
+        $cat = (string)($item['b2b_category'] ?? '');
+        $maker = (string)($item['brand'] ?? '');
+        $matchesCat = $category === '' || $cat === $category;
+        $matchesBrand = $selectedBrand === '' || $maker === $selectedBrand;
+        $segments = $item['trade_markets'] ?? [];
+        if ($matchesCat && $matchesBrand) {
+            foreach ($segments as $segment) $markets[$segment] = true;
+        }
+        if ($activity !== '' && !in_array($activity, $segments, true)) continue;
+        if ($matchesBrand) $categoryCounts[$cat] = ($categoryCounts[$cat] ?? 0) + 1;
+        if ($matchesCat) $brandCounts[$maker] = ($brandCounts[$maker] ?? 0) + 1;
+        $pairs[$cat][$maker] = true;
+    }
     [$guide, $pick, $shops, $dining, $hotels] = match ($lang) {
         'ar' => ['قارن حجم العبوة وعدد الوحدات في الكرتون، واختر ما يناسب نشاطك.', 'تشكيلات مقترحة', 'المتاجر', 'المطاعم والمقاهي', 'الفنادق'],
         'ur' => ['اپنے کاروبار کے لیے پیک کا سائز اور فی کارٹن تعداد دیکھیں۔', 'کاروبار کے لحاظ سے انتخاب', 'دکانیں', 'ریستوران اور کیفے', 'ہوٹل'],
@@ -36,15 +62,15 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
     $picks = '';
     if ($route === '/catalog') {
         $subtitle = $guide;
-        $picks = '<nav class="trade-segments" aria-label="'.pubH($pick).'"><strong>'.pubH($pick).'</strong><div>';
         foreach ($choices as $slug=>$label) {
             $args = $query;
             $active = $activity === $slug;
+            if (!$active && !isset($markets[$slug])) continue;
             if ($active) unset($args['market']); else $args['market']=$slug;
             $picks .= '<a data-market="'.$slug.'" href="'.pubH(pubUrl($lang, $route, $args)).'"'
                 .($active?' aria-current="page"':'').'>'.pubH($label).'</a>';
         }
-        $picks .= '</div></nav>';
+        if ($picks !== '') $picks = '<nav class="trade-segments" aria-label="'.pubH($pick).'"><strong>'.pubH($pick).'</strong><div>'.$picks.'</div></nav>';
     }
     $hiddenMarket = isset($choices[$activity]) ? '<input type="hidden" name="market" value="'.pubH($activity).'">' : '';
     $html = '<div class="roma-catalog-stable"><header class="roma-browse-intro"><div><h1>' . pubH($title)
@@ -52,39 +78,65 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
         . '"><form id="romaCatalogFiltersForm" action="' . $url . '" method="get">' . $hiddenMarket
         . '<div class="roma-catalog-search"><input type="search" name="q" value="' . pubH($query['q'] ?? '')
         . '" placeholder="' . $t('search') . '" aria-label="' . $t('search') . '"><button type="submit">' . pubH($search)
-        . '</button></div><details id="romaCatalogFilters"><summary class="roma-stable-filter">'
-        . pubH($filters) . '</summary><div class="roma-filter-fields">';
-    if (!str_starts_with($route, '/category/')) {
-        $html .= '<label><span>' . pubH($browse) . '</span><select name="category"><option value="">' . $t('all') . '</option>';
+        . '</button></div>';
+    $fields = '';
+    if (!str_starts_with($route, '/category/') && ($category !== '' || count($categoryCounts) > 1)) {
+        $fields .= '<label><span>' . pubH($categoryLabel) . '</span><select name="category"><option value="">' . $t('all') . '</option>';
         foreach (array_keys($data['category_names']) as $id) {
-            $html .= '<option value="' . pubH($id) . '"' . ($id === $category ? ' selected' : '') . '>'
+            if (!isset($categoryCounts[$id]) && $id !== $category) continue;
+            $allowed = array_keys($pairs[$id] ?? []);
+            $fields .= '<option value="' . pubH($id) . '" data-brands="' . pubH(json_encode($allowed, JSON_UNESCAPED_UNICODE)) . '"' . ($id === $category ? ' selected' : '') . '>'
                 . pubH(pubCategory($id, $lang, $data)) . '</option>';
         }
-        $html .= '</select></label>';
+        $fields .= '</select></label>';
     }
-    if (!str_starts_with($route, '/brand/')) {
-        $html .= '<label><span>' . $t('brands') . '</span><select name="brand"><option value="">' . pubH($brand) . '</option>';
+    if (!str_starts_with($route, '/brand/') && ($selectedBrand !== '' || count($brandCounts) > 1)) {
+        $fields .= '<label><span>' . $t('brands') . '</span><select name="brand"><option value="">' . pubH($brand) . '</option>';
         foreach ($data['brands'] as $item) {
             $id = $item['id'];
-            $html .= '<option value="' . pubH($id) . '"' . ($id === $selectedBrand ? ' selected' : '') . '>' . pubH(pubBrandName($item, $lang)) . '</option>';
+            if (!isset($brandCounts[$id]) && $id !== $selectedBrand) continue;
+            $fields .= '<option value="' . pubH($id) . '"' . ($id === $selectedBrand ? ' selected' : '') . '>' . pubH(pubBrandName($item, $lang)) . '</option>';
         }
-        $html .= '</select></label>';
+        $fields .= '</select></label>';
     }
-    $html .= '<button type="submit">' . $t('filters') . '</button>';
-    $html .= '</div></details></form><nav class="roma-browse-categories" aria-label="' . pubH($browse) . '">';
-    foreach (['' => $t('all')] + array_combine(array_keys($data['category_names']), array_map(static fn($id) => pubH(pubCategory($id, $lang, $data)), array_keys($data['category_names']))) as $id => $label) {
-        $params = $query;
-        if ($id === '') unset($params['category']); else $params['category'] = $id;
-        $html .= '<a href="' . pubH(pubUrl($lang, '/catalog', $params)) . '"' . ($category === $id ? ' aria-current="page"' : '') . '>' . $label . '</a>';
+    if ($fields !== '') {
+        $html .= '<details id="romaCatalogFilters"><summary class="roma-stable-filter">' . pubH($filters)
+            . '</summary><div class="roma-filter-fields">' . $fields . '<button type="submit">' . $t('filters') . '</button></div></details>';
     }
-    $html .= '</nav>';
+    $html .= '</form>';
+    if (count($categoryCounts) > 1 || ($category !== '' && count($categoryCounts) && !isset($categoryCounts[$category]))) {
+        $chips = ['' => $t('all')];
+        foreach (array_keys($data['category_names']) as $id) {
+            if (isset($categoryCounts[$id])) $chips[$id] = pubH(pubCategory($id, $lang, $data));
+        }
+        $html .= '<nav class="roma-browse-categories" aria-label="' . pubH($categoryLabel) . '" data-chips="' . count($chips) . '">';
+        foreach ($chips as $id => $label) {
+            $params = $query;
+            if ($id === '') unset($params['category']); else $params['category'] = $id;
+            $count = $id === '' ? array_sum($categoryCounts) : $categoryCounts[$id];
+            $html .= '<a href="' . pubH(pubUrl($lang, '/catalog', $params)) . '"' . ($category === $id ? ' aria-current="page"' : '') . '>'
+                . $label . '<bdi class="roma-facet-count">' . $count . '</bdi></a>';
+        }
+        $html .= '</nav>';
+    }
     if ($query) {
         $html .= '<div class="roma-applied-filters">';
-        if (isset($choices[$activity])) $html .= '<span>' . pubH($choices[$activity]) . '</span>';
-        if (!empty($query['q'])) $html .= '<span><bdi>' . pubH($query['q']) . '</bdi></span>';
-        if ($category !== '') $html .= '<span>' . pubH(pubCategory($category, $lang, $data)) . '</span>';
-        if ($selectedBrand !== '' && isset($data['brands'][$selectedBrand])) {
-            $html .= '<span>' . pubH(pubBrandName($data['brands'][$selectedBrand], $lang)) . '</span>';
+        $active = [
+            'market' => $choices[$activity] ?? '',
+            'q' => $term,
+            'category' => $category !== '' ? pubCategory($category, $lang, $data) : '',
+            'brand' => isset($data['brands'][$selectedBrand]) ? pubBrandName($data['brands'][$selectedBrand], $lang) : '',
+        ];
+        foreach ($active as $key => $label) {
+            if ($label === '') continue;
+            if (count($query) === 1) {
+                $html .= '<span><bdi>' . pubH($label) . '</bdi></span>';
+                continue;
+            }
+            $args = $query;
+            unset($args[$key]);
+            $html .= '<a class="roma-facet-remove" href="' . pubH(pubUrl($lang, '/catalog', $args)) . '" aria-label="' . pubH($remove . ' ' . $label)
+                . '"><bdi>' . pubH($label) . '</bdi><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></a>';
         }
         $html .= '<a href="' . pubH(pubUrl($lang, '/catalog')) . '">' . pubH($reset) . '</a></div>';
     }

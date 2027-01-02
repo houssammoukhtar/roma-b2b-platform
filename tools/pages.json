@@ -9,7 +9,8 @@
       "roma-navigation.css",
       "roma-customer-shell.css",
       "roma-interface.css",
-      "roma-corporate.css"
+      "roma-corporate.css",
+      "roma-showcase.css"
     ],
     "js": [
       "b2b-locale.js",
@@ -17,7 +18,8 @@
       "roma-unified.js",
       "roma-navigation.js",
       "roma-customer-shell.js",
-      "roma-interface.js"
+      "roma-interface.js",
+      "roma-showcase.js"
     ]
   },
   "apply": {
