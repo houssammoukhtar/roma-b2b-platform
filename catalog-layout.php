@@ -23,9 +23,33 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
     $url = pubH(pubUrl($lang, $route));
     $category = $query['category'] ?? '';
     $selectedBrand = $query['brand'] ?? '';
-    $html = '<div class="roma-catalog-stable"><header class="roma-browse-intro"><h1>' . pubH($title)
-        . '</h1><p>' . pubH($subtitle) . '</p></header><section class="roma-browse-surface" aria-label="' . pubH($filters)
-        . '"><form id="romaCatalogFiltersForm" action="' . $url . '" method="get">'
+    $activity = $query['market'] ?? '';
+    [$guide, $pick, $shops, $dining, $hotels] = match ($lang) {
+        'ar' => ['قارن حجم العبوة وعدد الوحدات في الكرتون، واختر ما يناسب نشاطك.', 'تشكيلات مقترحة', 'المتاجر', 'المطاعم والمقاهي', 'الفنادق'],
+        'ur' => ['اپنے کاروبار کے لیے پیک کا سائز اور فی کارٹن تعداد دیکھیں۔', 'کاروبار کے لحاظ سے انتخاب', 'دکانیں', 'ریستوران اور کیفے', 'ہوٹل'],
+        'fr' => ['Comparez les formats et les quantités par carton.', 'Sélections par activité', 'Magasins', 'Restaurants et cafés', 'Hôtels'],
+        'de' => ['Vergleichen Sie Größen und Stückzahlen je Karton.', 'Empfehlungen nach Branche', 'Handel', 'Gastronomie', 'Hotels'],
+        'es' => ['Compara formatos y unidades por caja para tu negocio.', 'Selecciones por sector', 'Tiendas', 'Restaurantes y cafés', 'Hoteles'],
+        default => ['Compare pack sizes and units per case for your business.', 'Selections by business type', 'Retail', 'Restaurants & cafés', 'Hotels'],
+    };
+    $choices = ['retail'=>$shops, 'dining'=>$dining, 'hotels'=>$hotels];
+    $picks = '';
+    if ($route === '/catalog') {
+        $subtitle = $guide;
+        $picks = '<nav class="trade-segments" aria-label="'.pubH($pick).'"><strong>'.pubH($pick).'</strong><div>';
+        foreach ($choices as $slug=>$label) {
+            $args = $query;
+            $active = $activity === $slug;
+            if ($active) unset($args['market']); else $args['market']=$slug;
+            $picks .= '<a data-market="'.$slug.'" href="'.pubH(pubUrl($lang, $route, $args)).'"'
+                .($active?' aria-current="page"':'').'>'.pubH($label).'</a>';
+        }
+        $picks .= '</div></nav>';
+    }
+    $hiddenMarket = isset($choices[$activity]) ? '<input type="hidden" name="market" value="'.pubH($activity).'">' : '';
+    $html = '<div class="roma-catalog-stable"><header class="roma-browse-intro"><div><h1>' . pubH($title)
+        . '</h1><p>' . pubH($subtitle) . '</p></div>' . $picks . '</header><section class="roma-browse-surface" aria-label="' . pubH($filters)
+        . '"><form id="romaCatalogFiltersForm" action="' . $url . '" method="get">' . $hiddenMarket
         . '<div class="roma-catalog-search"><input type="search" name="q" value="' . pubH($query['q'] ?? '')
         . '" placeholder="' . $t('search') . '" aria-label="' . $t('search') . '"><button type="submit">' . pubH($search)
         . '</button></div><details id="romaCatalogFilters"><summary class="roma-stable-filter">'
@@ -56,6 +80,7 @@ function romaCatalogLayout(string $lang, string $route, string $title, string $s
     $html .= '</nav>';
     if ($query) {
         $html .= '<div class="roma-applied-filters">';
+        if (isset($choices[$activity])) $html .= '<span>' . pubH($choices[$activity]) . '</span>';
         if (!empty($query['q'])) $html .= '<span><bdi>' . pubH($query['q']) . '</bdi></span>';
         if ($category !== '') $html .= '<span>' . pubH(pubCategory($category, $lang, $data)) . '</span>';
         if ($selectedBrand !== '' && isset($data['brands'][$selectedBrand])) {

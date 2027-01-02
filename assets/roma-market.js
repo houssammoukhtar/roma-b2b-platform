@@ -152,7 +152,17 @@
       else element.prepend(icon);
     }
   }
-  decorate('.roma-browse-intro', 'box', true);
+  if (!root.querySelector('.trade-segments')) decorate('.roma-browse-intro', 'box', true);
+  for (const node of root.querySelectorAll('[data-market]')) {
+    const key = node.dataset.market;
+    const glyph = window.RomaUI.icon(node.hasAttribute('aria-current') ? 'check' : 'store');
+    const line = {
+      dining: 'M4 3v5a4 4 0 0 0 8 0V3M8 3v18M19 21V3c-2 1-3.5 5-3.5 9H19',
+      hotels: 'M2 19h20M4 16a8 8 0 0 1 16 0H4ZM12 8V5M10 5h4'
+    }[key];
+    if (line && !node.hasAttribute('aria-current')) glyph.querySelector('path').setAttribute('d', line);
+    node.prepend(glyph);
+  }
   decorate('.roma-catalog-search button', 'search');
   decorate('.roma-stable-filter', 'filter');
   decorate('.roma-filter-fields button', 'check');
