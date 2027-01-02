@@ -100,6 +100,14 @@ function romaDiscoverHome(string $html, string $lang): string
             $icon = strpos($m[4], '<svg');
             return $m[1] . $label . ($icon === false ? '' : substr($m[4], $icon)) . $m[5];
         }, $html);
+    $intro = match($lang){
+        'ur'=>'میں روما ٹریڈنگ گروپ کی ویب سائٹ سے تھوک سپلائی کی معلومات چاہتا ہوں۔',
+        'fr'=>'Bonjour, je viens du site de Roma Trading Group pour une demande de distribution.',
+        'de'=>'Guten Tag, ich interessiere mich für die Belieferung durch die Roma Trading Group.',
+        'es'=>'Hola, me interesa el suministro mayorista de Roma Trading Group.',
+        default=>'Hello, I am contacting you from the Roma Trading Group website about wholesale supply.'
+    };
+    $html = preg_replace('~https://wa\.me/966539011012\?text=[^"]+~','https://wa.me/966539011012?text='.rawurlencode("[ROMA-B2B]\n".$intro),$html);
     return strtr($html, [
         'data-supply-nav>حلول التوريد<' => 'data-supply-nav>' . $esc($supply) . '<',
         'قائمة التنقل' => $esc($menu),

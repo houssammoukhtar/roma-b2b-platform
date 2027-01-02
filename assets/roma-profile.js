@@ -13,9 +13,30 @@
   });
   const scenes=[...document.querySelectorAll('.scene')], section=$('.show'), stage=$('.stage');
   const rtl=document.documentElement.dir==='rtl', prefix='brand-';
-  let current=0;
-  const show=(index,save=false)=>{
-    current=(index+scenes.length)%scenes.length;
+  let current=0,version=0;
+  function ready(index) {
+    const images=Array.from(scenes[index].querySelectorAll('.art img'));
+    for(const image of images) if(image.loading==='lazy')image.loading='eager';
+    return images;
+  }
+  for(const logo of document.querySelectorAll('.logos button')){
+    const preload=()=>ready(Number(logo.dataset.select));
+    for(const action of ['focus','pointerenter','pointerdown'])logo.addEventListener(action,preload,{once:true});
+  }
+  window.addEventListener('load',()=>{
+    if(!navigator.connection?.saveData)ready(2);
+  },{once:true});
+  const show=async(index,save=false)=>{
+    const token=++version;
+    const next=(index+scenes.length)%scenes.length;
+    const images=ready(next);
+    if(images.some(img=>!img.complete)){
+      section.setAttribute('aria-busy','true');
+      await Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(resolve=>setTimeout(resolve,1800))]);
+    }
+    if(token!==version)return;
+    section.removeAttribute('aria-busy');
+    current=next;
     scenes.forEach((scene,i)=>{scene.hidden=current!==i});
     for(const btn of document.querySelectorAll('.logos button'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.select)===current));
     $('.position b').textContent=String(current+1).padStart(2,'0');

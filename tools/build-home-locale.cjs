@@ -97,7 +97,7 @@ ${field('email','email','dir="ltr" maxlength="254" required autocomplete="email"
 <footer id="contact"><div class="bound">
 <div class="foot-main"><div class="signature">${mark('roma','مجموعة روما التجارية')}${label('family')}</div><nav>${nav}</nav>
 <div class="reach"><a href="tel:+966920013312" dir="ltr">+966 9200 13312</a>
-<a class="link" href="https://wa.me/966539011012?text=%5BROMA-B2B%5D%0ARoma%20Trading%20Group%20%E2%80%93%20B2B" rel="noopener" target="_blank">${label('trade')}${symbol('out')}</a></div></div>
+<a class="link" href="https://wa.me/966539011012?text=%5BROMA-B2B%5D%0A%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9%20%D8%B1%D9%88%D9%85%D8%A7%20%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D9%88%D8%B1%D9%8A%D8%AF%20%D9%84%D9%82%D8%B7%D8%A7%D8%B9%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84." rel="noopener" target="_blank">${label('trade')}${symbol('out')}</a></div></div>
 <div class="bottom"><bdi dir="ltr">© 2027 Roma Trading Group</bdi><nav data-roma-ar-guides><a href="/ar/blog">دليل الأعمال</a></nav><a href="/ar/privacy">${label('privacy')}</a><a href="/ar/terms">${label('terms')}</a></div>
 </div></footer>
 </body></html>

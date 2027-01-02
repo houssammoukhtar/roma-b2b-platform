@@ -12,3 +12,4 @@
 .sales-inbox time{font-size:.82rem}
 .sales-inbox p:not(:empty){padding:6px 18px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;color:#172f2a}
 .sales-inbox header :is(button,select){width:auto;min-height:42px;border-radius:10px;background:#fff;border:1px solid #c0d8d0;padding:.4rem .7rem;cursor:pointer;color:#07563d;font:inherit}
+#reviewMain:has(#reviewDetail:not([hidden])) details.sales-inbox{display:none}
