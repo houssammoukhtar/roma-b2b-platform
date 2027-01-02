@@ -83,3 +83,10 @@ body.roma-company .roma-hero::before,body.roma-company .roma-hero::after {displa
 .r-show .r-shape-orange img {width:576.3689%;height:132.9787%;left:-191.3545%;top:-18.3511%;clip-path:polygon(33.5% 14.5%,39.3% 14.1%,50.55% 13.8%,50.55% 89%,33.2% 86.3%,33.2% 15%)}
 .r-shape-chilli {aspect-ratio:0.34043}
 .r-show .r-shape-chilli img {width:520.8333%;height:109.7518%;left:-191.4063%;top:-0.1774%;clip-path:polygon(47% 0.1616%,47.35% 0.5654%,47.8% 5.3312%,48.1% 5.8158%,48.5% 12.2779%,48.9% 13.0856%,48.9% 14.2165%,50.2% 14.5396%,50.9% 15.0242%,51% 15.5089%,51% 23.9095%,50.4% 24.3942%,49.5% 24.8788%,49.8% 25.3635%,52.2% 26.4943%,53.3% 27.4637%,54.4% 28.9176%,55.15% 30.6947%,55.6% 32.7948%,55.95% 35.2181%,55.9% 42.1648%,55.75% 68.6591%,55.6% 80.4523%,55.3% 82.7141%,54.9% 84.9758%,54.35% 86.7528%,53.5% 88.0452%,52.2% 89.3376%,50.5% 90.3069%,48.8% 90.9532%,47.3% 91.2763%,45.4% 91.2763%,43.9% 90.9532%,42.2% 90.3069%,40.5% 89.3376%,39.2% 88.0452%,38.35% 86.7528%,37.7% 84.9758%,37.3% 82.7141%,37.1% 80.4523%,36.95% 68.6591%,36.8% 42.1648%,36.75% 35.2181%,37.1% 32.7948%,37.55% 30.6947%,38.3% 28.9176%,39.4% 27.4637%,40.5% 26.4943%,42.9% 25.3635%,43.2% 24.8788%,42.3% 24.3942%,41.7% 23.9095%,41.7% 15.5089%,41.8% 15.0242%,42.5% 14.5396%,43.8% 14.2165%,43.8% 13.0856%,44.2% 12.2779%,44.6% 5.8158%,44.9% 5.3312%,45.35% 0.5654%,45.7% 0.1616%)}
+
+body.roma-company #products[hidden],body.roma-company .product-card[hidden] {display:none!important}
+body.roma-company #products .product-figure {display:flex;align-items:center;justify-content:center;padding:0;background:#f7f8f8;overflow:hidden}
+body.roma-company #products .product-figure::before,body.roma-company #products .product-figure::after,body.roma-company #products .product-category {display:none}
+body.roma-company #products .product-figure img {max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;transform:none;filter:none;mix-blend-mode:normal}
+body.roma-company #products .product-content p {font-variant-numeric:tabular-nums}
+@media(min-width:1024px){body.roma-company .brand-logos {grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}}

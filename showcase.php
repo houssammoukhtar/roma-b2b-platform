@@ -31,4 +31,22 @@ foreach ($campaign as $id => [$art, $approved]) {
     }
     $slides[]=['id'=>$id, 'name'=>$labels, 'shape'=>$art, 'image'=>$image];
 }
-echo json_encode($slides, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+if (($_GET['v'] ?? '') !== '2') {
+    echo json_encode($slides, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    exit;
+}
+// Choose an active example for each existing home section. Never link to a hidden SKU.
+$featured = [];
+$brands = array_values(array_unique(array_column($catalogue,'brand')));
+foreach (['sante'=>'roma-2075596046','konn'=>'roma-2103341297','oggi'=>'roma-411468453','holy'=>'roma-307442055'] as $brand => $choice) {
+    $matches = array_filter($catalogue,static fn($p)=>$p['brand']===$brand);
+    if (!$matches) continue;
+    $p = $matches[$choice] ?? reset($matches);
+    $names = $sizes = [];
+    foreach (['ar','en','ur','fr','de','es'] as $lang) {
+        $names[$lang] = pubProductName($p,$lang);
+        $sizes[$lang] = (int)$p['units_per_carton'].' × '.rlUnit((string)$p['size'],$lang);
+    }
+    $featured[$brand]=['id'=>$p['id'],'name'=>$names,'size'=>$sizes,'image'=>rmMediaPrimaryUrl($p['id'])];
+}
+echo json_encode(['slides'=>$slides,'brands'=>$brands,'featured'=>$featured], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

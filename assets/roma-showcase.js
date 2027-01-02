@@ -19,10 +19,36 @@
   const direction=document.documentElement.dir==='rtl'?-1:1;
   const fallback=()=>{root.hidden=true;root.closest('.roma-hero')?.classList.add('r-unavailable')};
   const describe=(button,txt)=>{button.title=txt;button.setAttribute('aria-label',txt)};
+  function renderRange({brands,featured}){
+    const grid=document.querySelector('#products');
+    for(const logo of document.querySelectorAll('.brand-logo-card')){
+      const brand=new URL(logo.href).searchParams.get('brand');
+      if(brand&&!brands.includes(brand))logo.remove();
+    }
+    for(const card of grid.querySelectorAll('[data-pick]')){
+      const product=featured[card.dataset.pick];
+      if(!product){card.remove();continue}
+      const title=product.name[lang]||product.name.en;
+      const media=card.querySelector('img');
+      if(!/^roma-\d+$/.test(product.id)||!product.image.startsWith('/roma-media.php?')){card.remove();continue}
+      for(const a of card.querySelectorAll('a'))a.href='/'+lang+'/product/'+product.id;
+      card.querySelector('h3').textContent=title.split(' — ')[0].split(' · ').at(-1);
+      card.querySelector('.product-content p').textContent=product.size[lang]||product.size.en;
+      media.alt=title;
+      media.srcset=[320,480,640].map(w=>product.image+'&w='+w+' '+w+'w').join(', ');
+      media.src=product.image+'&w=320';
+    }
+    for(const filter of grid.querySelectorAll('[data-filter]')){
+      if(filter.dataset.filter!=='all'&&!grid.querySelector('[data-category="'+filter.dataset.filter+'"]'))filter.remove();
+    }
+    if(grid.querySelector('[data-pick]'))grid.removeAttribute('hidden');
+  }
   async function init(){
-    const res=await fetch('/business/showcase.php',{credentials:'omit',cache:'no-store'});
+    const res=await fetch('/business/showcase.php?v=2',{credentials:'omit',cache:'no-store'});
     if(!res.ok) throw Error('Showcase unavailable');
-    const items=(await res.json()).filter(p=>/^roma-\d+$/.test(p.id)&&p.image.startsWith('/roma-media.php?'));
+    const data=await res.json();
+    renderRange(data);
+    const items=data.slides.filter(p=>/^roma-\d+$/.test(p.id)&&p.image.startsWith('/roma-media.php?'));
     const count=items.length;
     if(!count)return fallback();
     let current=0, timer, visible=true, manual=reduce.matches, hovering=false;
