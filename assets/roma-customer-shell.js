@@ -170,6 +170,251 @@
     }
   }
 
+  // Public WhatsApp number verified against the active Roma Bird sender.
+  // This opens a customer-authored draft. No provider requests or account data.
+  const waPhone = '966539011012';
+  const waWords = {
+    ar: {
+      contact:'تواصل معنا', chat:'واتساب', ask:'استفسر عن هذا الصنف', title:'استفسار عن صنف',
+      generic:'السلام عليكم، أتواصل معكم من منصة روما لقطاع الأعمال (B2B). أود الاستفسار عن التوريد بالجملة.',
+      intro:'السلام عليكم، أتواصل معكم من منصة روما لقطاع الأعمال (B2B). أود الاستفسار عن توفر الصنف التالي وإمكانية توريده.',
+      item:'الصنف', sku:'كود الصنف', ref:'مرجع الصنف', pack:'العبوة', qty:'عدد الكراتين', open:'متابعة على واتساب',
+      help:'راجع الرسالة في واتساب واضغط «إرسال» لتصل إلى فريق روما.', close:'إغلاق',
+      more:'زيادة كرتون', less:'تقليل كرتون', invalid:'أدخل عددًا صحيحًا من 1 إلى 999999.'
+    },
+    en: {
+      contact:'Contact us', chat:'WhatsApp', ask:'Ask about this product', title:'Product inquiry',
+      generic:'Hello, I’m contacting you from Roma Business (B2B) about wholesale supply.',
+      intro:'Hello, I’m contacting you from Roma Business (B2B). Could you confirm availability and supply for the following product?',
+      item:'Product', sku:'SKU', ref:'Product reference', pack:'Pack', qty:'Number of cartons', open:'Continue on WhatsApp',
+      help:'Review the message in WhatsApp and tap Send to reach the Roma team.', close:'Close',
+      more:'Add a carton', less:'Remove a carton', invalid:'Enter a whole number from 1 to 999999.'
+    },
+    ur: {
+      contact:'رابطہ کریں', chat:'واٹس ایپ', ask:'اس مصنوع کے بارے میں پوچھیں', title:'مصنوع کے بارے میں استفسار',
+      generic:'السلام علیکم، میں روما بزنس (B2B) کے ذریعے تھوک سپلائی کے بارے میں معلومات چاہتا ہوں۔',
+      intro:'السلام علیکم، میں روما بزنس (B2B) کے ذریعے درج ذیل مصنوع کی دستیابی اور فراہمی کے بارے میں پوچھنا چاہتا ہوں۔',
+      item:'مصنوع', sku:'مصنوع کا کوڈ', ref:'مصنوع کا حوالہ', pack:'پیک', qty:'کارٹن کی تعداد', open:'واٹس ایپ پر جاری رکھیں',
+      help:'واٹس ایپ پر پیغام دیکھیں اور روما کی ٹیم کو بھیجنے کے لیے بھیجیں دبائیں۔', close:'بند کریں',
+      more:'ایک کارٹن بڑھائیں', less:'ایک کارٹن کم کریں', invalid:'1 سے 999999 تک صحیح عدد درج کریں۔'
+    },
+    fr: {
+      contact:'Nous contacter', chat:'WhatsApp', ask:'Se renseigner sur ce produit', title:'Demande sur un produit',
+      generic:'Bonjour, je vous contacte depuis Roma Pro (B2B) au sujet de la vente en gros.',
+      intro:'Bonjour, je vous contacte depuis Roma Pro (B2B). Pouvez-vous confirmer la disponibilité et les conditions de livraison de ce produit ?',
+      item:'Produit', sku:'Code article', ref:'Référence', pack:'Conditionnement', qty:'Nombre de cartons', open:'Continuer sur WhatsApp',
+      help:'Vérifiez le message dans WhatsApp et appuyez sur Envoyer pour contacter Roma.', close:'Fermer',
+      more:'Ajouter un carton', less:'Retirer un carton', invalid:'Saisissez un nombre entier de 1 à 999999.'
+    },
+    de: {
+      contact:'Kontakt', chat:'WhatsApp', ask:'Produkt anfragen', title:'Produktanfrage',
+      generic:'Hallo, ich interessiere mich für die Belieferung über Roma Business (B2B).',
+      intro:'Hallo, ich komme über Roma Business (B2B). Können Sie mir die Verfügbarkeit und die Lieferbedingungen für dieses Produkt bestätigen?',
+      item:'Produkt', sku:'Artikelnummer', ref:'Produktreferenz', pack:'Packung', qty:'Anzahl der Kartons', open:'Weiter zu WhatsApp',
+      help:'Nachricht in WhatsApp prüfen und auf Senden tippen, um Roma zu kontaktieren.', close:'Schließen',
+      more:'Karton hinzufügen', less:'Karton entfernen', invalid:'Geben Sie eine ganze Zahl von 1 bis 999999 ein.'
+    },
+    es: {
+      contact:'Contáctanos', chat:'WhatsApp', ask:'Consultar este producto', title:'Consulta de producto',
+      generic:'Hola, les escribo desde Roma Empresas (B2B) para consultar sobre el suministro al por mayor.',
+      intro:'Hola, les escribo desde Roma Empresas (B2B). ¿Podrían confirmar la disponibilidad y las condiciones de suministro del siguiente producto?',
+      item:'Producto', sku:'Código de producto', ref:'Referencia', pack:'Presentación', qty:'Número de cajas', open:'Continuar en WhatsApp',
+      help:'Revisa el mensaje en WhatsApp y pulsa Enviar para contactar con Roma.', close:'Cerrar',
+      more:'Añadir una caja', less:'Quitar una caja', invalid:'Introduce un número entero entre 1 y 999999.'
+    }
+  };
+  const waLang = () => document.documentElement.lang.toLowerCase().split('-')[0];
+  const waText = () => waWords[waLang()] || waWords.en;
+  const waLink = text => 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text);
+  function waNode(tag, cls, text) {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    if (tag === 'button') node.type = 'button';
+    if (tag === 'a') {
+      node.target = '_blank';
+      node.rel = 'noopener noreferrer';
+      node.referrerPolicy = 'no-referrer';
+    }
+    return node;
+  }
+  function waIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('width','22');
+    svg.setAttribute('height','22');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('fill','currentColor');
+    path.setAttribute('fill-rule','evenodd');
+    path.setAttribute('d','M12 1.4a10.5 10.5 0 0 0-9.16 15.63L1.3 22.75l5.84-1.53A10.5 10.5 0 1 0 12 1.4Zm0 1.88a8.62 8.62 0 1 1-4.23 16.13l-.34-.19-3.47.91.93-3.39-.22-.36A8.62 8.62 0 0 1 12 3.28Zm-3.87 3.8c.4-.37.7-.33 1.23-.32.3 0 .48.12.64.49l.99 2.32c.15.37-.06.66-.3.96l-.57.69c-.2.22-.16.4-.04.62.82 1.42 1.87 2.27 3.42 2.93.31.13.48.04.66-.17l.93-1.14c.24-.29.45-.3.77-.16l2.16 1c.36.18.44.24.4.65-.1 1.32-.67 2.16-2.2 2.55-1.13.29-2.72-.26-4.05-.9-2.35-1.14-5.28-4.38-5.39-6.93-.05-1.17.47-2.03 1.35-2.59Z');
+    svg.append(path);
+    return svg;
+  }
+  function waAction(cls, label, item) {
+    const node = waNode(item ? 'button' : 'a', 'rw-action ' + cls);
+    node.append(waIcon(), waNode('span','rw-label',label));
+    if (item) {
+      node.setAttribute('aria-haspopup','dialog');
+      node.setAttribute('aria-label', waText().ask + ' · ' + item.title);
+      node.title = waText().ask + ' · ' + waText().chat;
+      node.addEventListener('click', () => waDialog(item));
+    } else {
+      node.href = waLink(waText().generic);
+      node.setAttribute('aria-label', waText().contact + ' · ' + waText().chat);
+    }
+    return node;
+  }
+  function waDialog(item) {
+    if (document.querySelector('dialog.rw-dialog[open]')) return;
+    const t = waText();
+    const modal = waNode('dialog','rw-dialog');
+    modal.setAttribute('aria-labelledby','rw-title');
+    const head = waNode('div','rw-head');
+    const heading = waNode('h2','',t.title);
+    heading.id = 'rw-title';
+    const close = waNode('button','rw-close','×');
+    close.setAttribute('aria-label',t.close);
+    close.onclick = () => modal.close();
+    head.append(heading, close);
+    const summary = waNode('div','rw-summary');
+    if (item.image) {
+      const image = new Image(74,74);
+      image.alt = '';
+      image.src = item.image;
+      summary.append(image);
+    }
+    const copy = waNode('div','rw-summary-copy');
+    const codeLabel = item.sku ? t.sku : t.ref;
+    const code = item.sku || item.id.slice(5);
+    const sub = waNode('div','rw-meta',codeLabel + ' ');
+    sub.append(waNode('bdi','',code));
+    copy.append(waNode('strong','',item.title),sub);
+    if(item.pack) copy.append(waNode('div','rw-pack',item.pack));
+    summary.append(copy);
+    const row = waNode('div','rw-quantity');
+    const stepper = waNode('div','rw-stepper');
+    stepper.dir = 'ltr';
+    const label = waNode('label','',t.qty);
+    const quantity = waNode('input','rw-input');
+    quantity.type = 'text';
+    quantity.inputMode = 'numeric';
+    quantity.autocomplete = 'off';
+    quantity.name = 'quantity';
+    quantity.id = label.htmlFor = 'rw-quantity';
+    quantity.value = '1';
+    const plus = waNode('button','rw-more','+');
+    const minus = waNode('button','rw-less','−');
+    plus.setAttribute('aria-label', t.more);
+    minus.setAttribute('aria-label', t.less);
+    stepper.append(minus, quantity, plus);
+    row.append(label, stepper);
+    const help = waNode('p','rw-help',t.help);
+    help.id = 'rw-help';
+    quantity.setAttribute('aria-describedby', help.id);
+    const go = waNode('a','rw-action rw-open');
+    go.append(waIcon(),waNode('span','rw-label',t.open));
+    const url = new URL('/' + waLang() + '/product/' + item.id, location.origin).href;
+    function read() {
+      const n = quantity.value.trim().replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0)%16));
+      return /^\d{1,6}$/.test(n) ? Number(n) : 0;
+    }
+    function update() {
+      const count = read();
+      minus.disabled = count <= 1;
+      plus.disabled = count >= 999999;
+      quantity.setAttribute('aria-invalid',String(!count));
+      go.setAttribute('aria-disabled',String(!count));
+      help.textContent = count ? t.help : t.invalid;
+      if (!count) { go.removeAttribute('href'); return; }
+      go.href = waLink([t.intro, '', t.item + ' · ' + item.title,
+        codeLabel + ' · ' + code, ...(item.pack ? [t.pack + ' · ' + item.pack] : []),
+        t.qty + ' · ' + count, url].join('\n'));
+    }
+    plus.onclick = () => { quantity.value = String(read()+1); update(); };
+    minus.onclick = () => { quantity.value = String(Math.max(1,read()-1)); update(); };
+    quantity.addEventListener('input',update);
+    quantity.addEventListener('focus',()=>quantity.select());
+    update();
+    modal.append(head,summary,row,go,help);
+    modal.addEventListener('click',e=>{
+      if (e.target !== modal) return;
+      const r = modal.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
+    });
+    modal.addEventListener('close',()=>modal.remove(),{once:true});
+    document.body.append(modal);
+    modal.showModal();
+  }
+  function waDetails() {
+    const detail = document.querySelector('.product-main .product-info,.rgk-detail-copy[data-product-id]');
+    if (!detail) return null;
+    const id = detail.dataset.productId || location.pathname.split('/').filter(Boolean).pop();
+    const title = detail.querySelector('h1')?.textContent.trim();
+    if (!/^roma-[a-z0-9_-]+$/i.test(id) || !title) return null;
+    const code = detail.querySelector('.sku')?.textContent.trim();
+    const pack = detail.querySelector('.spec-list > div:nth-child(2) b')?.textContent.trim();
+    const units = detail.querySelector('.roma-carton-units b')?.textContent.trim();
+    return {id,title,sku:code && code !== id.slice(5) ? code : '',
+      pack:pack && units ? units + ' × ' + pack : pack,
+      image:document.querySelector('.product-photo-main,.rgk-detail-media img')?.src};
+  }
+  function waCards() {
+    for (const card of document.querySelectorAll('article.p-card, #products article[data-pick]')) {
+      const home = card.hasAttribute('data-pick');
+      const media = card.querySelector(home ? '.product-figure' : 'a.p-media');
+      const bottom = card.querySelector(home ? '.product-content' : '.p-bottom');
+      if (!media?.hasAttribute('href') || !bottom || bottom.querySelector('.rw-card')) continue;
+      const match = new URL(media.href).pathname.match(/^\/[a-z]{2}\/product\/(roma-[a-z0-9_-]+)\/?$/i);
+      const image = media.querySelector('img');
+      const title = (home ? image?.alt : card.querySelector('h3 a')?.textContent)?.trim();
+      if (!match || !title) continue;
+      const item = {id:match[1],title,sku:media.dataset.rwSku || '',
+        pack:home?'':card.querySelector('.trade-units')?.textContent.trim(),
+        image:image?.src};
+      const btn = waAction('rw-card',waText().chat,item);
+      if (!home) bottom.classList.add('rw-buttons');
+      bottom.append(btn);
+    }
+  }
+  function mountInquiry() {
+    if (document.querySelector('.rw-contact')) return;
+    const detail = waDetails();
+    const t = waText();
+    if (detail) {
+      const actions = document.querySelector('.product-main .product-info .actions,.rgk-detail-copy .rgk-actions');
+      if (actions) actions.before(waAction('rw-product',t.ask,detail));
+    }
+    const floater = waAction('rw-contact',detail ? t.ask : t.contact,detail);
+    document.body.append(floater);
+    const footer = document.querySelector('footer.roma-customer-footer nav');
+    const secondary = waAction('rw-footer',t.chat,detail);
+    footer?.append(secondary);
+    const onContactPage = /^\/[a-z]{2}\/contact\/?$/.test(location.pathname);
+    if (onContactPage) {
+      const actions = document.querySelector('.static-content .actions');
+      const chat = waAction('rw-direct',t.chat);
+      const number = waNode('bdi','rw-number','+' + waPhone.replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/,'$1 $2 $3 $4'));
+      number.dir = 'ltr';
+      chat.append(number);
+      actions?.prepend(chat);
+    }
+    const support = document.querySelector('.aside-footer');
+    if (support) support.append(waAction('rw-inline',t.chat));
+    waCards();
+    document.addEventListener('roma:picks-ready',waCards,{once:true});
+    if (!detail) {
+      new MutationObserver(()=>{
+        const next = waText();
+        for(const link of document.querySelectorAll('a.rw-action:not(.rw-open)')){
+          link.href = waLink(next.generic);
+          link.querySelector('.rw-label').textContent = link === floater ? next.contact : next.chat;
+          link.setAttribute('aria-label',next.contact + ' · ' + next.chat);
+        }
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    }
+  }
+
   function start() {
     const accountLinks = [];
     if (!isPortal) {
@@ -190,6 +435,7 @@
       for (const link of accountLinks) link.remove();
       return;
     }
+    if (!isPortal) mountInquiry();
     session.then(current => {
       const signedInCustomer = current?.user?.role === 'customer';
       if (isPortal && !signedInCustomer) return;
@@ -199,6 +445,7 @@
         accountLinks.push(mountFooter());
         updateGroup();
         placeMenu('.roma-website-header .roma-header-ops', true);
+        mountInquiry();
       }
       if (signedInCustomer) {
         document.body.dataset.romaSignedInCustomer = 'true';

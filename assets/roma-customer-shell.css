@@ -169,3 +169,112 @@ body[data-page="status"][data-roma-signed-in-customer="true"] .roma-customer-acc
   .roma-customer-footer-brand .roma-group-affiliation { flex: none; }
   .roma-customer-footer-brand:has(.roma-group-affiliation) a[href^="tel:"] { order: 1; }
 }
+
+/* Roma Business customer inquiries */
+body .rw-action {
+  --rw-green: #06734f;
+  display: inline-flex; align-items: center; justify-content: center; gap: .52rem;
+  background: var(--rw-green); color: #fff; border: 1px solid transparent;
+  font: inherit; font-weight: 700; font-size: .95rem; line-height: 1.45; text-align: center;
+  margin: 0; box-sizing: border-box; padding: .65rem 1rem; min-height: 46px;
+  border-radius: 13px; cursor: pointer; text-decoration: none; white-space: normal;
+  -webkit-tap-highlight-color: transparent; transition: background-color .16s ease,color .16s ease;
+}
+body .rw-action svg { flex: none; width: 23px; height: 23px; color: inherit; transform: none; }
+body .rw-action:visited { color: #fff; }
+body .rw-action:hover { background-color: #04533d; color: #fff; text-decoration: none; }
+body .rw-action:focus-visible, body .rw-dialog :focus-visible {
+  outline: 3px solid #118263; outline-offset: 3px;
+}
+body .rw-action.rw-contact {
+  position: fixed; z-index: 29;
+  inset-inline-end: max(18px,env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  border: 2px solid #fff; border-radius: 40px; box-shadow: 0 4px 20px #00352b2e;
+  padding-inline: 1.05rem; min-height: 50px;
+}
+body .rw-contact svg { width: 25px; height: 25px; }
+body .rw-action.rw-product { width: 100%; margin-block: 1rem .4rem; min-height: 52px; font-size: 1.04rem; }
+body .rw-action.rw-direct { flex-wrap: wrap; max-width: 100%; }
+body .rw-number { font-size: .87em; letter-spacing: .02em; white-space: nowrap; }
+body .roma-customer-footer nav a.rw-footer,body .aside-footer a.rw-inline {
+  background: #e3f7ee; color: #065940; padding: .4rem .75rem; min-height: 38px; border-radius: 10px;
+  font-size: .87rem; gap: .35rem;
+}
+body .aside-footer .rw-inline { margin: .3rem; }
+body .site-shell .product-grid .p-card .p-copy .p-bottom.rw-buttons {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .48rem; align-items: stretch;
+  container-type: inline-size;
+}
+body .site-shell .p-card .rw-buttons .rw-card {
+  min-width: 44px; min-height: 44px; padding: .5rem; border-radius: 11px; font-size: .87rem;
+}
+body .site-shell .p-card .rw-buttons .rw-card .rw-label { display: none; }
+body .site-shell .p-card .rw-buttons a.round-btn { min-width: 0; max-width: 100%; min-height:44px; box-sizing: border-box; }
+@container (min-width: 270px) {
+  body .site-shell .p-card .rw-buttons .rw-card .rw-label {display: inline;}
+  body .site-shell .p-card .rw-buttons .rw-card {padding-inline:.85rem;}
+}
+@container (max-width: 222px) {
+  body .site-shell .p-card .rw-buttons a.round-btn {white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
+  body .site-shell .p-card .rw-buttons a.round-btn svg {display:none;}
+}
+@container (max-width: 166px) {
+  body .site-shell .p-card .rw-buttons a.round-btn, body .site-shell .p-card .rw-buttons .rw-card {
+    grid-column:1 / -1; width:100%;
+  }
+  body .site-shell .p-card .rw-buttons .rw-card .rw-label {display:inline;}
+  body .site-shell .p-card .rw-buttons .rw-card {padding-inline:.18rem;gap:.28rem;font-size:.82rem;}
+}
+body.roma-company #products .product-content .rw-card { margin-block-start:.6rem; width:100%; font-size:.9rem; }
+body .rw-dialog {
+  position: fixed; inset: 0; margin: auto; padding: clamp(18px,4.4vw,28px);
+  background:#fff; color:#12352e; font-family:inherit; text-align:start;
+  width:min(446px,calc(100vw - 26px)); height:fit-content;
+  max-height:90vh; max-height:90dvh; max-width:none; border:0; border-radius:24px;
+  box-shadow:0 16px 60px #001b1644; overflow:auto; overscroll-behavior:contain;
+}
+body .rw-dialog, body .rw-dialog * { box-sizing:border-box; }
+body .rw-dialog::backdrop { background:#08292296; backdrop-filter:blur(4px); }
+html:has(.rw-dialog[open]) {overflow:hidden;}
+body .rw-head, body .rw-quantity, body .rw-summary {display:flex; align-items:center;gap:.75rem;}
+body .rw-head, body .rw-quantity {justify-content:space-between;}
+body .rw-head h2 {font:inherit;font-weight:800; font-size:1.23rem; line-height:1.55; color:#0b352c;margin:0;}
+body .rw-dialog button {
+  display:grid;place-items:center;flex:none;cursor:pointer;background:#edf5f1;color:#075c44;
+  border:0; border-radius:12px; width:42px; height:42px; min-height:0; padding:0; margin:0;
+  font:500 24px/1 Arial,sans-serif;
+}
+body .rw-dialog button:disabled {opacity:.43;cursor:default;}
+body .rw-summary {
+  background:#f3f8f6; padding:.85rem; margin:1.1rem 0; border-radius:16px;
+  border:1px solid #e1ede7; font-size:.93rem; line-height:1.55;
+}
+body .rw-summary-copy {min-width:0; overflow-wrap:anywhere;}
+body .rw-summary strong {display:block;color:#153b31; font-weight:800;}
+body .rw-summary img {flex:none; width:clamp(54px,18vw,76px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;}
+body .rw-summary .rw-meta, body .rw-summary .rw-pack {color:#47665c;font-size:.82rem;margin-block-start:.14rem;}
+body .rw-summary bdi {font-weight:700;color:#075c44;}
+body .rw-quantity {flex-wrap:wrap;margin-block:1.15rem;}
+body .rw-quantity label {font:inherit;font-size:.95rem;font-weight:700;color:#203f36;margin:0;}
+body .rw-quantity .rw-stepper {display:flex;align-items:center; border:1px solid #c7dcd5;border-radius:14px;padding:3px;}
+body .rw-stepper input.rw-input {
+  margin:0;min-width:0;min-height:0;width:74px;padding:0 2px;height:38px;
+  background:white;box-shadow:none;color:#123d31;border:0; text-align:center;
+  font:700 16px/1.3 Arial,sans-serif;
+}
+body .rw-stepper input[aria-invalid=true] {outline:2px solid #c54829;}
+body .rw-open {width:100%;min-height:52px;}
+body .rw-open[aria-disabled=true] {background:#657c74;cursor:not-allowed;}
+body .rw-dialog .rw-help {color:#48645c;text-align:center;font-size:.82rem;line-height:1.7;margin:.8rem 0 0;}
+body .rw-dialog .rw-open[aria-disabled=true]+.rw-help {color:#a62a14;}
+@media (max-width:1120px) {
+  body .rw-action.rw-contact {inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0;width:48px;min-height:48px;}
+  body .rw-contact .rw-label {display:none;}
+}
+@media (max-width:640px) {
+  body .rw-product {font-size:.95rem;}
+  body:has(input:focus,textarea:focus,select:focus) .rw-contact {visibility:hidden;}
+  body .rw-action.rw-contact {bottom:calc(12px + env(safe-area-inset-bottom));}
+  body .roma-customer-footer {padding-bottom:calc(60px + env(safe-area-inset-bottom));}
+}
+@media(prefers-reduced-motion:reduce){body .rw-action {transition:none;}}

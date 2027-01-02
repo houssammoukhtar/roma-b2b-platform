@@ -4,6 +4,20 @@ declare(strict_types=1);
 // Only combine the known, server-rendered storefront. A changed template keeps its original tags.
 function romaFastPublic(string $html, string $path): string
 {
+    // Use the same published records as the details page, including related items.
+    // A missing SKU is represented by the public item reference in the inquiry.
+    if (str_contains($html, 'class="p-media"') && function_exists('pubData')) {
+        $products = pubData()['products'];
+        $html = preg_replace_callback('~<a class="p-media" href="/[a-z]{2}/product/(roma-[a-zA-Z0-9_-]+)/?"~',
+            static function (array $match) use ($products): string {
+                $sku = trim((string)($products[$match[1]]['sku'] ?? ''));
+                return $match[0] . ($sku === '' ? '' : ' data-rw-sku="' .
+                    htmlspecialchars($sku, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"');
+            }, $html) ?? $html;
+    }
+    // Non-bundled routes share the same versioned customer shell.
+    $html = str_replace(['roma-customer-shell.js?v=8"', 'roma-customer-shell.css?v=5"'],
+        ['roma-customer-shell.js?v=inquiry1"', 'roma-customer-shell.css?v=inquiry1"'], $html);
     if (!preg_match('~^/(ar|en|ur|de|es|fr)/(catalog|category/[^/]+|brand/[^/]+|product/[^/]+|about|trade|terms|privacy|contact|brands)/?$~D', $path, $route)) {
         return $html;
     }

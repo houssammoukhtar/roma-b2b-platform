@@ -47,6 +47,6 @@ foreach (['sante'=>'roma-2075596046','konn'=>'roma-2103341297','oggi'=>'roma-411
         $names[$lang] = pubProductName($p,$lang);
         $sizes[$lang] = (int)$p['units_per_carton'].' × '.rlUnit((string)$p['size'],$lang);
     }
-    $featured[$brand]=['id'=>$p['id'],'name'=>$names,'size'=>$sizes,'image'=>rmMediaPrimaryUrl($p['id'])];
+    $featured[$brand]=['id'=>$p['id'],'sku'=>(string)($p['sku']??''),'name'=>$names,'size'=>$sizes,'image'=>rmMediaPrimaryUrl($p['id'])];
 }
 echo json_encode(['slides'=>$slides,'brands'=>$brands,'featured'=>$featured], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

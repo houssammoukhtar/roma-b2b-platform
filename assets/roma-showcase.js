@@ -35,6 +35,7 @@
       card.querySelector('h3').textContent=title.split(' — ')[0].split(' · ').at(-1);
       card.querySelector('.product-content p').dir='ltr';
       card.querySelector('.product-content p').textContent=product.size[lang]||product.size.en;
+      card.querySelector('.product-figure').dataset.rwSku=product.sku || '';
       media.alt=title;
       media.srcset=[320,480,640].map(w=>product.image+'&w='+w+' '+w+'w').join(', ');
       media.src=product.image+'&w=320';
@@ -43,6 +44,7 @@
       if(filter.dataset.filter!=='all'&&!grid.querySelector('[data-category="'+filter.dataset.filter+'"]'))filter.remove();
     }
     if(grid.querySelector('[data-pick]'))grid.removeAttribute('hidden');
+    document.dispatchEvent(new Event('roma:picks-ready'));
   }
   async function init(){
     const res=await fetch('/business/showcase.php?v=2',{credentials:'omit',cache:'no-store'});

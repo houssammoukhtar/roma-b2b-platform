@@ -1,7 +1,7 @@
 {
   "catalog": {
-    "css": "/business/assets/roma-fast-catalog.css?v=4b1a9e679d2b",
-    "js": "/business/assets/roma-fast-catalog.js?v=298689dd540d",
+    "css": "/business/assets/roma-fast-catalog.css?v=e8c777cb1467",
+    "js": "/business/assets/roma-fast-catalog.js?v=4a387c10aee6",
     "styles": [
       "roma-tokens.css",
       "roma-customer-shell.css",
@@ -22,8 +22,8 @@
     ]
   },
   "product": {
-    "css": "/business/assets/roma-fast-product.css?v=88d09e7c6bfd",
-    "js": "/business/assets/roma-fast-product.js?v=7f9edae6ea78",
+    "css": "/business/assets/roma-fast-product.css?v=02ebf3698abd",
+    "js": "/business/assets/roma-fast-product.js?v=ecd4450143ba",
     "styles": [
       "roma-tokens.css",
       "roma-customer-shell.css",
@@ -44,8 +44,8 @@
     ]
   },
   "info": {
-    "css": "/business/assets/roma-fast-info.css?v=30eba7f820a3",
-    "js": "/business/assets/roma-fast-info.js?v=68843dbec67b",
+    "css": "/business/assets/roma-fast-info.css?v=2b13fb985b57",
+    "js": "/business/assets/roma-fast-info.js?v=ee69d2f6e9bd",
     "styles": [
       "roma-tokens.css",
       "roma-experience.css",
