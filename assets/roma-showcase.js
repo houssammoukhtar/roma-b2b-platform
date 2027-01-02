@@ -33,6 +33,7 @@
       if(!/^roma-\d+$/.test(product.id)||!product.image.startsWith('/roma-media.php?')){card.remove();continue}
       for(const a of card.querySelectorAll('a'))a.href='/'+lang+'/product/'+product.id;
       card.querySelector('h3').textContent=title.split(' — ')[0].split(' · ').at(-1);
+      card.querySelector('.product-content p').dir='ltr';
       card.querySelector('.product-content p').textContent=product.size[lang]||product.size.en;
       media.alt=title;
       media.srcset=[320,480,640].map(w=>product.image+'&w='+w+' '+w+'w').join(', ');
@@ -54,12 +55,14 @@
     let current=0, timer, visible=true, manual=reduce.matches, hovering=false;
     const cards=[],dots=[];
     root.querySelector('.r-show-kicker b').textContent=title;
+    track.dir=direction===-1?'rtl':'ltr';
     root.setAttribute('role','region');root.setAttribute('aria-label',title);
     const stepButtons=root.querySelectorAll('[data-step]');
     const canRun=()=>count>1&&!manual&&!hovering&&!document.hidden&&visible&&!root.contains(document.activeElement);
     const arm=()=>{
       clearTimeout(timer);
       const running=canRun();
+      root.classList.toggle('r-timed',running&&!reduce.matches);
       label.setAttribute('aria-live',running?'off':'polite');
       toggle.setAttribute('aria-pressed',String(manual));
       describe(toggle,manual?play:pause);
