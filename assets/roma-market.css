@@ -430,3 +430,7 @@ body.roma-catalog-product .site-shell .photo-stage .photo-thumb:is([aria-pressed
 .trade-units bdi bdi {direction:ltr;unicode-bidi:isolate}
 [dir=rtl] .trade-units > bdi {display:flex;gap:.25em;align-items:center;direction:ltr}
 body.roma-catalog-product .photo-stage .market-enlarge:not([hidden]){inset-inline: .65rem auto;left:.65rem;right:auto}
+body.roma-catalog-product .site-shell .product-main .product-info > p.trade-product-copy {order:0;margin-block:4px 16px}
+@media(max-width:620px) {
+  body.roma-catalog-product .site-shell .product-main .product-info > p.trade-product-copy {font-size:.91rem;line-height:1.8}
+}
