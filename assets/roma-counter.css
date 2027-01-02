@@ -18,59 +18,8 @@
   #figures .roma-count-face::before { content: attr(data-frame); }
 }
 
-/* Separate calculated wholesale volume from the recorded store figures. */
 #figures [data-roma-sales][hidden] { display: none; }
 #figures dl:has([data-roma-sales][hidden]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 #figures dl:has([data-roma-sales][hidden]) > div { grid-column: auto; }
-#figures .wholesale {
-  display: grid;
-  grid-template-columns: 1.36fr 1fr 1.12fr;
-  align-items: center;
-  padding: clamp(24px,2.35vw,42px) 0;
-  margin-top: clamp(24px,2.8vw,44px);
-  border-radius: 22px;
-  background: linear-gradient(105deg,#053d33,#07513e 60%,#095840);
-  color: #fff;
-}
-#figures .wholesale > div { min-width: 0; padding-inline: clamp(24px,3vw,62px); }
-#figures .projection h3 { font-weight: 760; font-size: clamp(21px,1.85vw,33px); line-height: 1.45; color: white; margin: 0; }
-#figures .projection p { color: #d4eae0; font-size: clamp(14px,1.05vw,18px); line-height: 1.75; margin: 6px 0 0; max-width: 45ch; }
-#figures .volume { border-inline-start: 1px solid #ffffff38; font-size: clamp(14px,1.12vw,19px); line-height: 1.55; font-weight: 560; color: #def1e9; }
-#figures .volume strong {
-  font: 750 clamp(32px,3.3vw,62px)/1.15 Inter, sans-serif;
-  letter-spacing: -.052em;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: .18em;
-  margin-bottom: 7px;
-  color: white;
-}
-[dir=rtl] #figures .volume strong { justify-content: flex-end; }
-#figures .volume strong > span { color: #f8c26a; font-size: .74em; font-weight: 550; }
-#figures .figure-source { display: flex; align-items: baseline; justify-content: space-between; column-gap: 24px; margin-top: 8px; }
-#figures .refresh { color: #40685b; font-size: 14px; line-height: 1.7; flex-shrink: 0; }
-#figures .refresh time { display: inline-block; white-space: nowrap; font-weight: 650; margin-inline: .24em; font-variant-numeric: tabular-nums; }
-#figures details { text-align: end; }
-#figures details :is(p,div) { text-align: start; }
-#figures summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media(max-width:960px) {
-  #figures .wholesale { grid-template-columns: 1.32fr .91fr 1fr; }
-  #figures .wholesale > div { padding-inline: 16px; }
-  #figures .volume strong { font-size: 3.55vw; }
-  #figures .volume { font-size: 13px; }
-  #figures .projection h3 { font-size: 19px; }
-  #figures .projection p { font-size: 13px; }
-}
-@media(max-width:720px) {
-  #figures .wholesale { grid-template-columns: 1fr 1.08fr; text-align: center; align-items: start; padding: 22px 0 21px; border-radius: 18px; }
-  #figures .projection { grid-column: 1 / -1; margin-bottom: 18px; }
-  #figures .projection h3 { font-size: 21px; }
-  #figures .projection p { margin-inline: auto; text-wrap: balance; }
-  #figures .wholesale .volume { padding-inline: 5px; font-size: 12.5px; text-wrap: balance; }
-  #figures .projection + .volume { border: none; }
-  #figures .wholesale .volume strong { font-size: clamp(22px,7vw,39px); justify-content: center; gap: .09em; margin-bottom: 5px; }
-  #figures .figure-source { display: block; text-align: center; margin-top: 16px; }
-  #figures .refresh { font-size: 12.5px; }
-  #figures details { padding-top: 0; }
-}
+#figures .bound > dl { margin-bottom: clamp(12px, 1.5vw, 24px); }
+#figures [data-roma-sales] bdi { letter-spacing: -.055em; }

@@ -2,26 +2,16 @@
 module.exports=({label,symbol,media,mark,names,brands,exp,wa})=>{
   const link=(path,key)=>'<a href="'+path+'">'+label(key)+'</a>';
   const brandList=brands.slice(1).map((id,i)=>'<a href="#brand-'+id+'" data-select="'+(i+1)+'">'+label(id)+'</a>').join('');
-  const metrics=[['36+','yearsLabel'],['15+','branchLabel'],['150','fleetLabel']];
+  const metrics=[['1990','startYearLabel'],['+15','branchLabel'],['+150','fleetLabel']];
   const count=key=>'<bdi dir="ltr" data-roma-metric="'+key+'"></bdi>';
-  const online=(key,title)=>'<div data-roma-sales hidden><dt>'+label(title)+'</dt><dd>'+count(key)+'</dd></div>';
+  const metric=(key,title)=>'<div data-roma-sales hidden><dt>'+label(title)+'</dt><dd>'+count(key)+'</dd></div>';
   const milestones=[['1985','startParent'],['1990','startRoma'],['2019','startFmcg'],['2026','sial']];
   const info=`<section class="figures" id="figures">
     <div class="bound"><header><h2 class="kicker">${label('facts')}</h2></header>
-    <dl>${metrics.map(([amount,title])=>'<div><dt>'+label(title)+'</dt><dd><bdi dir="ltr" data-roma-count="'+parseInt(amount,10)+'">'+amount+'</bdi></dd></div>').join('')}
-      ${online('orders','orderLabel')}${online('units','drinkLabel')}
+    <dl>${metrics.map(([amount,title])=>'<div><dt>'+label(title)+'</dt><dd><bdi dir="ltr"'+(title==='startYearLabel'?'':' data-roma-count')+'>'+amount+'</bdi></dd></div>').join('')}
+      ${metric('orders','orderLabel')}${metric('units','drinkLabel')}
     </dl>
-    <section class="wholesale" data-roma-sales hidden aria-labelledby="wholesale-title">
-      <div class="projection">${label('wholesale','h3','id="wholesale-title"')}${label('basis','p')}</div>
-      <div class="volume"><strong dir="ltr"><span aria-hidden="true">≈</span>${count('projectedOrders')}</strong>${label('orderEstimate')}</div>
-      <div class="volume"><strong dir="ltr"><span aria-hidden="true">≈</span>${count('projectedUnits')}</strong>${label('unitEstimate')}</div>
-    </section>
-    <div class="figure-source" data-roma-sales hidden>
-      <div class="refresh">${label('updated')} <time dir="ltr" data-roma-asof></time> ${label('riyadh')}</div>
-      <details><summary>${label('figuresNote')}${symbol('down')}</summary>
-        <p>${label('explain')}</p><div>${link('https://romagroup.com.sa/ar/our_history/','heritageLink')} ${link('https://www.alalameyagroup.com/ar/services/food-supplies','group')}</div>
-      </details>
-    </div></div>
+    </div>
   </section>
   <section class="origin bound" id="about">
     <div class="origin-copy">

@@ -113,7 +113,6 @@ function romaDiscoverHome(string $html, string $lang): string
     $html = preg_replace('~https://wa\.me/966539011012\?text=[^"]+~','https://wa.me/966539011012?text='.rawurlencode("[ROMA-B2B]\n".$intro),$html);
     $html = strtr($html, [
         'https://www.alalameyagroup.com/ar' => 'https://www.alalameyagroup.com/en',
-        'https://romagroup.com.sa/ar/our_history/' => 'https://romagroup.com.sa/our-history/',
         'data-supply-nav>حلول التوريد<' => 'data-supply-nav>' . $esc($supply) . '<',
         'قائمة التنقل' => $esc($menu),
         'alt="مجموعة روما التجارية"' => 'alt="Roma Trading Group"',

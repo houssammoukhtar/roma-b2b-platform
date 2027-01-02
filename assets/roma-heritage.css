@@ -34,10 +34,6 @@
 .figures dd{font-family:Inter,sans-serif;font-size:clamp(38px,4vw,75px);line-height:1.07;letter-spacing:-.066em;font-weight:780;order:-1;margin:0}
 .figures dl>div:nth-last-child(-n+2) dd{color:#007652}
 .figures dt{font-size:clamp(14px,1.1vw,18px);font-weight:620;line-height:1.8;color:#375c50;max-width:23ch}
-.figures details{padding-top:8px;color:#3d6154;font-size:14px;max-width:820px}
-.figures summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;font-weight:650}
-.figures summary::-webkit-details-marker{display:none}.figures summary svg{stroke:currentColor;fill:none;width:17px;height:17px;stroke-width:2}
-.figures details[open] svg{transform:rotate(180deg)}.figures details p{line-height:1.9;margin:8px 0}.figures details a{font-weight:700;margin-inline-end:20px;text-decoration:underline;text-underline-offset:4px}
 .origin,.made .bound{display:grid;grid-template-columns:1fr 1.03fr;gap:7%;align-items:center}
 .origin{padding-block:clamp(70px,7.5vw,130px)}
 :is(.origin,.made) h2{font-size:clamp(38px,3.45vw,66px);margin:17px 0 20px}
@@ -104,7 +100,7 @@ footer#contact{background:#002e26;color:#fff}
 .figures dl>div:nth-child(n+4){grid-column:span 3;border-top:1px solid #cbded4;padding-block-start:22px}
 .figures dl>div:nth-child(4){border-inline-start:0}
 .figures dd{font-size:clamp(30px,8.6vw,43px)}.figures dt{max-width:100%;font-size:13px;line-height:1.6;text-wrap:balance}
-.figures .kicker{font-size:17px}.figures details,.figures summary{margin-inline:auto;display:block;text-align:center}.figures summary{display:flex;justify-content:center;font-size:13px}
+.figures .kicker{font-size:17px}
 .origin,.made .bound{display:flex;flex-direction:column;gap:28px;padding-block:48px}
 .origin .kicker,.made .kicker{justify-content:center}
 .origin-copy>h2,.origin-copy>p,.made-copy{text-align:center}.origin h2,.made h2{font-size:clamp(30px,7.1vw,42px);margin:14px auto}

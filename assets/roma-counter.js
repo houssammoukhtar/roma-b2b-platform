@@ -10,14 +10,18 @@
     const targets = new Map();
     for (const el of figures.querySelectorAll('bdi[data-roma-count]')) {
       const text = el.textContent.trim();
-      const raw = el.dataset.romaCount;
-      const value = Number(raw);
-      // Never animate stale or non-numeric markup. Keep the exact server value authoritative.
-      if (el.childElementCount || !/^\d+$/.test(raw) || !Number.isSafeInteger(value) || value < 1
-          || !/^\d[\d,.\u202f\u00a0 ]*\+?$/.test(text) || Number(text.replace(/\D/g, '')) !== value) continue;
-      const lang = (el.closest('[lang]')?.lang || 'ar').toLowerCase().split('-')[0];
-      const separator = lang === 'fr' ? '\u202f' : (lang === 'de' || lang === 'es') ? '.' : ',';
-      targets.set(el, { value, separator, suffix: text.endsWith('+') ? '+' : '' });
+      // Animate the displayed digits only. Keep the original label for assistive technology.
+      const match = /^\+(\d{1,3})(?:([.,])(\d))?([kMB]?)$/.exec(text);
+      if (!match || el.childElementCount) continue;
+      const [, whole, separator, decimal, suffix] = match;
+      const value = Number(whole + (decimal || ''));
+      if (value > 0) targets.set(el, { value, separator, suffix });
+    }
+    function format(item, count) {
+      const number = item.separator
+        ? Math.floor(count / 10) + item.separator + (count % 10)
+        : String(count);
+      return '+' + number + item.suffix;
     }
     if (!targets.size) return;
 
@@ -55,7 +59,7 @@
         const count = Math.floor(item.value * t * (1.78 - 0.78 * t));
         if (item.last === count) continue;
         item.last = count;
-        item.face.dataset.frame = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, item.separator) + item.suffix;
+        item.face.dataset.frame = format(item, count);
       }
       if (running.size) frame = requestAnimationFrame(tick);
     }
@@ -69,7 +73,7 @@
       source.className = 'roma-count-source';
       face.className = 'roma-count-face';
       face.setAttribute('aria-hidden', 'true');
-      face.dataset.frame = '0' + target.suffix;
+      face.dataset.frame = format(target, 0);
       source.append(...el.childNodes);
       el.append(source, face);
       running.set(el, { ...target, source, face, start: performance.now(), last: 0 });
