@@ -189,7 +189,7 @@
       if(!reduce.matches&&node.animate)node.animate([{opacity:.12,translate:'0 22px'},{opacity:1,translate:'0 0'}],{duration:680,easing:'cubic-bezier(.2,.8,.2,1)'});
     }
   },{threshold:.08});
-  for(const node of document.querySelectorAll('.figures dl,.origin-media,.made-art,.origin-copy ol'))pop.observe(node);
+  for(const node of document.querySelectorAll('.origin-media,.made-art,.origin-copy ol'))pop.observe(node);
   const form=$('#enquiry');
   if(!form||form.closest('[hidden]'))return;
   const submit=form.querySelector('[type=submit]');

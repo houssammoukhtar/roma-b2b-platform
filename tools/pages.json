@@ -4,11 +4,13 @@
       "roma-profile.css",
       "roma-range.css",
       "roma-heritage.css",
+      "roma-counter.css",
       "roma-highlights.css"
     ],
     "js": [
       "roma-profile.js",
-      "roma-range.js"
+      "roma-range.js",
+      "roma-counter.js"
     ]
   },
   "apply": {

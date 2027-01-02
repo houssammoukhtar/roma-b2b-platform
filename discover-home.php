@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/discover-highlights.php';
+require_once __DIR__.'/discover-metrics.php';
 
 /** Render only the public landing template, never a signed-in business page. */
 function romaDiscoverHome(string $html, string $lang): string
@@ -90,6 +91,7 @@ function romaDiscoverHome(string $html, string $lang): string
         $attrs = preg_replace('~\s+(?:lang|dir)="[^"]*"~i', '', $m[1]);
         return '<html lang="' . $lang . '" dir="' . $dir . '" data-roma-home-locale' . $attrs . '>';
     }, $html, 1);
+    $html = romaRenderHomeMetrics($html, $lang, romaHomeSnapshot());
     if ($lang === 'ar') return str_replace('</main>', romaHomeHighlights($lang) . '</main>', $html);
 
     $html = preg_replace('~<nav\b[^>]*\bdata-roma-ar-guides\b[^>]*>.*?</nav>~si', '', $html);
@@ -101,10 +103,6 @@ function romaDiscoverHome(string $html, string $lang): string
             $icon = strpos($m[4], '<svg');
             return $m[1] . $label . ($icon === false ? '' : substr($m[4], $icon)) . $m[5];
         }, $html);
-    if (in_array($lang, ['de','es','fr'], true)) {
-        $separator = $lang === 'fr' ? "\u{202F}" : '.';
-        $html = strtr($html, ['22,542' => '22'.$separator.'542', '433,704' => '433'.$separator.'704']);
-    }
     $intro = match($lang){
         'ur'=>'میں روما ٹریڈنگ گروپ کی ویب سائٹ سے تھوک سپلائی کی معلومات چاہتا ہوں۔',
         'fr'=>'Bonjour, je viens du site de Roma Trading Group pour une demande de distribution.',
