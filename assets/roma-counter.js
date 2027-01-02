@@ -86,23 +86,17 @@
         stop();
         return;
       }
-      const visible = [];
-      for (const el of targets.keys()) {
-        observer.observe(el);
-        const box = el.getBoundingClientRect();
-        if (box.height && box.width && box.bottom > 0 && box.top < innerHeight
-            && box.right > 0 && box.left < innerWidth) visible.push(el);
-      }
-      visible.forEach(begin);
+      for (const el of targets.keys()) observer.observe(el);
     }
 
-    // Observe each value, so a second row or a closed disclosure never runs off-screen.
+    // Avoid using up the animation when only a sliver appears at the viewport edge.
+    const visibleRatio = 0.65;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting && entry.intersectionRatio > 0) begin(entry.target);
+        if (entry.isIntersecting && entry.intersectionRatio >= visibleRatio) begin(entry.target);
         else if (!entry.isIntersecting) finish(entry.target);
       }
-    }, { threshold: [0, 0.01] });
+    }, { threshold: [0, visibleRatio] });
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', stop);
     reduce.addEventListener?.('change', visibility);

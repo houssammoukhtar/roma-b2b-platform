@@ -22,7 +22,6 @@
 #figures [data-roma-sales][hidden] { display: none; }
 #figures dl:has([data-roma-sales][hidden]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 #figures dl:has([data-roma-sales][hidden]) > div { grid-column: auto; }
-#figures { scroll-margin-top: 80px; }
 #figures .wholesale {
   display: grid;
   grid-template-columns: 1.36fr 1fr 1.12fr;
