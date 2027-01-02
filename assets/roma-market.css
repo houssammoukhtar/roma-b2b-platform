@@ -434,3 +434,248 @@ body.roma-catalog-product .site-shell .product-main .product-info > p.trade-prod
 @media(max-width:620px) {
   body.roma-catalog-product .site-shell .product-main .product-info > p.trade-product-copy {font-size:.91rem;line-height:1.8}
 }
+
+/* Phone storefront. Keep the existing tablet and desktop layouts from 600px. */
+@media (max-width:599px) {
+  body:is(:has(.roma-catalog-stable),.roma-catalog-product) .site-shell {
+    --browse-ink:#11382e;
+    --browse-muted:#3b554a;
+    --browse-green:#1c6249;
+    --browse-line:#dce7dc;
+    --browse-tint:#e9f3e7;
+    --market-shadow:0 3px 12px #183f2710;
+    background:#f6f8f3;
+  }
+
+  /* Keep the native language selector and the full affiliate name for screen readers. */
+  .site-shell .roma-customer-header .roma-customer-header-inner {
+    min-height:66px; width:calc(100% - 24px); gap:8px; flex-wrap:nowrap;
+  }
+  .site-shell .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation) {
+    inline-size:clamp(78px,24vw,112px);
+  }
+  .site-shell .roma-customer-header-inner .roma-customer-logo:has(.roma-group-affiliation) img {
+    width:100% !important; height:38px !important;
+  }
+  .site-shell .roma-customer-logo .roma-group-affiliation {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  body .site-shell .roma-customer-header .roma-customer-header-actions {
+    min-width:0; gap:4px; flex-wrap:nowrap; align-items:center;
+  }
+  body .site-shell .roma-customer-header .roma-customer-header-actions :is(.lang-picker,.roma-nav-toggle):not(#customerSignOut) {
+    flex:0 0 44px; width:44px; min-width:44px; height:44px; padding:0; margin:0;
+    border:0; border-radius:50%; background:transparent; box-shadow:none; color:#073c32;
+  }
+  body .site-shell .roma-customer-header .roma-customer-header-actions select.lang-picker:not(#customerSignOut) {
+    appearance:none; color:transparent; font-size:16px; cursor:pointer;
+    background:center / 21px 21px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23073c32' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cellipse cx='12' cy='12' rx='4.4' ry='10'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+  }
+  .site-shell .roma-customer-header-actions select.lang-picker option {color:#11382e; background:white}
+  body .site-shell .roma-customer-header .roma-customer-header-actions .roma-customer-account-link:not([hidden]) {
+    background:#073c32; color:white; border:0; border-radius:28px; gap:6px;
+    font-size:.83rem; min-width:0; padding:6px clamp(9px,3vw,16px);
+    text-align:center; white-space:normal; line-height:1.35; overflow-wrap:anywhere;
+  }
+  .roma-customer-chrome .roma-nav-dialog .roma-nav-items [aria-current=page] {
+    background:#e4efdf; color:#154b38;
+  }
+
+  /* Sage introduction, followed by search and a scrollable category rail. */
+  .site-shell .roma-catalog-stable {margin-block-start:10px}
+  .site-shell .roma-catalog-stable .roma-browse-intro {
+    background:linear-gradient(168deg,#f1f6ed,#deecd9); color:var(--browse-ink);
+    border:1px solid var(--browse-line); border-bottom:0; text-align:center;
+    gap:13px; padding:16px 10px 13px; justify-content:center;
+  }
+  .site-shell .roma-catalog-stable .roma-browse-intro > div {width:100%}
+  .site-shell .roma-catalog-stable .roma-browse-intro h1 {
+    color:var(--browse-ink); font-size:clamp(1.62rem,7vw,1.95rem); line-height:1.3;
+  }
+  .site-shell .roma-catalog-stable .roma-browse-intro p {
+    color:var(--browse-muted); font-size:.87rem; font-weight:500; line-height:1.55;
+    margin:5px auto 0; text-wrap:balance;
+  }
+  .site-shell .roma-catalog-stable .trade-segments a {
+    color:var(--browse-ink); background:#ffffffed; border:1px solid #c7dac6;
+    border-radius:24px; min-height:44px; padding:6px 4px; overflow-wrap:anywhere;
+  }
+  .site-shell .roma-catalog-stable .trade-segments a:is(:active,[aria-current]) {
+    background:var(--browse-green); color:white; border-color:var(--browse-green);
+  }
+  .site-shell .roma-catalog-stable .roma-browse-surface {border-color:var(--browse-line)}
+  .site-shell .roma-catalog-stable .roma-browse-surface form :is(input,select,summary,button) {
+    border-radius:24px; min-height:44px; border-color:#cdddcf;
+  }
+  .site-shell .roma-catalog-stable .roma-browse-surface form :is(input,select) {font-size:16px; background:white}
+  .site-shell .roma-catalog-stable .roma-browse-surface form input {padding-inline:12px}
+  .site-shell .roma-catalog-stable .roma-browse-surface form input::placeholder {font-size:.84rem; color:#50665a}
+  .site-shell .roma-catalog-stable .roma-browse-surface form button {border-color:transparent}
+  .site-shell .roma-catalog-stable .roma-filter-fields {background:#f2f7ef}
+  .site-shell .roma-catalog-stable .market-rail .roma-browse-categories > a {
+    color:var(--browse-ink); border-color:var(--browse-line); background:#f7faf5; border-radius:14px;
+  }
+  .site-shell .roma-catalog-stable .market-rail .roma-browse-categories > a[aria-current] {
+    background:#143f33; color:white; border-color:#143f33;
+  }
+  .site-shell .roma-catalog-stable .market-rail > button:enabled {color:var(--browse-green);background:var(--browse-tint)}
+  .site-shell .roma-catalog-stable .roma-stable-toolbar {margin-block:12px; min-height:0}
+  .site-shell .roma-catalog-stable .roma-stable-toolbar .results-count {
+    background:#e3efdf; color:#23513e; font-weight:700;
+  }
+  .site-shell .roma-catalog-stable .roma-view-switch,
+  .site-shell .roma-catalog-stable .roma-view-switch button {border-radius:28px}
+
+  /* Catalog cards and related items share the same photo, pack and action hierarchy. */
+  body .site-shell main .product-grid .p-card {
+    border-color:var(--browse-line); border-radius:18px; box-shadow:var(--market-shadow);
+  }
+  body .site-shell main .product-grid .p-card:has(.trade-units) > .p-media {
+    border-radius:0; background:#fbfcf9; border-color:#e9efe7;
+  }
+  body .site-shell main .product-grid:not(.roma-product-list) .p-card > .p-media img {
+    padding:0 !important; border-radius:0; object-fit:contain;
+  }
+  body .site-shell main .product-grid .p-card .p-copy {
+    gap:5px; padding:10px clamp(8px,2.5vw,13px) 11px;
+  }
+  body .site-shell main .product-grid .p-card .p-copy .micro {
+    font-size:.75rem; font-weight:600; line-height:1.5; color:#456353; text-wrap:pretty;
+  }
+  body .site-shell main .product-grid .p-card .p-copy h3 a {
+    color:var(--browse-ink); font-size:clamp(.94rem,4vw,1.06rem); font-weight:800;
+  }
+  body .site-shell main .product-grid .p-card .p-copy .p-note:has(.trade-units) {
+    justify-content:start; color:#476354; margin-bottom:0; gap:5px 8px;
+  }
+  .site-shell .p-card .trade-units {background:#edf5e9; color:#19563e}
+  body .site-shell main .product-grid .p-card .p-copy .p-bottom.rw-buttons {
+    grid-template-columns:minmax(0,1fr) 44px; gap:6px; padding-top:6px;
+  }
+  body .site-shell main .product-grid .p-card .p-bottom.rw-buttons :is(.round-btn,.rw-card) {
+    grid-column:auto; border-radius:28px; min-height:44px; font-weight:700;
+    padding:5px 3px; margin:0; line-height:1.4; overflow-wrap:anywhere;
+  }
+  body .site-shell main .product-grid .p-card .p-bottom.rw-buttons .round-btn {
+    background:#1c6249; color:white; border-color:transparent; font-size:.81rem; text-align:center;
+  }
+  body .site-shell main .product-grid .p-card .p-bottom.rw-buttons .round-btn:active {background:#10392e}
+  body .site-shell main .product-grid .p-card .rw-buttons .rw-card {
+    color:var(--browse-green) !important; background:var(--browse-tint); border:1px solid #cfe2ca;
+    min-width:44px; width:44px; height:44px; align-self:center;
+  }
+  body .site-shell main .product-grid .p-card .rw-buttons .rw-card svg {color:inherit !important; width:22px; height:22px}
+  body .site-shell main .product-grid .p-card .rw-buttons .rw-card .rw-label {display:none}
+  .site-shell .roma-catalog-stable .pagination a {min-height:44px; border-radius:24px; color:var(--browse-green)}
+
+  /* A single product panel, with pack information directly above the inquiry. */
+  body.roma-catalog-product .site-shell .crumb {color:var(--browse-muted); gap:6px; flex-wrap:wrap}
+  body.roma-catalog-product .site-shell .crumb a {
+    display:inline-flex; align-items:center; min-height:44px; color:var(--browse-green);
+  }
+  body.roma-catalog-product .site-shell .product-main {
+    padding:0; gap:0; overflow:hidden; border-color:var(--browse-line); box-shadow:var(--market-shadow);
+  }
+  body.roma-catalog-product .site-shell .product-main .photo-stage {
+    background:linear-gradient(155deg,#f1f6ed,#deecd9); border:0; border-radius:0; margin:0;
+    padding:14px 12px 12px; gap:10px; width:100%;
+  }
+  body.roma-catalog-product .site-shell .product-main .photo-stage img.product-photo-main {
+    width:min(100%,clamp(215px,63vw,300px)); height:clamp(215px,63vw,300px); margin:0;
+    object-fit:contain; background:white; border-radius:16px;
+  }
+  body.roma-catalog-product .site-shell .photo-stage .product-photo-thumbnails {gap:clamp(5px,2vw,9px)}
+  body.roma-catalog-product .site-shell .photo-stage .photo-thumb {
+    width:44px; height:44px; border-radius:12px; border-color:#d6e3d6;
+  }
+  body.roma-catalog-product .site-shell .photo-stage .photo-thumb[aria-pressed=true] {
+    border-color:var(--browse-green); box-shadow:0 0 0 1px var(--browse-green);
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info {padding:16px; min-width:0}
+  body.roma-catalog-product .site-shell .product-main .product-info .eyebrow {
+    color:var(--browse-green); background:var(--browse-tint); padding:5px 12px;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info h1 {
+    font-size:clamp(1.56rem,6.7vw,1.9rem); line-height:1.36; margin:8px 0;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info > p.trade-product-copy {
+    order:1; color:var(--browse-muted); font-weight:500; margin:4px 0 14px; font-size:.94rem; line-height:1.75;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info .spec-list {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); order:0; margin:4px 0 0;
+    padding:0 10px 10px; border:1px solid var(--browse-line); background:#f7faf5;
+  }
+  body.roma-catalog-product .site-shell .product-info .spec-list > div {
+    display:flex; flex-flow:column; padding:0 5px; text-align:center; justify-content:space-between;
+    min-width:0; min-height:0; gap:4px; border:0; line-height:1.45; font-size:.87rem;
+  }
+  body.roma-catalog-product .site-shell .product-info .spec-list > div:first-child {
+    grid-column:1 / -1; flex-flow:row wrap; gap:4px 12px; padding:8px 4px;
+    border-bottom:1px solid var(--browse-line); margin-bottom:8px;
+  }
+  body.roma-catalog-product .site-shell .product-info .spec-list .roma-carton-units {border-inline-start:1px solid var(--browse-line)}
+  body.roma-catalog-product .site-shell .product-info .spec-list > div span {
+    color:#476354; font-size:.78rem; font-weight:500; text-wrap:balance;
+  }
+  body.roma-catalog-product .site-shell .product-info .spec-list .market-icon {display:none}
+  body.roma-catalog-product .site-shell .product-info .spec-list .sku {padding:0; background:none; color:var(--browse-green); font-variant-numeric:tabular-nums; direction:ltr}
+  body.roma-catalog-product .site-shell .product-info .rw-action.rw-product {
+    margin:14px 0 10px; background:var(--browse-green); border-radius:30px; min-height:50px; font-weight:700;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info .actions {
+    order:2; display:flex; flex-wrap:wrap; gap:8px; margin:0;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info .actions > a {
+    flex:1 1 128px; min-width:0; min-height:44px; padding:8px; line-height:1.5;
+    border:1px solid #cddfcf !important; color:#174d3a !important; background:white !important; border-radius:24px; box-shadow:none !important;
+    text-align:center; justify-content:center; font-size:.83rem; white-space:normal; flex-wrap:wrap; gap:4px;
+  }
+  body.roma-catalog-product .site-shell .product-main .product-info .actions > a bdi {overflow-wrap:anywhere}
+  body.roma-catalog-product .site-shell .spaced .head-row {flex-wrap:wrap; gap:4px 10px}
+  body.roma-catalog-product .site-shell .spaced .text-link {display:inline-flex; align-items:center; min-height:44px}
+  body.roma-catalog-product .site-shell .spaced .insight-card {
+    min-height:0; height:auto; padding:16px; gap:12px; border-color:var(--browse-line); border-radius:16px;
+  }
+  body.roma-catalog-product .site-shell .spaced .insight-card h3 {margin:0; color:var(--browse-ink); line-height:1.6}
+
+  /* Keep long galleries on one row without shrinking the touch targets. */
+  body.roma-catalog-product .site-shell .photo-stage .product-photo-thumbnails:has(:nth-child(6)) {
+    flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; padding:3px;
+    overscroll-behavior-inline:contain; scrollbar-width:thin;
+  }
+
+  /* Customer support and site links. */
+  body.roma-customer-chrome .site-shell .roma-customer-footer {
+    background:#193129; color:white; border:0; padding:0 0 env(safe-area-inset-bottom);
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-inner {
+    width:calc(100% - 36px); padding:24px 0; display:grid; grid-template-columns:minmax(0,1fr); gap:16px;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-brand:has(.roma-group-affiliation) {
+    display:flex; flex-flow:column; align-items:center; gap:4px; text-align:center;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-brand .roma-group-affiliation {color:#c4d9c9}
+  body.roma-customer-chrome .site-shell .roma-customer-footer-brand a[href^="tel:"] {
+    color:#deebaa; gap:8px; padding-inline:15px; order:1; font-size:1rem;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-brand a .roma-symbol {color:inherit}
+  body.roma-customer-chrome .site-shell .roma-customer-footer-inner nav {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px;
+    border-top:1px solid #ffffff2e; padding-top:14px;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-inner nav > :is(a,button) {
+    min-width:0; min-height:44px; text-align:center; font-size:.88rem; overflow-wrap:anywhere;
+    line-height:1.5; border-radius:24px; padding:6px; color:white;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer-inner nav .rw-action.rw-footer {
+    color:#163f30; background:#deebaa; border:0; justify-content:center;
+  }
+  body.roma-customer-chrome .rw-dialog button {width:44px; height:44px}
+  body.roma-customer-chrome .rw-dialog .rw-open {background:#1c6249; border-radius:26px; min-height:48px}
+  body.roma-customer-chrome .rw-dialog .rw-summary {background:#f1f6ed}
+  body.roma-customer-chrome .rw-dialog .rw-input {height:44px}
+  body.roma-customer-chrome .site-shell :is(a,button,select,input,summary):focus-visible {
+    outline:2px solid #17754f; outline-offset:2px;
+  }
+  body.roma-customer-chrome .site-shell .roma-customer-footer :focus-visible {outline-color:#deebaa}
+}
