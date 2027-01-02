@@ -7,6 +7,36 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 require_once dirname(__DIR__).'/app/public.php';
 $catalogue = pubData()['products'];
+if (($_GET['v'] ?? '') === '3') {
+    // Corporate viewer. Keep the storefront's publication rules and send only presentation fields.
+    $ranges = [];
+    foreach ($catalogue as $id => $product) {
+        $brand = $product['brand'] ?? '';
+        if (!in_array($brand, ['sante','konn','oggi','holy','ponca','yummy'], true)
+            || empty($product['visible']) || empty($product['b2b_eligible']) || !empty($product['archived'])
+            || !rmPrimaryAvailable((string)$id)) continue;
+        $image = rmMediaPrimaryUrl((string)$id);
+        if (!str_starts_with($image, '/roma-media.php?')) continue;
+        $names = $sizes = [];
+        foreach (['ar','en','ur','fr','de','es'] as $lang) {
+            // Missing translations can return a placeholder containing a SKU.
+            $name = trim(pubProductName($product, $lang));
+            if ($name === '' || preg_match('/\bSKU\b/iu', $name)) continue;
+            $name = preg_replace('/^.*? · /u', '', $name);
+            $name = trim(explode(' — ', $name, 2)[0]);
+            if ($name === '' || preg_match('/\d+\s*[×x]\s*\d|[%٪$€£﷼]|\b(?:SAR|USD|ريال)\b/iu', $name)) continue;
+            $names[$lang] = $name;
+            $size = trim(rlUnit((string)($product['size'] ?? ''), $lang));
+            // A single unit only, never a case count or arbitrary catalogue text.
+            if (preg_match('/^\d+(?:[.,٫]\d+)?\s*(?:ml|cl|l|g|kg|مل|ملليلتر|مليلتر|لتر|جم|جرام|غرام|كجم|كيلو(?:جرام|غرام)?|ملی لیٹر|لیٹر|گرام|کلوگرام)$/iu', $size)) {
+                $sizes[$lang] = $size;
+            }
+        }
+        if ($names) $ranges[$brand][] = ['name'=>$names, 'size'=>(object)$sizes, 'image'=>$image];
+    }
+    echo json_encode(['brands'=>(object)$ranges], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    exit;
+}
 $campaign = [
     'roma-817919412' => ['mix','4bef1a46c25b24c15e17bb19'],
     'roma-1237456746' => ['vanilla','9e584dc044a38736421507f8'],

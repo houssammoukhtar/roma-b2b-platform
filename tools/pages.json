@@ -1,26 +1,12 @@
 {
   "index": {
     "css": [
-      "b2b.css",
-      "roma-unified.css",
-      "roma-experience.css",
-      "roma-design.css",
-      "roma-home.css",
-      "roma-navigation.css",
-      "roma-customer-shell.css",
-      "roma-interface.css",
-      "roma-corporate.css",
-      "roma-showcase.css"
+      "roma-profile.css",
+      "roma-range.css"
     ],
     "js": [
-      "b2b-locale.js",
-      "roma-story-locale.js",
-      "b2b.js",
-      "roma-unified.js",
-      "roma-navigation.js",
-      "roma-customer-shell.js",
-      "roma-interface.js",
-      "roma-showcase.js"
+      "roma-profile.js",
+      "roma-range.js"
     ]
   },
   "apply": {
@@ -102,7 +88,9 @@
       "roma-portal-focus.css",
       "roma-interface.css",
       "roma-desk.css",
-      "roma-staff-sidebar.css"
+      "roma-sales-inbox.css",
+      "roma-staff-sidebar.css",
+      "roma-export-admin.css"
     ],
     "js": [
       "document-screening.js",
@@ -111,7 +99,9 @@
       "b2b-workflow.js",
       "roma-interface.js",
       "roma-desk.js",
-      "roma-staff-sidebar.js"
+      "roma-sales-inbox.js",
+      "roma-staff-sidebar.js",
+      "roma-export-admin.js"
     ]
   },
   "konn-glass": {

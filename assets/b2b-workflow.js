@@ -996,6 +996,7 @@ async function list(){
   out=await api('staff_list',null,null,null,'&scope=approvals');
  }
  records=out.applications;staffRole=out.role;staffAccess=out.access;
+ if(staffRole==='admin'){window.romaSalesPanel?.(api,locale);window.romaExportSettings?.(api,locale);}
  approvalDesk=pageQuery.get('view')!=='management'&&hasGroup('review')&&(staffRole==='admin'||hasRight('review'));
  document.body.toggleAttribute('data-approval-desk',approvalDesk);
  const switcher=$('#deskMode');

@@ -52,7 +52,7 @@ function inquirySave(array $row):void {
 }
 function inquiryAccess(array $user):bool {
     return ($user['role']??'')==='admin' && ($user['status']??'')==='approved'
-        && in_array($user['b2b_approval_scope']??'owner',['owner','domestic'],true);
+        && !empty($user['b2b_sales_inbox']);
 }
 function inquiryList(array $db):array {
     $actor=auth($db,['admin']);requireThat(inquiryAccess($actor),'forbidden',403);

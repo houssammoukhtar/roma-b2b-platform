@@ -22,6 +22,7 @@ function romaPendingNotifications(string $channel,?int $enabledAt,?int $approval
         $eligible=[];
         $approver=$db['users'][$target['user_id']??'']??null;
         foreach($db['b2b_notifications']??[] as $notice){
+            if (!empty($db['users'][$notice['staff_id']??'']['b2b_platform_only'])) continue;
             $approval=($notice['event']??'')==='new_approval';
             $since=$approval?$approvalStart:$enabledAt;
             if($since===null||($approval&&$channel!=='whatsapp')||!romaNotificationEligible($db,$notice,$channel,$since))continue;

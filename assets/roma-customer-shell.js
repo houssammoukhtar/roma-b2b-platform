@@ -225,7 +225,7 @@
   };
   const waLang = () => document.documentElement.lang.toLowerCase().split('-')[0];
   const waText = () => waWords[waLang()] || waWords.en;
-  const waLink = text => 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text);
+  const waLink = text => 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent('[ROMA-B2B]\n' + text);
   function waNode(tag, cls, text) {
     const node = document.createElement(tag);
     node.className = cls;
@@ -382,7 +382,7 @@
     }
   }
   function mountInquiry() {
-    if (document.querySelector('.rw-action')) return;
+    if (document.querySelector('.rw-action,[data-roma-foreign-guide]') || /\/blog\/(?:guide-import-export-inquiry|food-distributor-supplier-brief)\/?$/.test(location.pathname)) return;
     const detail = waDetails();
     const t = waText();
     if (detail) {

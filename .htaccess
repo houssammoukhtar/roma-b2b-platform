@@ -6,6 +6,9 @@ AddType application/wasm .wasm
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# Only the business directory's home aliases duplicate the public landing page.
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^(?:index\.html)?$ / [R=301,L]
 RewriteRule \.md$ - [F,L,NC]
 RewriteRule (^|/)\.git(/|$) - [F,L,NC]
 </IfModule>
@@ -15,6 +18,9 @@ Require all denied
 <IfModule mod_headers.c>
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
+<FilesMatch "\.(?:html|php|json)$">
+Header always set X-Robots-Tag "noindex, nofollow"
+</FilesMatch>
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "^roma-(experience\.css|unified\.js)$">
 Header always set Cache-Control "no-cache, must-revalidate"

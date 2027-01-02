@@ -1,0 +1,152 @@
+/* A full-screen photographic spread, independent of the hero carousel. */
+button[data-range][hidden], dialog.roma-range:not([open]), dialog.roma-range [hidden] { display:none !important }
+html:has(dialog.roma-range[open]), body:has(dialog.roma-range[open]) { overflow:hidden }
+dialog.roma-range::backdrop { background:#004637 }
+dialog.roma-range {
+  --rr-ink:#004637;
+  --rr-teal:#007768;
+  --rr-pad:clamp(18px,4vw,72px);
+  --rr-control:clamp(48px,4.2vw,66px);
+  position:fixed;
+  inset:0;
+  margin:0;
+  border:0;
+  max-width:none;
+  max-height:none;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  padding:max(12px,env(safe-area-inset-top)) max(var(--rr-pad),env(safe-area-inset-right))
+          max(20px,env(safe-area-inset-bottom)) max(var(--rr-pad),env(safe-area-inset-left));
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 43%,#fffefa 0%,#faf8f0 65%,#f4f2e7 100%);
+  color:var(--rr-ink);
+  font-family:Inter,"Noto Sans Arabic",sans-serif;
+  text-align:center;
+  line-height:1.45;
+}
+dialog.roma-range, dialog.roma-range * { box-sizing:border-box }
+dialog.roma-range[open] {
+  display:grid;
+  grid-template-rows:auto minmax(150px,1fr) auto auto;
+  grid-template-columns:minmax(0,1fr);
+  row-gap:clamp(10px,2vh,24px);
+}
+.roma-range .rr-head {
+  min-height:calc(var(--rr-control) + 22px);
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding-block:6px 14px;
+  border-bottom:1px solid #00463724;
+}
+.roma-range .rr-logo, .roma-range .rr-wordmark {
+  grid-area:1 / 2;
+  width:clamp(106px,15vw,178px);
+  height:clamp(44px,7.6vh,80px);
+  object-fit:contain;
+  mix-blend-mode:multiply;
+  font-weight:750;
+  line-height:1.2;
+  align-content:center;
+}
+.roma-range .rr-close { grid-area:1 / 3; justify-self:end }
+.roma-range .rr-stage {
+  display:grid;
+  position:relative;
+  place-items:center;
+  min-height:0;
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+}
+.roma-range .rr-photo {
+  position:absolute;
+  inset:0;
+  margin:auto;
+  width:100%;
+  height:100%;
+  max-width:min(88vw,760px);
+  max-height:760px;
+  object-fit:contain;
+  border-radius:18px;
+  mix-blend-mode:multiply;
+  opacity:0;
+  pointer-events:none;
+}
+.roma-range .rr-photo.rr-ready { opacity:1 }
+.roma-range .rr-details { display:grid; justify-items:center; gap:6px }
+.roma-range .rr-name {
+  margin:0;
+  max-width:32ch;
+  color:var(--rr-ink);
+  font:650 clamp(1.38rem,3.5vw,3.25rem)/1.13 Inter,"Noto Sans Arabic",sans-serif;
+  letter-spacing:-.042em;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.roma-range[dir=rtl] .rr-name { line-height:1.48; letter-spacing:normal }
+.roma-range .rr-size { color:var(--rr-teal); font-size:clamp(.96rem,1.45vw,1.22rem); font-weight:600 }
+.roma-range .rr-controls { display:flex; justify-content:center; align-items:center; gap:clamp(18px,6vw,38px) }
+.roma-range .rr-count { font-size:.88rem; font-weight:550; font-variant-numeric:tabular-nums; display:flex; gap:12px; align-items:center }
+.roma-range .rr-total { color:#50685f; display:flex; align-items:center; gap:12px }
+.roma-range .rr-total::before { content:""; height:1px; background:#00776875; width:clamp(2.5rem,6vw,6rem) }
+.roma-range .rr-current { font-weight:750 }
+dialog.roma-range button {
+  appearance:none;
+  display:grid;
+  place-items:center;
+  margin:0;
+  padding:0;
+  width:var(--rr-control);
+  min-width:0;
+  height:var(--rr-control);
+  min-height:0;
+  background:transparent;
+  color:var(--rr-ink);
+  border:1px solid #0046375c;
+  border-radius:50%;
+  box-shadow:none;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+dialog.roma-range button svg {
+  display:block;
+  width:46%;
+  height:46%;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.roma-range[dir=rtl] .rr-controls svg { transform:scaleX(-1) }
+dialog.roma-range button:focus-visible { outline:3px solid var(--rr-teal); outline-offset:4px }
+dialog.roma-range button:active { background:var(--rr-teal); color:white }
+@media (hover:hover) {
+  dialog.roma-range button:hover { background:var(--rr-ink); color:white; border-color:var(--rr-ink) }
+}
+@media (min-width:900px) and (min-height:601px) {
+  .roma-range .rr-prev, .roma-range .rr-next { position:absolute; top:calc(50% - var(--rr-control)/2) }
+  .roma-range .rr-prev { inset-inline-start:var(--rr-pad) }
+  .roma-range .rr-next { inset-inline-end:var(--rr-pad) }
+  .roma-range .rr-photo { max-width:min(73vw,760px) }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  dialog.roma-range[open] {
+    grid-template: "head head" auto "stage details" 1fr "stage controls" 1fr / 45% minmax(0,1fr);
+    padding-block:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));
+    gap:10px 4vw;
+    --rr-control:44px;
+  }
+  .roma-range .rr-head { grid-area:head; min-height:0; padding-block:0 6px }
+  .roma-range .rr-stage { grid-area:stage; min-height:135px }
+  .roma-range .rr-details { grid-area:details; align-self:end }
+  .roma-range .rr-controls { grid-area:controls; align-self:start; gap:14px }
+  .roma-range .rr-name { font-size:clamp(1.15rem,3vw,1.9rem) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .roma-range .rr-photo.rr-ready { animation:rr-emerge .24s ease-out }
+  dialog.roma-range button { transition:background-color .18s, color .18s, border-color .18s }
+  @keyframes rr-emerge { from { opacity:0; transform:translateY(5px) } }
+}

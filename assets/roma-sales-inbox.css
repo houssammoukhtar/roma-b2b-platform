@@ -1,0 +1,14 @@
+.desk-workspace details.sales-inbox{display:block;max-width:100%;min-width:0;border-radius:15px;border:1px solid #dbe7e3;background:white;overflow:hidden;margin-block:.45rem 1rem;text-align:start}
+.sales-inbox summary{display:flex;cursor:pointer;gap:10px;align-items:center;padding:12px 18px;color:#113f31;background:#f3faf6}
+.sales-inbox summary::-webkit-details-marker{display:none}
+.sales-inbox summary::after{content:'+';margin-inline-start:auto;font-size:22px}
+.sales-inbox[open] summary::after{content:'−'}
+.sales-inbox summary b{font:700 .88rem Inter,Arial;background:#087451;color:white;padding:5px 10px;border-radius:18px}
+.sales-inbox header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;background:white;color:#354f46}
+.sales-inbox header :last-child{margin-inline-start:auto}
+.sales-inbox section{max-height:52vh;overflow:auto;overscroll-behavior:contain}
+.sales-inbox article{border-top:1px solid #e2eae6;padding-block:8px}
+.sales-inbox bdi{color:#065740;font-weight:bold}
+.sales-inbox time{font-size:.82rem}
+.sales-inbox p:not(:empty){padding:6px 18px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;color:#172f2a}
+.sales-inbox header :is(button,select){width:auto;min-height:42px;border-radius:10px;background:#fff;border:1px solid #c0d8d0;padding:.4rem .7rem;cursor:pointer;color:#07563d;font:inherit}

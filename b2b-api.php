@@ -15,6 +15,8 @@ header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 $romaRoot=is_file(__DIR__.'/app/core.php')?__DIR__:dirname(__DIR__);
 require $romaRoot.'/app/core.php';
 require __DIR__.'/staff-permissions.php';
+require __DIR__.'/wholesale-inbox.php';
+require __DIR__.'/export-settings.php';
 require __DIR__.'/integration-runtime.php';
 require __DIR__.'/bird-routing.php';
 require __DIR__.'/bird-email.php';
@@ -224,6 +226,7 @@ function b2bRateLimit(array &$db,string $action,int $limit=15):void {
 function b2bQueueNotification(array &$db,string $appId,string $event,string $text,?array $staff=null):void {
     $app=$db['b2b_applications'][$appId];
     if($appId==='B2BA-9FC5D868E036'||!empty($app['qa_tag']))return;
+    if ($staff && !empty($db['users'][$staff['id']??'']['b2b_platform_only'])) return;
     $contact=$staff??$app['data']['owner'];
     $db['b2b_notifications'][]=[
       'id'=>uid('MSG'),'application'=>$appId,'event'=>$event,
@@ -877,6 +880,10 @@ try{
      }elseif($action==='delivery_settings'){
         transaction(fn($db)=>auth($db,['admin']),false);
         $result=romaDeliveryStatus(romaIntegrationSettings());
+     }elseif($action==='export_settings'){
+        $result=transaction('romaExportSettings',false);
+     }elseif($action==='inquiries'){
+        $result=transaction('inquiryList',false);
      }elseif($action==='staff_list'){
         $result=transaction(fn($db)=>b2bStaffList($db,($_GET['scope']??'')==='approvals'),false);
      }elseif($action==='own_staff_profile'){
@@ -992,6 +999,8 @@ try{
            session_regenerate_id(true);
            $result=['ok'=>true];
         }
+        elseif($action==='export_save')$result=transaction(fn(&$db)=>romaExportSave($db,$payload));
+        elseif($action==='inquiry_stage')$result=transaction(fn($db)=>inquiryUpdate($db,$payload),false);
         elseif($action==='otp_start')$result=romaBirdLoginStart($payload);
         elseif($action==='otp_verify')$result=romaBirdLoginVerify($payload);
         elseif($action==='recovery_start'){romaBirdRecoveryStart($payload);return;}
