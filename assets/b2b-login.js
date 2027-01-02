@@ -6,6 +6,7 @@
   const index = {ar:0,en:1,ur:2}[lang];
   const employeeEntrance = location.pathname.endsWith('/staff-login.php');
   if (!employeeEntrance && (query.has('review') || query.get('next') === 'review')) {
+    document.body.dataset.loginAudience = 'staff';
     location.replace('staff-login.php'+location.search);
     return;
   }

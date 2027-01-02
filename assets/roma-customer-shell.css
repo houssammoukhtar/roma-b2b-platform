@@ -186,13 +186,13 @@ body .rw-action:hover { background-color: #04533d; color: #fff; text-decoration:
 body .rw-action:focus-visible, body .rw-dialog :focus-visible {
   outline: 3px solid #118263; outline-offset: 3px;
 }
-body .rw-action.rw-contact {
+body .rw-action.rw-float {
   position: fixed; z-index: 29;
   inset-inline-end: max(18px,env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
   border: 2px solid #fff; border-radius: 40px; box-shadow: 0 4px 20px #00352b2e;
   padding-inline: 1.05rem; min-height: 50px;
 }
-body .rw-contact svg { width: 25px; height: 25px; }
+body .rw-float svg { width: 25px; height: 25px; }
 body .rw-action.rw-product { width: 100%; margin-block: 1rem .4rem; min-height: 52px; font-size: 1.04rem; }
 body .rw-action.rw-direct { flex-wrap: wrap; max-width: 100%; }
 body .rw-number { font-size: .87em; letter-spacing: .02em; white-space: nowrap; }
@@ -268,13 +268,27 @@ body .rw-open[aria-disabled=true] {background:#657c74;cursor:not-allowed;}
 body .rw-dialog .rw-help {color:#48645c;text-align:center;font-size:.82rem;line-height:1.7;margin:.8rem 0 0;}
 body .rw-dialog .rw-open[aria-disabled=true]+.rw-help {color:#a62a14;}
 @media (max-width:1120px) {
-  body .rw-action.rw-contact {inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0;width:48px;min-height:48px;}
-  body .rw-contact .rw-label {display:none;}
+  body .rw-action.rw-float {inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0;width:48px;min-height:48px;}
+  body .rw-float .rw-label {display:none;}
 }
 @media (max-width:640px) {
-  body .rw-product {font-size:.95rem;}
-  body:has(input:focus,textarea:focus,select:focus) .rw-contact {visibility:hidden;}
-  body .rw-action.rw-contact {bottom:calc(12px + env(safe-area-inset-bottom));}
+  body .rw-action.rw-product {font-size:.95rem;margin-block:.7rem;}
+  body.roma-catalog-product .site-shell .product-info:has(.rw-product) {display:flex;flex-direction:column;}
+  body.roma-catalog-product .site-shell .product-info:has(.rw-product) > :is(.trade-product-copy,.spec-list,.actions) {order:1;}
+  body.roma-catalog-product .site-shell .product-info .rw-product {order:0;}
+  body:has(input:focus,textarea:focus,select:focus) .rw-float {visibility:hidden;}
   body .roma-customer-footer {padding-bottom:calc(60px + env(safe-area-inset-bottom));}
+}
+body .rw-action.rw-float[hidden] {display:none!important;}
+body .rw-action:is(.rw-direct,.rw-card,.rw-float,.rw-product,.rw-open),
+body .rw-action:is(.rw-direct,.rw-card,.rw-float,.rw-product,.rw-open) :is(.rw-label,.rw-number,svg) {
+  color:#fff!important; -webkit-text-fill-color:currentColor;
+}
+body .rw-dialog .rw-stepper input.rw-input:focus-visible {outline:2px solid #118263;outline-offset:-2px;border-radius:6px;}
+body .site-shell .static-content .rw-action.rw-direct {font-weight:700;min-height:48px;}
+@media (max-width:600px) {body .static-content .rw-action.rw-direct {width:100%;}}
+@media (min-width:1121px) and (max-width:1520px) {
+  body .rw-float .rw-label {display:none;}
+  body .rw-action.rw-float {width:50px; padding-inline:0;}
 }
 @media(prefers-reduced-motion:reduce){body .rw-action {transition:none;}}

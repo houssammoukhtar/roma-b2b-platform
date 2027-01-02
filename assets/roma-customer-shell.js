@@ -355,8 +355,11 @@
     const code = detail.querySelector('.sku')?.textContent.trim();
     const pack = detail.querySelector('.spec-list > div:nth-child(2) b')?.textContent.trim();
     const units = detail.querySelector('.roma-carton-units b')?.textContent.trim();
-    return {id,title,sku:code && code !== id.slice(5) ? code : '',
-      pack:pack && units ? units + ' × ' + pack : pack,
+    const brand = detail.querySelector('.eyebrow')?.textContent.trim();
+    const size = pack?.split(' · ').pop();
+    const legacyPack = [...detail.querySelectorAll('.rgk-specs span')].slice(1).map(s=>s.textContent.trim()).join(' · ');
+    return {id,title:brand ? brand + ' — ' + title : title,sku:code && code !== id.slice(5) ? code : '',
+      pack:size && units ? units + ' × ' + size : pack || legacyPack,
       image:document.querySelector('.product-photo-main,.rgk-detail-media img')?.src};
   }
   function waCards() {
@@ -369,8 +372,9 @@
       const image = media.querySelector('img');
       const title = (home ? image?.alt : card.querySelector('h3 a')?.textContent)?.trim();
       if (!match || !title) continue;
-      const item = {id:match[1],title,sku:media.dataset.rwSku || '',
-        pack:home?'':card.querySelector('.trade-units')?.textContent.trim(),
+      const brand = card.querySelector('.micro')?.textContent.split('•')[0].trim();
+      const item = {id:match[1],title:brand ? brand + ' — ' + title : title,sku:media.dataset.rwSku || '',
+        pack:card.querySelector(home ? '.product-content p' : '.trade-units')?.textContent.trim(),
         image:image?.src};
       const btn = waAction('rw-card',waText().chat,item);
       if (!home) bottom.classList.add('rw-buttons');
@@ -378,26 +382,46 @@
     }
   }
   function mountInquiry() {
-    if (document.querySelector('.rw-contact')) return;
+    if (document.querySelector('.rw-action')) return;
     const detail = waDetails();
     const t = waText();
     if (detail) {
       const actions = document.querySelector('.product-main .product-info .actions,.rgk-detail-copy .rgk-actions');
       if (actions) actions.before(waAction('rw-product',t.ask,detail));
     }
-    const floater = waAction('rw-contact',detail ? t.ask : t.contact,detail);
-    document.body.append(floater);
     const footer = document.querySelector('footer.roma-customer-footer nav');
-    const secondary = waAction('rw-footer',t.chat,detail);
-    footer?.append(secondary);
+    footer?.append(waAction('rw-footer rw-contact',t.chat,detail));
+    const floater = waAction('rw-contact rw-float',t.contact);
     const onContactPage = /^\/[a-z]{2}\/contact\/?$/.test(location.pathname);
     if (onContactPage) {
       const actions = document.querySelector('.static-content .actions');
-      const chat = waAction('rw-direct',t.chat);
+      const chat = waAction('rw-contact rw-direct',t.chat);
       const number = waNode('bdi','rw-number','+' + waPhone.replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/,'$1 $2 $3 $4'));
       number.dir = 'ltr';
       chat.append(number);
-      actions?.prepend(chat);
+      if (actions) actions.prepend(chat);
+      else document.body.append(floater);
+    } else if (!detail) {
+      document.body.append(floater);
+      // The catalogue and footer have their own actions. Keep the corner clear
+      // while one of those regions crosses the floating button's vertical band.
+      const sections = document.querySelectorAll('.product-grid, footer.roma-customer-footer, .flow-actions');
+      if (sections.length && window.IntersectionObserver) {
+        let observer;
+        const fit = () => {
+          observer?.disconnect();
+          const active = new Set();
+          observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) active.add(entry.target); else active.delete(entry.target);
+            }
+            floater.hidden = active.size > 0;
+          }, {rootMargin:'-' + Math.max(0,innerHeight - 100) + 'px 0px 0px'});
+          sections.forEach(section => observer.observe(section));
+        };
+        fit();
+        window.addEventListener('resize',fit,{passive:true});
+      }
     }
     const support = document.querySelector('.aside-footer');
     if (support) support.append(waAction('rw-inline',t.chat));
