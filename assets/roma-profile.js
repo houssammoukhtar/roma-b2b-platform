@@ -93,7 +93,7 @@
       outgoing=from;
       from.inert=true;from.setAttribute('aria-hidden','true');from.classList.add('departing');
       const finish=from.animate([{opacity:1},{opacity:0}],{duration:670,easing:'ease-in-out'});
-      finish.onfinish=()=>{if(outgoing===from&&version===token)clearOutgoing()};
+      finish.onfinish=()=>{if(outgoing===from&&from!==scenes[current])clearOutgoing()};
       const ease={duration:850,easing:'cubic-bezier(.19,.8,.22,1)'};
       to.querySelector('.words').animate([{opacity:0,translate:(32*travel)+'px 10px'},{opacity:1,translate:'0 0'}],{...ease,delay:155,fill:'backwards'});
       to.querySelector('.art').animate([{opacity:0,translate:(60*travel)+'px 0',scale:.94},{opacity:1,translate:'0 0',scale:1}],ease);

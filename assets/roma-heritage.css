@@ -15,7 +15,7 @@
 .control .position{margin:0;gap:10px;margin-inline-start:10px}
 .position i{overflow:hidden;width:100px;height:3px;border-radius:3px}
 .position i:after{display:none}.position i span{display:block;width:100%;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
-.strip{position:relative;background:white;z-index:2}
+.strip{position:relative;background:white;z-index:2;color:var(--ink)}
 .rack{display:flex;align-items:center;justify-content:space-between;gap:2.5%}
 .rack .viewport{overflow:hidden;flex:1;min-width:0}
 .rack .logos{--per:5;display:flex;min-height:0;gap:0;padding:0;touch-action:pan-y pinch-zoom}
@@ -23,7 +23,7 @@
 .rack .logos button:focus-visible{outline-offset:-5px}
 .rack .logos img{height:clamp(57px,5vw,81px);width:69%;max-width:144px}
 .rack .logos button[aria-pressed=true]:after{width:45px;bottom:9px;height:3px}
-.rack>button{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#f1f7f3;border:1px solid #dbe8e2;transition:.2s background,.2s color}
+.rack>button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e9f5ef;border:1px solid #bfdace;transition:.2s background,.2s color}
 .rack>button:hover{background:var(--ink);color:white}.rack>button svg{width:19px;height:19px}
 [dir=rtl] .rail-next svg,[dir=ltr] .rail-prev svg{transform:scaleX(-1)}
 .figures{padding:clamp(38px,4.6vw,80px) 0 32px;background:#f2f7f2;color:#063f31}
@@ -97,7 +97,7 @@ footer#contact{background:#002e26;color:#fff}
 @media(max-width:720px){
 .scene-inner{justify-content:space-between;min-width:0}.konn .art{max-width:112%}
 .rack{gap:0;width:96%}.rack .logos{--per:3}.rack .logos img{height:51px;width:80%;max-width:100px}.rack .logos button{height:94px}
-.rack>button{width:37px;height:40px;border:none;background:none}.rack .logos button[aria-pressed=true]:after{width:30px;bottom:8px}
+.rack>button{width:38px;height:44px;border:none;background:none}.rack .logos button[aria-pressed=true]:after{width:30px;bottom:8px}
 .control .position{gap:7px;margin-inline-start:4px}.control .position i{width:55px}
 .figures{padding-block:34px 18px}.figures dl{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 0;margin-block:23px 8px}
 .figures dl>div{grid-column:span 2;padding:0 10px;text-align:center;gap:7px}
@@ -120,3 +120,36 @@ footer#contact{background:#002e26;color:#fff}
 .foot-section a[href^="tel"]{font-size:17px}.foot-section p{font-size:13px}.back{margin-inline-start:auto}.bottom{padding-block:18px;gap:0 14px}
 }
 @media(prefers-reduced-motion:reduce){.stage .scene .art img{animation:none!important}}
+
+.figures dt{hyphens:auto;overflow-wrap:anywhere}
+.foot-section a{padding-block:4px}
+[dir=rtl] .bottom>bdi{margin-inline: auto 0}
+[lang=de] .brandlinks,[lang=fr] .brandlinks,[lang=en] .brandlinks,[lang=es] .brandlinks{column-gap:8px}
+@media(max-width:720px){
+  [dir=rtl] .bottom>bdi{margin-inline:0}
+  .foot-section a{padding-block:6px}
+  .foot-section.direct a{min-height:44px}
+  .brandlinks{column-gap:8px}
+  .control button.playback{background:#ffffff1a}
+  .rack .logos img{max-height:44px}
+  .figures dl>div:nth-child(3){padding-inline-end:0}
+}
+@media(max-width:420px){
+  [lang=de] .figures dl>div{padding-inline:3px}
+  [lang=de] .figures dt{font-size:12px}
+
+  .identity p{max-width:21ch}
+  .foot-section h3{min-height:2.7em;margin-bottom:0}
+  .foot-section.direct h3{min-height:0}
+  [dir=ltr] .identity{grid-template-columns:1fr 1.05fr}
+  [dir=ltr] .identity .parent img{width:100%;max-width:135px}
+  [dir=ltr] .foot-section .brandlinks{grid-template-columns:.92fr 1.08fr;gap:4px}
+  [dir=ltr] .brandlinks a{font-size:12px}
+}
+@media(max-width:360px){
+  .made h2,.origin h2{font-size:27px}
+  .words .buttons{gap:8px}
+  .buttons .lightbtn{padding-inline:13px}
+  .words .plain{font-size:13px}
+  .bottom .back{margin-inline-start:0}
+}
