@@ -10,10 +10,10 @@
 <meta name="theme-color" content="#004637">
 <link rel="icon" href="/assets/roma-b2b/branding/roma-r-64.png" type="image/png">
 <link data-roma-preload rel="preload" as="font" href="/business/assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/business/assets/roma-fast-index.css?v=19cd22495939">
-<script defer src="/business/assets/roma-fast-index.js?v=5a8abe92634f"></script>
+<link rel="stylesheet" href="/business/assets/roma-fast-index.css?v=8ca07776cefa">
+<script defer src="/business/assets/roma-fast-index.js?v=aaa199cebaa0"></script>
 </head>
-<body>
+<body id="top">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="ic-brief" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M2 11q10 4 20 0M12 12v3"/></symbol>
 <symbol id="ic-home" viewBox="0 0 24 24"><path d="m2 10 10-8 10 8M5 9v12h14V9M10 21v-7h4v7"/></symbol>
@@ -22,15 +22,18 @@
 <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="ic-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
 <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z" fill="currentColor"/></symbol>
+<symbol id="ic-bubble" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 0 18 10 10 0 0 1-4-1l-6 2 2-6a9 9 0 0 1 8-13Z"/><path d="M8 9h8m-8 5h5"/></symbol>
 </svg>
 <header class="mast">
 <div class="bar bound"><a class="mark" href="/"><img width="156" height="68" src="/assets/roma-b2b/brands/roma-v1.webp" alt="مجموعة روما التجارية"></a>
-<nav id="mainNav"><a href="#about"><span data-i18n="who" >عن روما</span></a><a href="#brands" data-select="1"><span data-i18n="brands" >علاماتنا</span></a><!-- roma:export --><a hidden href="#export"><span data-i18n="export" >التصدير</span></a><!-- /roma:export --><a href="#contact"><span data-i18n="contact" >تواصل معنا</span></a></nav><div class="utilities"><label class="languages"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-world"/></svg><span data-i18n="language" class="sr">اللغة</span><select id="language"><option value="ar">العربية</option><option value="en">English</option><option value="ur">اردو</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-down"/></svg></label><a class="portal" href="/business/login.html?lang=ar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-brief"/></svg><span data-i18n="portal" >بوابة التجار</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-out"/></svg></a></div>
+<nav id="mainNav"><a href="#about"><span data-i18n="who" >عن روما</span></a><a href="#brand-rail"><span data-i18n="brands" >علاماتنا</span></a><a href="#articles"><span data-i18n="journal" >المقالات</span></a><!-- roma:export --><a hidden href="#export"><span data-i18n="export" >التصدير</span></a><!-- /roma:export --><a href="#contact"><span data-i18n="contact" >تواصل معنا</span></a></nav><div class="utilities"><label class="languages"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-world"/></svg><span data-i18n="language" class="sr">اللغة</span><select id="language"><option value="ar">العربية</option><option value="en">English</option><option value="ur">اردو</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-down"/></svg></label><a class="portal" href="/business/login.html?lang=ar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-brief"/></svg><span data-i18n="portal" >بوابة التجار</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-out"/></svg></a></div>
 <button type="button" class="hamb" aria-label="قائمة التنقل" aria-expanded="false" aria-controls="mainNav"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-menu"/></svg></button>
 </div></header>
 <main>
 <section id="brands" class="show" aria-label="Roma" aria-roledescription="Carousel">
-<div class="stage" aria-live="polite"><article class="scene company" id="scene-company" >
+<div class="stage" aria-live="off"><article class="scene company" id="scene-company" >
   <div class="scene-inner bound">
     <div class="words">
       <div class="kicker"><span data-i18n="family" >إحدى شركات مجموعة العالمية</span></div>
@@ -159,14 +162,45 @@
 <div class="control-wrap bound"><div class="control">
 <button type="button" data-change="-1"><span data-i18n="previous" class="sr">السابق</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></button>
 <button type="button" data-change="1"><span data-i18n="next" class="sr">التالي</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></button>
-<div class="position" dir="ltr"><b>01</b><i></i>07</div>
+<button class="playback" type="button" aria-controls="brands"><span class="playing"><span data-i18n="pause" class="sr">إيقاف العرض التلقائي</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-pause"/></svg></span><span class="paused" hidden><span data-i18n="play" class="sr">تشغيل العرض التلقائي</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-play"/></svg></span></button>
+<div class="position" dir="ltr"><b>01</b><i><span></span></i>07</div>
 </div></div>
-<div class="strip"><div class="logos bound">
+<div class="strip" id="brand-rail"><div class="bound rack">
+<button type="button" class="rail-prev" data-rail="-1"><span data-i18n="brandPrev" class="sr">العلامة السابقة</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></button>
+<div class="viewport"><div class="logos">
 <button type="button" data-select="1" aria-pressed="false" aria-controls="scene-sante"><img width="156" height="68" src="/assets/roma-b2b/brands/sante-v1.webp" alt="Santé"></button><button type="button" data-select="2" aria-pressed="false" aria-controls="scene-konn"><img width="156" height="68" src="/assets/roma-b2b/brands/konn-v1.webp" alt="KONN"></button><button type="button" data-select="3" aria-pressed="false" aria-controls="scene-oggi"><img width="156" height="68" src="/assets/roma-b2b/brands/oggi-v1.webp" alt="OGGI"></button><button type="button" data-select="4" aria-pressed="false" aria-controls="scene-holy"><img width="156" height="68" src="/assets/roma-b2b/brands/holy-v1.webp" alt="The Holy Sauce"></button><button type="button" data-select="5" aria-pressed="false" aria-controls="scene-ponca"><img width="156" height="68" src="/assets/roma-b2b/brands/ponca-v1.webp" alt="PONCA"></button><button type="button" data-select="6" aria-pressed="false" aria-controls="scene-yummy"><img width="156" height="68" src="/assets/roma-b2b/brands/yummy-v1.webp" alt="Yummy Freezers"></button>
 </div></div>
+<button type="button" class="rail-next" data-rail="1"><span data-i18n="brandNext" class="sr">العلامة التالية</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></button>
+</div></div>
 </section>
-<section class="story bound" id="about"><div class="portrait"><img src="/assets/roma-b2b/stories/warehouse-r1.webp" alt="" draggable="false" loading="lazy" decoding="async"><img src="/assets/roma-b2b/stories/fleet-r1.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
-<div><div class="kicker"><span data-i18n="who" >عن روما</span></div><h2 data-i18n="story" >من المصنع <em>إلى المائدة</em></h2><p data-i18n="storyText" >نحن مجموعة روما التجارية، إحدى شركات مجموعة العالمية. يجمع عملنا بين تصنيع الأغذية والمشروبات وتوزيعها في المملكة العربية السعودية. تبدأ رحلة كل منتج من اختيار النكهة والعبوة، وتستمر مع فرقنا حتى يصل إلى المتاجر والمطاعم.</p><a href="#contact" class="link"><span data-i18n="contact" >تواصل معنا</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a></div></section>
+<section class="figures" id="figures">
+    <div class="bound"><header><h2 class="kicker"><span data-i18n="facts" >روما بالأرقام</span></h2></header>
+    <dl><div><dt><span data-i18n="yearsLabel" >عامًا في تجارة الأغذية</span></dt><dd><bdi dir="ltr">36+</bdi></dd></div><div><dt><span data-i18n="branchLabel" >فرعًا في دول الخليج</span></dt><dd><bdi dir="ltr">15+</bdi></dd></div><div><dt><span data-i18n="fleetLabel" >مركبة توزيع</span></dt><dd><bdi dir="ltr">150</bdi></dd></div><div><dt><span data-i18n="orderLabel" >طلبًا وصل لعملائنا عبر متاجرنا الإلكترونية</span></dt><dd><bdi dir="ltr">22,542</bdi></dd></div><div><dt><span data-i18n="drinkLabel" >عبوة مشروبات مبيعة عبر الإنترنت</span></dt><dd><bdi dir="ltr">433,704</bdi></dd></div></dl>
+    <details><summary><span data-i18n="figuresNote" >كيف حسبنا الأرقام؟</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-down"/></svg></summary>
+    <p><span data-i18n="explain" >حتى 2 يناير 2027، سجّلت متاجر سانتي وكُن وروما على سلة 22,542 طلبًا بحالة «تم التوصيل». وحسبنا عبوات المشروبات من مبيعات 18,071 كرتونًا، في كل منها 24 عبوة. استبعدنا العروض المجمّعة ومبيعات الجملة من هذا الحساب.</span></p><div><a href="https://romagroup.com.sa/ar/our_history/"><span data-i18n="heritageLink" >قصة روما</span></a> <a href="https://www.alalameyagroup.com/ar/services/food-supplies"><span data-i18n="group" >مجموعة العالمية</span></a></div></details></div>
+  </section>
+  <section class="origin bound" id="about">
+    <div class="origin-copy">
+      <div class="kicker"><span data-i18n="history" >تاريخنا</span></div><h2 data-i18n="headlineHistory" >بدأنا في السعودية <em>ووصلنا إلى الخليج</em></h2><p data-i18n="aboutIntro" >بدأت حكاية روما مع تجارة السلع الاستهلاكية في المملكة. واليوم نوزّع الأغذية والمشروبات على البقالات والمتاجر والمطاعم والفنادق في دول الخليج.</p>
+      <ol><li><time datetime="1985">1985</time><span data-i18n="startParent" >انطلقت مجموعة العالمية في التجارة والصناعة.</span></li><li><time datetime="1990">1990</time><span data-i18n="startRoma" >بدأت روما تجارة السلع الاستهلاكية في السعودية.</span></li><li><time datetime="2019">2019</time><span data-i18n="startFmcg" >توسعت العالمية في تصنيع السلع الاستهلاكية وتوزيعها.</span></li><li><time datetime="2026">2026</time><span data-i18n="sial" >سانتي باسم مجموعة روما في دليل العارضين بمعرض سيال باريس.</span></li></ol>
+    </div>
+    <div class="origin-media">
+      <div class="fleet"><img src="/assets/roma-b2b/stories/fleet-r1.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
+      <div class="people"><img src="/assets/roma-b2b/stories/warehouse-r1.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
+    </div>
+  </section>
+  <section class="made" id="saudi">
+    <div class="bound">
+      <div class="made-copy"><div class="kicker"><span data-i18n="pride" >صناعة سعودية</span></div><h2 data-i18n="saudi" >بكل فخر، <em>شركة سعودية 100%</em></h2><p data-i18n="made" >من منتجاتنا السعودية 100% تشكيلة عصائر سانتي الزجاجية. وفي عبوات سانتي الصغيرة، نصنع عصير الفواكه المشكّلة وعصير الرمان من مكونات طبيعية 100%، من دون سكر مضاف.</p>
+        <a class="lightbtn" href="#brand-sante" data-select="1"><span data-i18n="taste" >اكتشف عصائر سانتي</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a>
+      </div>
+      <div class="made-art" aria-hidden="true">
+        <svg viewBox="0 0 600 500" class="cartouche"><defs><pattern id="weave" width="60" height="68" patternUnits="userSpaceOnUse"><path d="M0 0 30 34 60 0M0 68 30 34 60 68M0 12 19 34 0 56M60 12 41 34 60 56M10 0 30 22 50 0M10 68 30 46 50 68" fill="none" stroke="#bd923d" stroke-width="1.4"/><path d="m30 30 4 4-4 4-4-4Z" fill="#bd923d"/></pattern><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b6"/><stop offset="1" stop-color="#f8bc61"/></linearGradient></defs>
+        <path id="door" d="M92 450V233Q92 113 300 20Q508 113 508 233V450Z" fill="url(#gold)"/><use href="#door" fill="none" stroke="#fed486" stroke-width="2" transform="translate(-18 -14) scale(1.06)" opacity=".66"/><path d="M92 450V233Q92 113 300 20Q508 113 508 233V450Z" fill="url(#weave)" opacity=".27"/><path d="M72 115v56m-28-28h56m419-31v56m-28-28h56" stroke="#f7c477" stroke-width="2"/><path d="m72 121 8 14 14 8-14 8-8 14-8-14-14-8 14-8zm447-3 8 14 14 8-14 8-8 14-8-14-14-8 14-8z" fill="#ffdf96"/></svg>
+        <img src="/assets/roma-b2b/stories/orange-r1.webp" alt="" draggable="false" loading="lazy" decoding="async"><img loading="lazy" decoding="async" src="/assets/roma-b2b/stories/pom-r2.webp" alt=""><img loading="lazy" decoding="async" src="/assets/roma-b2b/stories/mix-r2.webp" alt="">
+      </div>
+    </div>
+  </section>
 <!-- roma:export --><section id="export" hidden><div class="bound lead">
 <div><div class="kicker"><span data-i18n="export" >التصدير</span></div><h2 data-i18n="exportTitle" >منتجات روما في بلدك</h2><p data-i18n="exportText" >أخبرنا عن بلدك والعلامات أو المنتجات التي تهمك. يصل استفسارك مباشرة إلى فريق التصدير ليتواصل معك، من غير فتح حساب.</p><div class="details"></div></div>
 <form id="enquiry" method="post" action="/business/export-enquiry.php">
@@ -179,10 +213,25 @@
 <div class="wide" role="status"><span data-i18n="pending" hidden>استقبال طلبات التصدير عبر النموذج غير متاح حاليًا.</span><span data-i18n="sent" hidden>تم إرسال استفسارك لفريق التصدير.</span><span data-i18n="failed" hidden>تعذّر الإرسال. راجع البيانات وحاول لاحقًا.</span></div>
 </form></div></section><!-- /roma:export -->
 </main>
-<footer id="contact"><div class="bound">
-<div class="foot-main"><div class="signature"><img width="156" height="68" src="/assets/roma-b2b/brands/roma-v1.webp" alt="مجموعة روما التجارية"><span data-i18n="family" >إحدى شركات مجموعة العالمية</span></div><nav><a href="#about"><span data-i18n="who" >عن روما</span></a><a href="#brands" data-select="1"><span data-i18n="brands" >علاماتنا</span></a><!-- roma:export --><a hidden href="#export"><span data-i18n="export" >التصدير</span></a><!-- /roma:export --><a href="#contact"><span data-i18n="contact" >تواصل معنا</span></a></nav>
-<div class="reach"><a href="tel:+966920013312" dir="ltr">+966 9200 13312</a>
-<a class="link" href="https://wa.me/966539011012?text=%5BROMA-B2B%5D%0A%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9%20%D8%B1%D9%88%D9%85%D8%A7%20%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D9%88%D8%B1%D9%8A%D8%AF%20%D9%84%D9%82%D8%B7%D8%A7%D8%B9%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84." rel="noopener" target="_blank"><span data-i18n="trade" >استفسارات التجار</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-out"/></svg></a></div></div>
-<div class="bottom"><bdi dir="ltr">© 2027 Roma Trading Group</bdi><nav data-roma-ar-guides><a href="/ar/blog">دليل الأعمال</a></nav><a href="/ar/privacy"><span data-i18n="privacy" >الخصوصية</span></a><a href="/ar/terms"><span data-i18n="terms" >الشروط والأحكام</span></a></div>
-</div></footer>
+<footer id="contact">
+    <div class="bound">
+      <div class="foot-links">
+        <div class="identity"><a href="/"><img width="156" height="68" src="/assets/roma-b2b/brands/roma-v1.webp" alt="مجموعة روما التجارية"></a><p data-i18n="family" >إحدى شركات مجموعة العالمية</p>
+        <a class="parent" href="https://www.alalameyagroup.com/ar"><img src="/assets/roma-b2b/stories/alalameya-r2.webp" width="162" height="43" alt="Al-Alameya Group" loading="lazy"></a></div>
+        <div class="foot-section"><h3><span data-i18n="company" >مجموعة روما التجارية</span></h3>
+          <a href="#about"><span data-i18n="history" >تاريخنا</span></a><a href="#figures"><span data-i18n="facts" >روما بالأرقام</span></a><a href="#saudi"><span data-i18n="pride" >صناعة سعودية</span></a>
+          <a href="https://b2b.romagroup.com.sa/ar/blog"><span data-i18n="allJournal" >كل المقالات</span></a>
+          <!-- roma:export --><a hidden href="#export"><span data-i18n="export" >التصدير</span></a><!-- /roma:export -->
+        </div>
+        <div class="foot-section"><h3><span data-i18n="brands" >علاماتنا</span></h3><div class="brandlinks"><a href="#brand-sante" data-select="1"><span data-i18n="sante" >سانتي</span></a><a href="#brand-konn" data-select="2"><span data-i18n="konn" >كُن</span></a><a href="#brand-oggi" data-select="3"><span data-i18n="oggi" >أوجي</span></a><a href="#brand-holy" data-select="4"><span data-i18n="holy" >هولي صوص</span></a><a href="#brand-ponca" data-select="5"><span data-i18n="ponca" >بونكا</span></a><a href="#brand-yummy" data-select="6"><span data-i18n="yummy" >يامي</span></a></div></div>
+        <div class="foot-section direct"><h3><span data-i18n="contact" >تواصل معنا</span></h3>
+          <a href="tel:+966920013312"><bdi dir="ltr">+966 9200 13312</bdi></a>
+          <p><span data-i18n="countryCity" >جدّة، المملكة العربية السعودية</span></p>
+          <a class="whatsapp" href="https://wa.me/966539011012?text=%5BROMA-B2B%5D%0A%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9%20%D8%B1%D9%88%D9%85%D8%A7%20%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D9%88%D8%B1%D9%8A%D8%AF%20%D9%84%D9%82%D8%B7%D8%A7%D8%B9%20%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84." rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-bubble"/></svg><span data-i18n="trade" >استفسارات التجار</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-out"/></svg></a>
+          <a href="/business/login.html?lang=ar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-brief"/></svg><span data-i18n="portal" >بوابة التجار</span></a>
+        </div>
+      </div>
+      <div class="bottom"><bdi dir="ltr">© 2027 Roma Trading Group</bdi><a href="/ar/privacy"><span data-i18n="privacy" >الخصوصية</span></a><a href="/ar/terms"><span data-i18n="terms" >الشروط والأحكام</span></a><a href="#top" class="back"><span data-i18n="backTop" >أعلى الصفحة</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-arrow"/></svg></a></div>
+    </div>
+  </footer>
 </body></html>

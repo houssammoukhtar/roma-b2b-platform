@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/discover-highlights.php';
 
 /** Render only the public landing template, never a signed-in business page. */
 function romaDiscoverHome(string $html, string $lang): string
@@ -75,7 +76,7 @@ function romaDiscoverHome(string $html, string $lang): string
         'alternateName' => 'مجموعة روما التجارية',
         'url' => $base,
         'logo' => $logo,
-        'parentOrganization' => ['@type'=>'Organization','name'=>'Al Alamiya Group','alternateName'=>'مجموعة العالمية'],
+        'parentOrganization' => ['@type'=>'Organization','name'=>'Al-Alameya Group','alternateName'=>'مجموعة العالمية'],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) . '</script>';
     $block = implode("\n", $meta);
     $html = preg_replace_callback('~<!-- roma:home-meta -->.*?<!-- /roma:home-meta -->~s', static fn() => $block, $html, 1, $matched);
@@ -89,7 +90,7 @@ function romaDiscoverHome(string $html, string $lang): string
         $attrs = preg_replace('~\s+(?:lang|dir)="[^"]*"~i', '', $m[1]);
         return '<html lang="' . $lang . '" dir="' . $dir . '" data-roma-home-locale' . $attrs . '>';
     }, $html, 1);
-    if ($lang === 'ar') return $html;
+    if ($lang === 'ar') return str_replace('</main>', romaHomeHighlights($lang) . '</main>', $html);
 
     $html = preg_replace('~<nav\b[^>]*\bdata-roma-ar-guides\b[^>]*>.*?</nav>~si', '', $html);
     $html = preg_replace_callback('~(<([a-z][a-z0-9]*)\b[^>]*\bdata-i18n="(\w+)"[^>]*>)(.*?)(</\2>)~si',
@@ -108,7 +109,9 @@ function romaDiscoverHome(string $html, string $lang): string
         default=>'Hello, I am contacting you from the Roma Trading Group website about wholesale supply.'
     };
     $html = preg_replace('~https://wa\.me/966539011012\?text=[^"]+~','https://wa.me/966539011012?text='.rawurlencode("[ROMA-B2B]\n".$intro),$html);
-    return strtr($html, [
+    $html = strtr($html, [
+        'https://www.alalameyagroup.com/ar' => 'https://www.alalameyagroup.com/en',
+        'https://romagroup.com.sa/ar/our_history/' => 'https://romagroup.com.sa/our-history/',
         'data-supply-nav>حلول التوريد<' => 'data-supply-nav>' . $esc($supply) . '<',
         'قائمة التنقل' => $esc($menu),
         'alt="مجموعة روما التجارية"' => 'alt="Roma Trading Group"',
@@ -118,4 +121,5 @@ function romaDiscoverHome(string $html, string $lang): string
         'href="/"' => 'href="/?lang=' . $lang . '"',
         'href="/business/login.html?lang=ar"' => 'href="/business/login.html?lang=' . $lang . '"',
     ]);
+    return str_replace('</main>', romaHomeHighlights($lang) . '</main>', $html);
 }
