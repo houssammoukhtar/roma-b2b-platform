@@ -94,7 +94,7 @@
   // Reuse the displayed photo only. No alternative image endpoint or third-party viewer.
   const stage = root.querySelector('.product-main .photo-stage');
   const image = stage?.querySelector('img.product-photo-main');
-  if (image && 'HTMLDialogElement' in window && !stage.querySelector('a, button')) {
+  if (image && 'HTMLDialogElement' in window && !stage.querySelector('.market-enlarge')) {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'market-enlarge';
@@ -120,7 +120,10 @@
       dismiss.append(window.RomaUI.icon('close'));
       const photo = new Image();
       photo.alt = image.alt;
-      photo.src = image.currentSrc || image.src;
+      const full = new URL(image.currentSrc || image.src, location.href);
+      if (full.origin === location.origin && full.pathname === '/roma-media.php') full.searchParams.delete('w');
+      photo.src = full.href;
+      photo.addEventListener('error', () => { photo.src = image.currentSrc || image.src; }, {once:true});
       dialog.append(dismiss, photo);
       document.body.append(dialog);
       dismiss.addEventListener('click', () => dialog.close());

@@ -425,3 +425,8 @@ body.roma-catalog-product .site-shell .photo-stage .photo-thumb:is([aria-pressed
  body.roma-catalog-product .site-shell .photo-stage .photo-thumb{width:46px;height:46px}
 }
 @media(max-width:370px){.trade-segments a svg{display:none}}
+
+/* Keep the number before its unit when the surrounding language is RTL. */
+.trade-units bdi bdi {direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .trade-units > bdi {display:flex;gap:.25em;align-items:center;direction:ltr}
+body.roma-catalog-product .photo-stage .market-enlarge:not([hidden]){inset-inline: .65rem auto;left:.65rem;right:auto}
