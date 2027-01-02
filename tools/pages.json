@@ -14,6 +14,7 @@
     ],
     "js": [
       "b2b-locale.js",
+      "roma-story-locale.js",
       "b2b.js",
       "roma-unified.js",
       "roma-navigation.js",

@@ -18,11 +18,12 @@ function romaEditorialPage(string $page, string $language, string $title, array 
             'es' => 'Una empresa del Grupo Al Alamia',
             default => 'A member of Al Alamia Group',
         };
-        $products = ['roma-2075596046' => 'Santé', 'roma-2103341297' => 'KONN', 'roma-2090362896' => 'The Holy Sauce'];
+        $products = ['roma-2075596046' => 'Santé', 'roma-2103341297' => 'KONN', 'roma-307442055' => 'The Holy Sauce'];
         $media = '<div class="roma-editorial-products">';
+        $published = pubData()['products'];
         foreach ($products as $id => $brand) {
-            $media .= '<figure><a href="'.pubH(pubUrl($language,'/product/'.$id)).'"><img alt="" width="450" height="450" decoding="async" src="/roma-media.php?p='
-                . $id . '&amp;slot=primary&amp;w=480"><span dir="ltr">' . pubH($brand) . '</span></a></figure>';
+            if (!isset($published[$id])) continue;
+            $media .= '<figure><a href="'.pubH(pubUrl($language,'/product/'.$id)).'"><img alt="" width="450" height="450" decoding="async" src="' . pubH(rmMediaPrimaryUrl($id)) . '&amp;w=480"><span dir="ltr">' . pubH($brand) . '</span></a></figure>';
         }
         return '<div class="roma-editorial roma-editorial-about"><section class="roma-editorial-hero">'
             . '<div class="roma-public-copy"><p class="roma-editorial-label">' . pubH($title) . '</p><h1>'
